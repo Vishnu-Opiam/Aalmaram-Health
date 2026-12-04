@@ -1,0 +1,27 @@
+{
+  "slug": "indo-portuguese-museum",
+  "name": "Indo-Portuguese Museum",
+  "type": "Heritage Museum",
+  "category": "Culture",
+  "city": "Fort Kochi",
+  "locations": [],
+  "website": "https://keralatourism.org/destination/indo-portuguese-museum/336",
+  "summary": "The Indo-Portuguese Museum, in the Bishop's House grounds in Fort Kochi, shows Portuguese influence on the region's religious art and architecture. Most of its objects come from churches in the Kochi diocese.",
+  "highlights": [
+    "Five sections: Altar, Treasure, Procession, Civil Life, Cathedral",
+    "16th-century teak altarpiece",
+    "17th-century silver and wood processional cross",
+    "Objects linked to the old Fort Immanuel"
+  ],
+  "photos": [
+    {
+      "url": "/partners/indo-portuguese-museum/b9112e21ea.webp",
+      "alt": "Gate of the Indo-Portuguese Museum, Fort Kochi",
+      "width": 1920,
+      "height": 1440,
+      "isHero": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Indo-Portuguese_Museum_gate.jpg",
+      "credit": "Vis M / CC BY-SA 4.0, Wikimedia Commons"
+    }
+  ]
+}

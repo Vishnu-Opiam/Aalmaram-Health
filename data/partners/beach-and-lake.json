@@ -1,0 +1,74 @@
+{
+  "slug": "beach-and-lake",
+  "name": "Beach & Lake Ayurvedic Resort",
+  "type": "Ayurveda Resort",
+  "category": "Wellness",
+  "city": "Pozhikkara, Thiruvananthapuram",
+  "locations": [],
+  "website": "https://www.beachandlakeresort.com/",
+  "summary": "Beach & Lake is a privately owned Ayurveda resort on a strip of land between the Arabian Sea and the Karamana river, about 8 km from Trivandrum airport. It runs Ayurveda and yoga retreats.",
+  "highlights": [
+    "Between the sea and the Karamana river, north of Kovalam",
+    "About 8 km from Trivandrum airport",
+    "Herbal garden around the Ayurveda unit",
+    "Ayurveda and yoga retreats; cooking classes"
+  ],
+  "photos": [
+    {
+      "url": "/partners/beach-and-lake/febf5678f5.webp",
+      "alt": "The resort at dusk",
+      "width": 1500,
+      "height": 1001,
+      "isHero": true,
+      "sourceUrl": "https://www.beachandlakeresort.com/uploads/4/1/0/4/41049699/building-in-the-island-side.jpg"
+    },
+    {
+      "url": "/partners/beach-and-lake/7a6968f687.webp",
+      "alt": "The resort where the river meets the sea",
+      "width": 800,
+      "height": 534,
+      "isHero": false,
+      "sourceUrl": "https://www.beachandlakeresort.com/uploads/4/1/0/4/41049699/dsc0077.jpg"
+    },
+    {
+      "url": "/partners/beach-and-lake/cc26095ed6.webp",
+      "alt": "The lagoon from the resort",
+      "width": 800,
+      "height": 534,
+      "isHero": false,
+      "sourceUrl": "https://www.beachandlakeresort.com/uploads/4/1/0/4/41049699/0018.jpg"
+    },
+    {
+      "url": "/partners/beach-and-lake/13ebdfe527.webp",
+      "alt": "Swimming pool among palms",
+      "width": 800,
+      "height": 534,
+      "isHero": false,
+      "sourceUrl": "https://www.beachandlakeresort.com/uploads/4/1/0/4/41049699/05.jpg"
+    },
+    {
+      "url": "/partners/beach-and-lake/873739aa06.webp",
+      "alt": "Balcony overlooking the estuary",
+      "width": 800,
+      "height": 534,
+      "isHero": false,
+      "sourceUrl": "https://www.beachandlakeresort.com/uploads/4/1/0/4/41049699/009_2.jpg"
+    },
+    {
+      "url": "/partners/beach-and-lake/d8649bac0c.webp",
+      "alt": "A sea-view room",
+      "width": 800,
+      "height": 534,
+      "isHero": false,
+      "sourceUrl": "https://www.beachandlakeresort.com/uploads/4/1/0/4/41049699/008_2.jpg"
+    },
+    {
+      "url": "/partners/beach-and-lake/58aaf1a0b5.webp",
+      "alt": "Dining hall",
+      "width": 800,
+      "height": 534,
+      "isHero": false,
+      "sourceUrl": "https://www.beachandlakeresort.com/uploads/4/1/0/4/41049699/0012.jpg"
+    }
+  ]
+}

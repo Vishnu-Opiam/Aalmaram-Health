@@ -1,0 +1,66 @@
+{
+  "slug": "xandari-pearl",
+  "name": "Xandari Pearl",
+  "type": "Beach Pool-Villa Resort",
+  "category": "Wellness",
+  "city": "Mararikulam, Alappuzha",
+  "locations": [],
+  "website": "https://www.xandari.com/pearl-beachresort-marari-overview.php",
+  "summary": "Xandari Pearl is a beach resort at Mararikulam, with thatched garden and pool villas set in a coconut grove with ponds, a farm and butterfly gardens. It has an Ayurvedic spa, and the beach is known for its sunsets.",
+  "highlights": [
+    "Thatched garden and pool villas, each with an open-sky shower",
+    "Coconut grove with ponds, a farm and butterfly gardens",
+    "Ayurvedic spa",
+    "On Mararikulam beach, 17 km from Alappuzha"
+  ],
+  "photos": [
+    {
+      "url": "/partners/xandari-pearl/eaef151414.webp",
+      "alt": "A pool villa with a thatched veranda",
+      "width": 1200,
+      "height": 800,
+      "isHero": true,
+      "sourceUrl": "https://www.xandari.com/images/resorts/pearl/blue-pearl-14.jpg"
+    },
+    {
+      "url": "/partners/xandari-pearl/e72a3feef7.webp",
+      "alt": "Villa with a plunge pool",
+      "width": 1200,
+      "height": 800,
+      "isHero": false,
+      "sourceUrl": "https://www.xandari.com/images/resorts/pearl/pearl-suite-14.jpg"
+    },
+    {
+      "url": "/partners/xandari-pearl/765cee5626.webp",
+      "alt": "Villa beside a pond in the grove",
+      "width": 1200,
+      "height": 800,
+      "isHero": false,
+      "sourceUrl": "https://www.xandari.com/images/resorts/pearl/Oyster-pearl-5.jpg"
+    },
+    {
+      "url": "/partners/xandari-pearl/85bb723c79.webp",
+      "alt": "Inside a villa",
+      "width": 1200,
+      "height": 800,
+      "isHero": false,
+      "sourceUrl": "https://www.xandari.com/images/resorts/pearl/pearl-suite-12.jpg"
+    },
+    {
+      "url": "/partners/xandari-pearl/0dd851619d.webp",
+      "alt": "A garden villa",
+      "width": 1200,
+      "height": 800,
+      "isHero": false,
+      "sourceUrl": "https://www.xandari.com/images/resorts/pearl/green-pearl-14.jpg"
+    },
+    {
+      "url": "/partners/xandari-pearl/4f37154d97.webp",
+      "alt": "Pool terrace",
+      "width": 1200,
+      "height": 800,
+      "isHero": false,
+      "sourceUrl": "https://www.xandari.com/images/resorts/pearl/Oyster-pearl-4.jpg"
+    }
+  ]
+}

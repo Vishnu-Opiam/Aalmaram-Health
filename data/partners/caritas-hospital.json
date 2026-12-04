@@ -1,0 +1,56 @@
+{
+  "slug": "caritas-hospital",
+  "name": "Caritas Hospital, Kottayam",
+  "type": "Multispeciality Hospital",
+  "category": "Health",
+  "city": "Thellakom, Kottayam",
+  "locations": [
+    "Caritas Matha Hospital, Thellakom",
+    "Caritas Family Hospital, Kalathipady",
+    "Caritas KMM Hospital, Puthenangady",
+    "Caritas HDP Hospital, Kaipuzha"
+  ],
+  "website": "https://www.caritashospital.org/",
+  "summary": "Caritas Hospital is a multispeciality hospital at Thellakom, Kottayam, run by the Caritas Hospital Trust since 1962. It has 655 beds and 12 operating theatres, including a robotic surgery system.",
+  "highlights": [
+    "655 beds, 134 ICU beds and 12 operating theatres",
+    "Began as a 50-bed hospital in 1962",
+    "NABH accredited since 2015; NABH Nursing Excellence and NABL",
+    "Robotic surgical system for minimally invasive surgery",
+    "Four further Caritas hospitals in Kottayam"
+  ],
+  "photos": [
+    {
+      "url": "/partners/caritas-hospital/7e947cd2f4.webp",
+      "alt": "Caritas Hospital campus from the air",
+      "width": 1920,
+      "height": 883,
+      "isHero": true,
+      "sourceUrl": "https://www.caritashospital.org/static/img/vr-banner.webp"
+    },
+    {
+      "url": "/partners/caritas-hospital/a553446eec.webp",
+      "alt": "Entrance building",
+      "width": 1200,
+      "height": 630,
+      "isHero": false,
+      "sourceUrl": "https://caritashospital.org/static/img/orginal-og.png"
+    },
+    {
+      "url": "/partners/caritas-hospital/43ef87c9ec.webp",
+      "alt": "The hospital gate",
+      "width": 1000,
+      "height": 667,
+      "isHero": false,
+      "sourceUrl": "https://www.caritashospital.org/media/images/File_1_az4WtPT.jpg"
+    },
+    {
+      "url": "/partners/caritas-hospital/7963301c68.webp",
+      "alt": "Aerial view of the campus",
+      "width": 894,
+      "height": 402,
+      "isHero": false,
+      "sourceUrl": "https://www.caritashospital.org/static/img/about-1.png"
+    }
+  ]
+}

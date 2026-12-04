@@ -1,0 +1,66 @@
+{
+  "slug": "raheem-residency",
+  "name": "Raheem Residency",
+  "type": "Heritage Hotel",
+  "category": "Wellness",
+  "city": "Alappuzha",
+  "locations": [],
+  "website": "https://www.raheemresidency.com/",
+  "summary": "Raheem Residency is a heritage hotel on Alappuzha's beach road, in a house built in 1868 and restored with its high wooden ceilings intact. It has a pool, a rooftop restaurant facing the sea, and Ayurveda and open-air yoga.",
+  "highlights": [
+    "House built in 1868, restored with original wooden ceilings",
+    "Ayurveda rejuvenation and open-air yoga",
+    "Pool and a restaurant facing the Arabian Sea",
+    "Short walk from Alappuzha beach"
+  ],
+  "photos": [
+    {
+      "url": "/partners/raheem-residency/9ee482c5e8.webp",
+      "alt": "The main hall with its wooden ceiling",
+      "width": 1600,
+      "height": 1000,
+      "isHero": true,
+      "sourceUrl": "https://www.raheemresidency.com/documents/Banner/58.jpg"
+    },
+    {
+      "url": "/partners/raheem-residency/df80e9657c.webp",
+      "alt": "The entrance gate",
+      "width": 1000,
+      "height": 720,
+      "isHero": false,
+      "sourceUrl": "https://www.raheemresidency.com/documents/Album/11.jpg"
+    },
+    {
+      "url": "/partners/raheem-residency/7ef1d1f9da.webp",
+      "alt": "Swimming pool",
+      "width": 1000,
+      "height": 720,
+      "isHero": false,
+      "sourceUrl": "https://www.raheemresidency.com/documents/Album/4.jpg"
+    },
+    {
+      "url": "/partners/raheem-residency/a7343412e2.webp",
+      "alt": "A spiral stair under arches",
+      "width": 1600,
+      "height": 1000,
+      "isHero": false,
+      "sourceUrl": "https://www.raheemresidency.com/documents/Banner/57.jpg"
+    },
+    {
+      "url": "/partners/raheem-residency/33fa838942.webp",
+      "alt": "A room with a carved bed",
+      "width": 1600,
+      "height": 1000,
+      "isHero": false,
+      "sourceUrl": "https://www.raheemresidency.com/documents/Banner/46.jpg"
+    },
+    {
+      "url": "/partners/raheem-residency/edf68ab8ca.webp",
+      "alt": "The library",
+      "width": 1600,
+      "height": 1000,
+      "isHero": false,
+      "sourceUrl": "https://www.raheemresidency.com/documents/Album/7.jpg"
+    }
+  ]
+}

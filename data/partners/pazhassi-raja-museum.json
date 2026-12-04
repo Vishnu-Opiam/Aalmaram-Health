@@ -1,0 +1,63 @@
+{
+  "slug": "pazhassi-raja-museum",
+  "name": "Pazhassi Raja Museum and Art Gallery",
+  "type": "Archaeological Museum",
+  "category": "Culture",
+  "city": "Kozhikode (East Hill)",
+  "locations": [],
+  "website": "https://www.keralatourism.org/destination/pazhassiraja-museum-art-gallery-kozhikode/258/",
+  "summary": "The Pazhassi Raja Museum is run by the State Archaeology Department in an 1812 bungalow on East Hill, Kozhikode, once the home of the British Collectors. It shows murals, megalithic finds, temple models and old coins, and the art gallery next door holds paintings by Raja Ravi Varma.",
+  "highlights": [
+    "East Hill bungalow built in 1812",
+    "Murals, megalithic relics, temple models and coins",
+    "Art gallery with paintings by Raja Ravi Varma",
+    "Run by the State Archaeology Department; closed Mondays"
+  ],
+  "photos": [
+    {
+      "url": "/partners/pazhassi-raja-museum/8e94b7a5e1.webp",
+      "alt": "A stone sculpture in the museum",
+      "width": 1920,
+      "height": 3404,
+      "isHero": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Images_from_Pazhassi_Raja_Archeological_museum,_Kozhikode_IMG20251112120014.jpg",
+      "credit": "SijiR / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/pazhassi-raja-museum/ea53c71e7b.webp",
+      "alt": "A carved stone pillar",
+      "width": 1920,
+      "height": 3404,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Images_from_Pazhassi_Raja_Archeological_museum,_Kozhikode_IMG20251112121329.jpg",
+      "credit": "SijiR / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/pazhassi-raja-museum/10c821d377.webp",
+      "alt": "Panel on the old Vattezhuthu script",
+      "width": 1920,
+      "height": 1083,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Images_from_Pazhassi_Raja_Archeological_museum,_Kozhikode_IMG20251112120330.jpg",
+      "credit": "SijiR / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/pazhassi-raja-museum/3bd0a1a57e.webp",
+      "alt": "Bronze figures in the gallery",
+      "width": 1920,
+      "height": 3404,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Images_from_Pazhassi_Raja_Archeological_museum,_Kozhikode_IMG20251112115832.jpg",
+      "credit": "SijiR / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/pazhassi-raja-museum/b08219bbb5.webp",
+      "alt": "Wooden interiors of the old bungalow",
+      "width": 1920,
+      "height": 1083,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Images_from_Pazhassi_Raja_Archeological_museum,_Kozhikode_IMG20251112121159.jpg",
+      "credit": "SijiR / CC BY-SA 4.0, Wikimedia Commons"
+    }
+  ]
+}

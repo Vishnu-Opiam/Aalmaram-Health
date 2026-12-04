@@ -1,0 +1,101 @@
+{
+  "slug": "malabar-escapes",
+  "name": "The Malabar House (Malabar Escapes)",
+  "type": "Heritage Boutique Hotels",
+  "category": "Wellness",
+  "city": "Fort Kochi",
+  "locations": [
+    "Purity at Lake Vembanad"
+  ],
+  "website": "https://www.malabarhouse.com/",
+  "summary": "The Malabar House is a 17-room heritage boutique hotel on Parade Road, Fort Kochi, in a building whose history goes back to 1755. Its group, Malabar Escapes, also runs Purity, a lakefront villa hotel on Lake Vembanad, and the Purespa Ayurveda spas.",
+  "highlights": [
+    "17 rooms and suites in Fort Kochi; a hotel since 1997",
+    "Building history traced to 1755",
+    "Member of Relais & Châteaux",
+    "Purity: lakefront villa hotel on Lake Vembanad",
+    "Purespa Ayurveda and yoga at both hotels"
+  ],
+  "photos": [
+    {
+      "url": "/partners/malabar-escapes/9bb97365a7.webp",
+      "alt": "Pool courtyard at dusk",
+      "width": 1200,
+      "height": 800,
+      "isHero": true,
+      "sourceUrl": "https://www.malabarhouse.com/wp-content/uploads/2023/02/26.jpg"
+    },
+    {
+      "url": "/partners/malabar-escapes/402cbb5028.webp",
+      "alt": "The entrance gate, Fort Kochi",
+      "width": 1200,
+      "height": 800,
+      "isHero": false,
+      "sourceUrl": "https://www.malabarhouse.com/wp-content/uploads/2023/02/2.jpg"
+    },
+    {
+      "url": "/partners/malabar-escapes/f3fecf1b7c.webp",
+      "alt": "A four-poster room",
+      "width": 1200,
+      "height": 800,
+      "isHero": false,
+      "sourceUrl": "https://www.malabarhouse.com/wp-content/uploads/2023/02/9.jpg"
+    },
+    {
+      "url": "/partners/malabar-escapes/7285e2aaf3.webp",
+      "alt": "Suite with a spiral stair",
+      "width": 1200,
+      "height": 800,
+      "isHero": false,
+      "sourceUrl": "https://www.malabarhouse.com/wp-content/uploads/2023/02/5.jpg"
+    },
+    {
+      "url": "/partners/malabar-escapes/2b00c4f09b.webp",
+      "alt": "Corridor with old wooden columns",
+      "width": 1200,
+      "height": 800,
+      "isHero": false,
+      "sourceUrl": "https://www.malabarhouse.com/wp-content/uploads/2023/02/16.jpg"
+    },
+    {
+      "url": "/partners/malabar-escapes/eb7191007e.webp",
+      "alt": "The restaurant veranda",
+      "width": 1200,
+      "height": 800,
+      "isHero": false,
+      "sourceUrl": "https://www.malabarhouse.com/wp-content/uploads/2023/02/23.jpg"
+    },
+    {
+      "url": "/partners/malabar-escapes/daea7d6088.webp",
+      "alt": "Purity at Lake Vembanad from the air",
+      "width": 2000,
+      "height": 1333,
+      "isHero": false,
+      "sourceUrl": "https://www.purityresort.com/wp-content/uploads/2023/04/28.jpg"
+    },
+    {
+      "url": "/partners/malabar-escapes/e7a04e9d6f.webp",
+      "alt": "Infinity pool on Lake Vembanad",
+      "width": 2000,
+      "height": 1333,
+      "isHero": false,
+      "sourceUrl": "https://www.purityresort.com/wp-content/uploads/2023/04/4.jpg"
+    },
+    {
+      "url": "/partners/malabar-escapes/ebc7cd9230.webp",
+      "alt": "The house at Purity across the lawn",
+      "width": 2000,
+      "height": 1333,
+      "isHero": false,
+      "sourceUrl": "https://www.purityresort.com/wp-content/uploads/2023/04/2.jpg"
+    },
+    {
+      "url": "/partners/malabar-escapes/59530c68eb.webp",
+      "alt": "A lake-view room at Purity",
+      "width": 2000,
+      "height": 1333,
+      "isHero": false,
+      "sourceUrl": "https://www.purityresort.com/wp-content/uploads/2023/04/3.jpg"
+    }
+  ]
+}

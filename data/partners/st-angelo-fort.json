@@ -1,0 +1,72 @@
+{
+  "slug": "st-angelo-fort",
+  "name": "St. Angelo Fort",
+  "type": "Historic Fort",
+  "category": "Culture",
+  "city": "Kannur",
+  "locations": [],
+  "website": "https://www.keralatourism.org/destination/st-angelo-fort-kannur/83/",
+  "summary": "St. Angelo Fort in Kannur was begun by the Portuguese in 1505 and later held by the Dutch and the British. The triangular laterite fort has bastions, a lighthouse, cannons and old barracks, and its walls look over Mappila Bay; it is protected by the Archaeological Survey of India.",
+  "highlights": [
+    "Begun by the Portuguese in 1505",
+    "Later held by the Dutch and then the British",
+    "Laterite bastions, lighthouse, cannons and barracks",
+    "Views over Mappila Bay and Dharmadam island"
+  ],
+  "photos": [
+    {
+      "url": "/partners/st-angelo-fort/f5537511a3.webp",
+      "alt": "Laterite bastion of St. Angelo Fort among palms",
+      "width": 1920,
+      "height": 1384,
+      "isHero": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kannur-Fort-22.jpg",
+      "credit": "Rajesh Kakkanatt / CC BY-SA 3.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/st-angelo-fort/672408ce5d.webp",
+      "alt": "Ramparts above the sea",
+      "width": 1920,
+      "height": 1440,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:St_Angelo_Fort_Walkway.JPG",
+      "credit": "Ranjithsiji / CC BY-SA 3.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/st-angelo-fort/a472d6f57e.webp",
+      "alt": "Arched gallery inside the fort",
+      "width": 1920,
+      "height": 1280,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kannur_fort_.jpg",
+      "credit": "Shagil Kannur / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/st-angelo-fort/62ae221c73.webp",
+      "alt": "The fort gate",
+      "width": 1920,
+      "height": 2560,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:St._Angelo_fort.jpg",
+      "credit": "Danedevambadan / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/st-angelo-fort/74753367ff.webp",
+      "alt": "An old laterite building inside the walls",
+      "width": 1920,
+      "height": 1362,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kannur-fort-19.jpg",
+      "credit": "Rajesh Kakkanatt / CC BY-SA 3.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/st-angelo-fort/65e27eb71b.webp",
+      "alt": "The shore below the fort",
+      "width": 1920,
+      "height": 1307,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kannur-Fort-and-Arabian-Sea.jpg",
+      "credit": "Rajesh Kakkanatt / CC BY-SA 3.0, Wikimedia Commons"
+    }
+  ]
+}

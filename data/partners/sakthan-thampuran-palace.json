@@ -1,0 +1,63 @@
+{
+  "slug": "sakthan-thampuran-palace",
+  "name": "Shakthan Thampuran Palace",
+  "type": "Palace Museum",
+  "category": "Culture",
+  "city": "Thrissur",
+  "locations": [],
+  "website": "https://www.keralatourism.org/destination/shakthan-thampuran-palace/343/",
+  "summary": "Shakthan Thampuran Palace in Thrissur belonged to the former Kochi royal family and blends Dutch thick walls and tall doors with a traditional Kerala eastern wing. It now houses the Archaeological Museum, with bronze, sculpture, coin and inscription galleries, a heritage garden and a serpent grove.",
+  "highlights": [
+    "Former palace of the Kochi royal family",
+    "Dutch and traditional Kerala architecture in one building",
+    "Bronze, sculpture, coin and inscription galleries",
+    "Heritage garden of native trees; closed Mondays"
+  ],
+  "photos": [
+    {
+      "url": "/partners/sakthan-thampuran-palace/36ff021ce5.webp",
+      "alt": "Shakthan Thampuran Palace, Thrissur",
+      "width": 1920,
+      "height": 1277,
+      "isHero": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sakthan_Thampuran_Palace,_Thrissur.jpg",
+      "credit": "Abhijith Sheheer / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/sakthan-thampuran-palace/736f10c725.webp",
+      "alt": "The palace across its lawns",
+      "width": 1920,
+      "height": 1440,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shakthan_Thampuran_Palace_-_Traditional_Royality_In_The_Cultural_Capital_Of_Kerala.jpg",
+      "credit": "Devika K B / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/sakthan-thampuran-palace/a2374527d7.webp",
+      "alt": "The ornate palace gateway",
+      "width": 1920,
+      "height": 1440,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shakthan_Thampuran_Palace_Back_Gate_IMG_20180920_142604.jpg",
+      "credit": "Ambadyanands / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/sakthan-thampuran-palace/60f1cd8192.webp",
+      "alt": "The east wing and garden",
+      "width": 1920,
+      "height": 1440,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shakthan_Thampuran_Palace_Side_View_IMG_20180920_142115.jpg",
+      "credit": "Ambadyanands / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/sakthan-thampuran-palace/523356fbd7.webp",
+      "alt": "A stone sculpture in the heritage garden",
+      "width": 1920,
+      "height": 2888,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nagaraja_under_a_Saptarna_Tree.jpg",
+      "credit": "Abhijith Sheheer / CC BY-SA 4.0, Wikimedia Commons"
+    }
+  ]
+}

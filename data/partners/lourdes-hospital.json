@@ -1,0 +1,27 @@
+{
+  "slug": "lourdes-hospital",
+  "name": "Lourdes Hospital, Ernakulam",
+  "type": "Multispeciality Hospital",
+  "category": "Health",
+  "city": "Ernakulam, Kochi",
+  "locations": [],
+  "website": "https://www.lourdeshospital.in/",
+  "summary": "Lourdes Hospital is a multispeciality tertiary-care hospital in Ernakulam, Kochi, started in 1965 under the Archdiocese of Verapoly. It has about 36 speciality departments and runs postgraduate, nursing and paramedical training.",
+  "highlights": [
+    "Founded in 1965",
+    "About 36 speciality departments",
+    "NABH-accredited hospital",
+    "DNB postgraduate courses in 14 specialities"
+  ],
+  "photos": [
+    {
+      "url": "/partners/lourdes-hospital/857209e699.webp",
+      "alt": "Lourdes Hospital, Ernakulam",
+      "width": 1920,
+      "height": 1440,
+      "isHero": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lourdes_Hospital,_Ernakulam.jpg",
+      "credit": "Vis M / CC BY-SA 4.0, Wikimedia Commons"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "slug": "spice-coast-cruises",
+  "name": "Spice Coast Cruises (CGH Earth)",
+  "type": "Backwater Houseboat Cruise",
+  "category": "Wellness",
+  "city": "Vembanad Lake, Kumarakom",
+  "locations": [],
+  "website": "https://www.cghearth.com/spice-coast-cruises",
+  "summary": "Spice Coast Cruises are CGH Earth's houseboat journeys on Vembanad Lake, aboard converted kettuvallam rice barges. The crews are local fisherfolk who also cook on board.",
+  "highlights": [
+    "Converted kettuvallam boats that once carried spice and grain",
+    "Cruises across Vembanad, Kerala's longest lake",
+    "Local crew cook meals on board",
+    "Kumarakom bird sanctuary on the lake's eastern shore"
+  ],
+  "photos": [
+    {
+      "url": "/partners/spice-coast-cruises/327519209f.webp",
+      "alt": "A Spice Coast Cruises houseboat on the backwater",
+      "width": 1518,
+      "height": 720,
+      "isHero": true,
+      "sourceUrl": "https://www.cghearth.com/uploads/TourismImg/20170628060353AMSpiceCoastCruisesAboutSlider4.jpg"
+    },
+    {
+      "url": "/partners/spice-coast-cruises/4198fa65e6.webp",
+      "alt": "Inside a houseboat",
+      "width": 1518,
+      "height": 720,
+      "isHero": false,
+      "sourceUrl": "https://www.cghearth.com/uploads/TourismImg/20170527075827AMspicecoastcruises-interior.jpg"
+    },
+    {
+      "url": "/partners/spice-coast-cruises/bf1af29993.webp",
+      "alt": "The bow at dusk",
+      "width": 1920,
+      "height": 1079,
+      "isHero": false,
+      "sourceUrl": "https://www.cghearth.com/uploads/uploadimage/20190605073255amspicecoastcruiseshome.jpg"
+    },
+    {
+      "url": "/partners/spice-coast-cruises/3dc868b380.webp",
+      "alt": "Sunset from the deck",
+      "width": 1518,
+      "height": 720,
+      "isHero": false,
+      "sourceUrl": "https://www.cghearth.com/uploads/TourismImg/20170628060243AMSpiceCoastCruisesAboutSlider1.jpg"
+    }
+  ]
+}

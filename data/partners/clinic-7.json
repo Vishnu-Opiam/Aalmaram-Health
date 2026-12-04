@@ -1,0 +1,59 @@
+{
+  "slug": "clinic-7",
+  "name": "Clinic 7",
+  "type": "Skin, Hair & Dental Clinic",
+  "category": "Health",
+  "city": "Maradu, Kochi",
+  "locations": [],
+  "website": "https://www.clinic7.com/",
+  "summary": "Clinic 7 is an aesthetic clinic at Kundannoor Junction, Maradu, Kochi, with skin, hair and dental departments. It also has a medical section with a pharmacy and laboratory.",
+  "highlights": [
+    "NABH-accredited clinic",
+    "Skin, hair, dental and smart-ageing departments",
+    "Laser treatments and clear aligners",
+    "Pharmacy and laboratory on site",
+    "Open all week"
+  ],
+  "photos": [
+    {
+      "url": "/partners/clinic-7/3e54fae29c.webp",
+      "alt": "Clinic 7's building at Kundannoor Junction, Maradu",
+      "width": 2000,
+      "height": 1333,
+      "isHero": true,
+      "sourceUrl": "https://framerusercontent.com/images/PlT64pysZW2f5xs8SFvfILCny8M.jpg?width=5760&height=3840"
+    },
+    {
+      "url": "/partners/clinic-7/7d5e9ef568.webp",
+      "alt": "Reception",
+      "width": 1000,
+      "height": 667,
+      "isHero": false,
+      "sourceUrl": "https://framerusercontent.com/images/sS0NLwRewmfZkIcA4Z1WzMfK3V8.jpg?width=1000&height=667"
+    },
+    {
+      "url": "/partners/clinic-7/d430ebc2c2.webp",
+      "alt": "Waiting area",
+      "width": 1000,
+      "height": 667,
+      "isHero": false,
+      "sourceUrl": "https://framerusercontent.com/images/2pIirlEtnXBqWMLEdtl6VrvCDi8.jpg?width=1000&height=667"
+    },
+    {
+      "url": "/partners/clinic-7/44e09cf6cb.webp",
+      "alt": "Corridor to the treatment rooms",
+      "width": 1000,
+      "height": 667,
+      "isHero": false,
+      "sourceUrl": "https://framerusercontent.com/images/hJJthuzIrk63WDCeztywvv8uLk.jpg?width=1000&height=667"
+    },
+    {
+      "url": "/partners/clinic-7/5f11457096.webp",
+      "alt": "Front desk",
+      "width": 1000,
+      "height": 667,
+      "isHero": false,
+      "sourceUrl": "https://framerusercontent.com/images/mZBG12MzyFhuqFQbWQ48o4Kc8.jpg?width=1000&height=667"
+    }
+  ]
+}

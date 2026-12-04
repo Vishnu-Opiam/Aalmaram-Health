@@ -1,0 +1,26 @@
+{
+  "slug": "durbar-hall-art-gallery",
+  "name": "Durbar Hall Art Centre",
+  "type": "Art Gallery",
+  "category": "Culture",
+  "city": "Ernakulam, Kochi",
+  "locations": [],
+  "website": "https://www.lalithkala.org/",
+  "summary": "Durbar Hall Art Centre in Ernakulam is a large Kerala Lalithakala Akademi gallery, with five exhibition halls over two floors. It hosts major art shows and houses the Akademi's art reference library.",
+  "highlights": [
+    "Run by the Kerala Lalithakala Akademi, founded in 1962",
+    "Five galleries over two floors",
+    "Centre for Arts Reference and Research (CARE) library",
+    "A permanent gallery for one of Kerala's painters"
+  ],
+  "photos": [
+    {
+      "url": "/partners/durbar-hall-art-gallery/13013b0914.webp",
+      "alt": "Durbar Hall Art Gallery, Kochi",
+      "width": 1600,
+      "height": 1000,
+      "isHero": true,
+      "sourceUrl": "https://akademi-admin.lalithkala.org/storage/halls/vzAkdunjkPtfHnymFjA0WoixPLomMwAB5Iaskipm.jpg"
+    }
+  ]
+}

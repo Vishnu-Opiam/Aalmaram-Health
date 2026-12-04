@@ -1,0 +1,66 @@
+{
+  "slug": "amal-tamara",
+  "name": "Amal Tamara",
+  "type": "Ayurveda Retreat",
+  "category": "Wellness",
+  "city": "Alappuzha (Alleppey)",
+  "locations": [],
+  "website": "https://amaltamara.com/",
+  "summary": "Amal Tamara is an Ayurveda retreat on the backwaters near Alappuzha, run by Tamara Leisure Experiences. Stays combine Ayurvedic treatment with an Ayurvedic menu, yoga, meditation and cultural experiences.",
+  "highlights": [
+    "NABH-certified Ayurveda retreat",
+    "Three room categories, each with a balcony over the backwaters",
+    "Ayurvedic menu planned with the resort's kitchen",
+    "Guided yoga and meditation"
+  ],
+  "photos": [
+    {
+      "url": "/partners/amal-tamara/ca7109f182.webp",
+      "alt": "Amal Tamara at dusk",
+      "width": 1998,
+      "height": 1124,
+      "isHero": true,
+      "sourceUrl": "https://amaltamara.com/wp-content/uploads/2023/03/Amal-Tamara.jpg"
+    },
+    {
+      "url": "/partners/amal-tamara/6817104339.webp",
+      "alt": "Villa with a private pool",
+      "width": 1920,
+      "height": 1080,
+      "isHero": false,
+      "sourceUrl": "https://amaltamara.com/wp-content/uploads/2022/05/Amal-Tamara-Ayurveda-Resort.jpg"
+    },
+    {
+      "url": "/partners/amal-tamara/4359d0adde.webp",
+      "alt": "Garden circle with a sea view",
+      "width": 1920,
+      "height": 1280,
+      "isHero": false,
+      "sourceUrl": "https://amaltamara.com/wp-content/uploads/2022/05/Amal-Tamara-View.jpg"
+    },
+    {
+      "url": "/partners/amal-tamara/1c87fd674d.webp",
+      "alt": "A guest room",
+      "width": 1024,
+      "height": 681,
+      "isHero": false,
+      "sourceUrl": "https://amaltamara.com/wp-content/uploads/2021/11/Amal_Tamara_Stay_Ida_1-1.jpg"
+    },
+    {
+      "url": "/partners/amal-tamara/f3f6b46b66.webp",
+      "alt": "Pillared hall",
+      "width": 1024,
+      "height": 682,
+      "isHero": false,
+      "sourceUrl": "https://amaltamara.com/wp-content/uploads/2023/03/Performances-at-Amal-Tamara-1024x682.jpg"
+    },
+    {
+      "url": "/partners/amal-tamara/3fd20c3b23.webp",
+      "alt": "Treatment room",
+      "width": 1494,
+      "height": 1692,
+      "isHero": false,
+      "sourceUrl": "https://amaltamara.com/wp-content/uploads/2021/11/Amal_Tamara_Experties2-1.jpg"
+    }
+  ]
+}

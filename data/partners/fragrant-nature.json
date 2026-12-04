@@ -1,0 +1,69 @@
+{
+  "slug": "fragrant-nature",
+  "name": "Fragrant Nature Hotels & Resorts",
+  "type": "Lakeside Resort & Spa",
+  "category": "Wellness",
+  "city": "Paravur, Kollam",
+  "locations": [
+    "Fragrant Nature Cochin, Mattancherry",
+    "Fragrant Nature Munnar, Pothamedu"
+  ],
+  "website": "https://www.fragrantnature.com/",
+  "summary": "Fragrant Nature is a Kerala hotel group whose Kollam resort sits on Paravur Lake, near Ashtamudi. Its Prana Spa offers Ayurvedic massages and yoga, and the group also has hotels in Kochi and Munnar.",
+  "highlights": [
+    "Lake-view rooms, villas and cottages on Paravur Lake",
+    "Prana Spa with Ayurvedic massages and yoga",
+    "Lake-facing pool; family cottage with its own pool",
+    "Sister hotels in Mattancherry (Kochi) and Munnar"
+  ],
+  "photos": [
+    {
+      "url": "/partners/fragrant-nature/699ccd370b.webp",
+      "alt": "Cottages above the backwater at sunrise",
+      "width": 1600,
+      "height": 901,
+      "isHero": true,
+      "sourceUrl": "https://assets.simplotel.com/simplotel/image/upload/x_1,y_0,w_1670,h_940,r_0,c_crop/q_80,w_1600,dpr_1,f_auto,fl_progressive,c_limit/fragrant-nature-kollam/Fragrant-Nature-Kollam_f92da36a.jpg"
+    },
+    {
+      "url": "/partners/fragrant-nature/6de838b67e.webp",
+      "alt": "Swimming pool among palms",
+      "width": 1600,
+      "height": 900,
+      "isHero": false,
+      "sourceUrl": "https://assets.simplotel.com/simplotel/image/upload/x_0,y_0,w_1672,h_941,r_0,c_crop/q_80,w_1600,dpr_1,f_auto,fl_progressive,c_limit/fragrant-nature-kollam/Untitled_design_27415285.png"
+    },
+    {
+      "url": "/partners/fragrant-nature/9cbb0f641a.webp",
+      "alt": "A lake-view room",
+      "width": 1600,
+      "height": 900,
+      "isHero": false,
+      "sourceUrl": "https://assets.simplotel.com/simplotel/image/upload/x_0,y_0,w_1672,h_941,r_0,c_crop/q_80,w_1600,dpr_1,f_auto,fl_progressive,c_limit/fragrant-nature-kollam/9_a86f37a5.png"
+    },
+    {
+      "url": "/partners/fragrant-nature/a1201854f3.webp",
+      "alt": "The hotel across the lake",
+      "width": 1000,
+      "height": 563,
+      "isHero": false,
+      "sourceUrl": "https://assets.simplotel.com/simplotel/image/upload/x_0,y_52,w_1000,h_563,r_0,c_crop/q_80,w_1600,dpr_1,f_auto,fl_progressive,c_limit/fragrant-nature-kollam-revamp/lake_3_nzaeb5"
+    },
+    {
+      "url": "/partners/fragrant-nature/00fdd4b3ae.webp",
+      "alt": "Backwaters from the air",
+      "width": 1588,
+      "height": 894,
+      "isHero": false,
+      "sourceUrl": "https://assets.simplotel.com/simplotel/image/upload/x_6,y_0,w_1588,h_894,r_0,c_crop/q_80,w_1600,dpr_1,f_auto,fl_progressive,c_limit/fragrant-nature-kollam/1_(5)_46c89d64"
+    },
+    {
+      "url": "/partners/fragrant-nature/099f357e6f.webp",
+      "alt": "Restaurant",
+      "width": 1111,
+      "height": 625,
+      "isHero": false,
+      "sourceUrl": "https://assets.simplotel.com/simplotel/image/upload/x_0,y_0,w_1111,h_625,r_0,c_crop/q_80,w_1600,dpr_1,f_auto,fl_progressive,c_limit/fragrant-nature-kollam/7_1ac1797c.png"
+    }
+  ]
+}

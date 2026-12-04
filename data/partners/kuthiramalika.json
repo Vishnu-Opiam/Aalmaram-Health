@@ -1,0 +1,63 @@
+{
+  "slug": "kuthiramalika",
+  "name": "Kuthiramalika Palace Museum",
+  "type": "Palace Museum",
+  "category": "Culture",
+  "city": "East Fort, Thiruvananthapuram",
+  "locations": [],
+  "website": "https://keralatourism.org/destination/kuthiramalika-palace-east-fort/58",
+  "summary": "Kuthiramalika, beside the Padmanabhaswamy Temple in East Fort, is a Travancore palace from the 1840s that now houses a museum of royal collections. Its name, 'palace of horses', comes from the 122 wooden horses carved into its roof beams.",
+  "highlights": [
+    "122 carved wooden horses along the roof beams",
+    "Teak, rosewood, marble and granite construction",
+    "Ivory throne, Kathakali figures and Belgian mirrors",
+    "January music festival in the palace courtyard"
+  ],
+  "photos": [
+    {
+      "url": "/partners/kuthiramalika/6e138e2e5f.webp",
+      "alt": "Kuthiramalika Palace and its courtyard",
+      "width": 1920,
+      "height": 1440,
+      "isHero": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Maharaja_Swathi_Thirunal_Palace_kuthiramalika_2014_(5).jpg",
+      "credit": "Vinayaraj / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/kuthiramalika/7040039290.webp",
+      "alt": "The long tiled-roof wing",
+      "width": 1920,
+      "height": 1440,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Maharaja_Swathi_Thirunal_Palace_kuthiramalika_2014_(2).jpg",
+      "credit": "Vinayaraj / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/kuthiramalika/32f7626e42.webp",
+      "alt": "Palace buildings across the lawn",
+      "width": 1920,
+      "height": 1440,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Maharaja_Swathi_Thirunal_Palace_kuthiramalika_2014_(1).jpg",
+      "credit": "Vinayaraj / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/kuthiramalika/770ae26e0c.webp",
+      "alt": "The Travancore conch emblem in carved wood",
+      "width": 1920,
+      "height": 1440,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Maharaja_Swathi_Thirunal_Palace_kuthiramalika_2014_(12).jpg",
+      "credit": "Vinayaraj / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/kuthiramalika/03ed89afdd.webp",
+      "alt": "The approach to the palace",
+      "width": 1920,
+      "height": 1440,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Maharaja_Swathi_Thirunal_Palace_kuthiramalika_2014_(4).jpg",
+      "credit": "Vinayaraj / CC BY-SA 4.0, Wikimedia Commons"
+    }
+  ]
+}

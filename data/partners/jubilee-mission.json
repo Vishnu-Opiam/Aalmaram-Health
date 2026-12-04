@@ -1,0 +1,38 @@
+{
+  "slug": "jubilee-mission",
+  "name": "Jubilee Mission Medical College and Research Institute",
+  "type": "Medical College Hospital",
+  "category": "Health",
+  "city": "Thrissur",
+  "locations": [
+    "Jubilee Ayurveda Mission Hospital, Thrissur"
+  ],
+  "website": "https://www.jmmcri.org/",
+  "summary": "Jubilee Mission is a hospital, medical college and research institute in Thrissur, which began as a dispensary in 1951. The institution also runs nursing and allied health colleges and an Ayurveda hospital.",
+  "highlights": [
+    "Began as a dispensary in 1951",
+    "Teaching hospital since 2003",
+    "NABH accreditation and NABL-accredited laboratories",
+    "Ayurveda hospital within the same mission"
+  ],
+  "photos": [
+    {
+      "url": "/partners/jubilee-mission/f676955e30.webp",
+      "alt": "Jubilee Mission Medical College Hospital, Thrissur",
+      "width": 1920,
+      "height": 1285,
+      "isHero": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E0%B4%9C%E0%B5%82%E0%B4%AC%E0%B4%BF%E0%B4%B2%E0%B4%BF_%E0%B4%AE%E0%B4%BF%E0%B4%B7%E0%B5%BB_%E0%B4%AE%E0%B5%86%E0%B4%A1%E0%B4%BF%E0%B4%95%E0%B5%8D%E0%B4%95%E0%B5%BD_%E0%B4%95%E0%B5%8B%E0%B4%B3%E0%B5%87%E0%B4%9C%E0%B5%8D,_%E0%B4%A4%E0%B5%83%E0%B4%B6%E0%B5%8D%E0%B4%B6%E0%B5%82%E0%B5%BC..JPG",
+      "credit": "Krish9 / CC BY 3.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/jubilee-mission/0b7f29c331.webp",
+      "alt": "The hospital block",
+      "width": 1920,
+      "height": 1080,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jubliee_Mission_Hospital905.jpg",
+      "credit": "Jpullokaran / CC BY-SA 3.0, Wikimedia Commons"
+    }
+  ]
+}

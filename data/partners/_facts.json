@@ -313,5 +313,374 @@
       "https://www.lonelyplanet.com/pois/1033625",
       "https://www.afar.com/places/kerala-kathakali-centre-kochi"
     ]
+  },
+  "kamala-dental": {
+    "accreditations": [
+      "NABH"
+    ],
+    "sources": [
+      "https://www.kamaladental.com/"
+    ]
+  },
+  "dr-kashis-dental": {
+    "yearEstablished": 1990,
+    "sources": [
+      "https://www.my-dentist.org/",
+      "https://neowebtec.com/"
+    ]
+  },
+  "elite-dental-studio": {
+    "yearEstablished": 2020,
+    "accreditations": [
+      "ISO 9001"
+    ],
+    "sources": [
+      "https://elitedentalstudio.co.in/",
+      "https://elitedentalstudio.co.in/kochi"
+    ]
+  },
+  "surabhi-dental": {
+    "yearEstablished": 2008,
+    "accreditations": [
+      "NABH"
+    ],
+    "sources": [
+      "https://surabhidental.com/"
+    ]
+  },
+  "clinic-7": {
+    "accreditations": [
+      "NABH"
+    ],
+    "sources": [
+      "https://www.clinic7.com/",
+      "https://www.clinic7.com/contact",
+      "https://www.clinic7.com/nabh-accredition"
+    ]
+  },
+  "lourdes-hospital": {
+    "yearEstablished": 1965,
+    "accreditations": [
+      "NABH"
+    ],
+    "sources": [
+      "https://www.lourdeshospital.in/",
+      "https://www.lourdeshospital.in/about-us",
+      "https://www.lourdeshospital.in/quality-patient"
+    ]
+  },
+  "caritas-hospital": {
+    "yearEstablished": 1962,
+    "accreditations": [
+      "NABH, since 2015",
+      "NABH Nursing Excellence",
+      "NABL (laboratory)"
+    ],
+    "sources": [
+      "https://www.caritashospital.org/",
+      "https://www.caritashospital.org/about-caritas",
+      "https://www.caritashospital.org/milestones/"
+    ]
+  },
+  "sanjeevanam": {
+    "accreditations": [
+      "NABH",
+      "Ayur Diamond (Kerala Tourism classification)"
+    ],
+    "sources": [
+      "https://sanjeevanam.com/",
+      "https://sanjeevanam.com/about-us/",
+      "https://sanjeevanam.com/certification/"
+    ]
+  },
+  "amal-tamara": {
+    "accreditations": [
+      "NABH"
+    ],
+    "sources": [
+      "https://amaltamara.com/",
+      "https://amaltamara.com/life-at-amal/"
+    ]
+  },
+  "mekosha": {
+    "sources": [
+      "https://mekosha.com/",
+      "https://mekosha.com/accommodation/"
+    ]
+  },
+  "nattika-beach": {
+    "yearEstablished": 2009,
+    "accreditations": [
+      "NABH",
+      "Ayur Diamond (Kerala Tourism classification)"
+    ],
+    "sources": [
+      "https://thenattikabeach.com/",
+      "https://thenattikabeach.com/about-nattika/",
+      "https://thenattikabeach.com/faqs/",
+      "https://www.keralatourism.org/ayurveda-centres/nattika-beach-ayurveda-and-yoga-centre-pvt-ltd/44"
+    ]
+  },
+  "beach-and-lake": {
+    "sources": [
+      "https://www.beachandlakeresort.com/",
+      "https://www.beachandlakeresort.com/about.html",
+      "https://www.beachandlakeresort.com/rooms.html"
+    ]
+  },
+  "poovar-island": {
+    "sources": [
+      "https://www.poovarislandresorts.com/"
+    ]
+  },
+  "fragrant-nature": {
+    "sources": [
+      "https://www.fragrantnature.com/",
+      "https://www.fragrantnature.com/paravur-kollam/",
+      "https://www.fragrantnature.com/mattancherry-cochin/",
+      "https://www.fragrantnature.com/pothamedu-munnar/"
+    ]
+  },
+  "xandari-pearl": {
+    "sources": [
+      "https://www.xandari.com/pearl-beachresort-marari-overview.php",
+      "https://www.xandari.com/pearl-beachresort-marari-factsheet.php"
+    ]
+  },
+  "crowne-plaza-kochi": {
+    "sources": [
+      "https://www.ihg.com/crowneplaza/hotels/gb/en/kochi/cokch/hoteldetail"
+    ]
+  },
+  "taj-kerala": {
+    "sources": [
+      "https://www.tajhotels.com/en-in/hotels/taj-malabar-cochin",
+      "https://www.tajhotels.com/en-in/hotels/taj-bekal-kerala",
+      "https://www.tajhotels.com/en-in/hotels/taj-green-cove"
+    ]
+  },
+  "windflower-vythiri": {
+    "sources": [
+      "https://www.thewindflower.com/vythiri/"
+    ]
+  },
+  "malabar-escapes": {
+    "yearEstablished": 1997,
+    "sources": [
+      "https://www.malabarhouse.com/",
+      "https://www.malabarhouse.com/history/",
+      "https://www.malabarhouse.com/rooms-suites/",
+      "https://www.purityresort.com/"
+    ]
+  },
+  "leela-kovalam": {
+    "sources": [
+      "https://www.theleela.com/the-leela-kovalam-a-raviz-hotel",
+      "https://www.theleela.com/aujasya-by-the-leela"
+    ]
+  },
+  "isola-di-cocco": {
+    "sources": [
+      "https://www.isoladicocco.com/",
+      "https://www.isoladicocco.com/accommodation",
+      "https://www.isoladicocco.com/ayurveda"
+    ]
+  },
+  "windermere-munnar": {
+    "yearEstablished": 1997,
+    "sources": [
+      "http://windermeremunnar.com/",
+      "http://windermeremunnar.com/about-windermere-estate-munnar.php"
+    ]
+  },
+  "old-harbour-hotel": {
+    "sources": [
+      "https://www.oldharbourhotel.com/"
+    ]
+  },
+  "philipkuttys-farm": {
+    "sources": [
+      "https://www.philipkuttysfarm.com/",
+      "https://www.philipkuttysfarm.com/villas",
+      "https://www.philipkuttysfarm.com/farm",
+      "https://www.philipkuttysfarm.com/contact"
+    ]
+  },
+  "spice-coast-cruises": {
+    "sources": [
+      "https://www.cghearth.com/spice-coast-cruises",
+      "https://www.cghearth.com/spice-coast-cruises/aboutus",
+      "https://www.cghearth.com/spice-coast-cruises/locations"
+    ]
+  },
+  "david-hall": {
+    "yearEstablished": 1695,
+    "sources": [
+      "https://www.keralatourism.org/destination/david-hall-art-gallery/19",
+      "https://www.keralatourism.org/kochi/david-hall-fort-kochi.php"
+    ]
+  },
+  "durbar-hall-art-gallery": {
+    "sources": [
+      "https://www.lalithkala.org/",
+      "https://www.lalithkala.org/venue-details/5"
+    ]
+  },
+  "hill-palace-museum": {
+    "yearEstablished": 1865,
+    "sources": [
+      "https://www.keralatourism.org/destination/hill-palace-museum/182",
+      "https://ernakulam.nic.in/tourist-place/hill-palace/"
+    ]
+  },
+  "arakkal-museum": {
+    "yearEstablished": 2005,
+    "sources": [
+      "https://keralatourism.org/destination/arakkal-kettu-museum-kannur/84",
+      "https://www.keralatourism.org/campaigns/kerala365/arakkal-kettu-kannur"
+    ]
+  },
+  "aranmula-kannadi": {
+    "accreditations": [
+      "Geographical Indication (GI)"
+    ],
+    "sources": [
+      "https://www.keralatourism.org/kerala-article/2009/mirror-aranmula/13",
+      "https://www.incredibleindia.gov.in/en/kerala/aranmula-kannadi"
+    ]
+  },
+  "bay-island-driftwood": {
+    "yearEstablished": 2001,
+    "sources": [
+      "https://www.bayislandmuseum.com/"
+    ]
+  },
+  "pepper-house": {
+    "sources": [
+      "https://pepperhouse.in/"
+    ]
+  },
+  "indo-portuguese-museum": {
+    "sources": [
+      "https://www.keralatourism.org/kochi/indo-portuguese-museum-fort-kochi.php",
+      "https://keralatourism.org/destination/indo-portuguese-museum/336"
+    ]
+  },
+  "krishnapuram-palace": {
+    "sources": [
+      "https://www.keralatourism.org/destination/krishnapuram-palace-kayamkulam/69/",
+      "https://keralatourism.org/kerala-article/2010/krishnapuram-palace-gajendramoksham/36"
+    ]
+  },
+  "kuthiramalika": {
+    "sources": [
+      "https://keralatourism.org/destination/kuthiramalika-palace-east-fort/58",
+      "https://www.keralatourism.org/campaigns/kerala365/kuthiramalika-thiruvananthapuram"
+    ]
+  },
+  "paradesi-synagogue": {
+    "yearEstablished": 1568,
+    "sources": [
+      "https://www.keralatourism.org/kochi/paradeso-synagogue-mattancherry.php"
+    ]
+  },
+  "st-francis-church": {
+    "yearEstablished": 1503,
+    "sources": [
+      "https://www.keralatourism.org/kochi/st-francis-church.php"
+    ]
+  },
+  "santa-cruz-basilica": {
+    "yearEstablished": 1505,
+    "sources": [
+      "https://www.keralatourism.org/kochi/santa-cruz-basilica-fort-kochi.php"
+    ]
+  },
+  "neeleshwar-hermitage": {
+    "sources": [
+      "https://www.neeleshwarhermitage.com/",
+      "https://www.abchapriretreats.in/neeleshwar/"
+    ]
+  },
+  "tea-bungalow": {
+    "yearEstablished": 1912,
+    "sources": [
+      "https://www.teabungalow.in/"
+    ]
+  },
+  "raheem-residency": {
+    "yearEstablished": 1868,
+    "sources": [
+      "https://www.raheemresidency.com/History.aspx",
+      "https://www.raheemresidency.com/AYURVEDA_YOGA.html"
+    ]
+  },
+  "bekal-fort": {
+    "sources": [
+      "https://www.keralatourism.org/destination/bekal-fort/303/",
+      "https://www.keralatourism.org/bekal/bekal-fort-historical-importance.php"
+    ]
+  },
+  "palakkad-fort": {
+    "yearEstablished": 1766,
+    "sources": [
+      "https://www.keralatourism.org/destination/tipus-fort-palakkad/130/",
+      "https://www.keralatourism.org/malabar/palakkad-fort/22"
+    ]
+  },
+  "pazhassi-raja-museum": {
+    "sources": [
+      "https://www.keralatourism.org/destination/pazhassiraja-museum-art-gallery-kozhikode/258/",
+      "https://www.keralatourism.org/malabar/pazhassi-raja-museum/88"
+    ]
+  },
+  "sakthan-thampuran-palace": {
+    "sources": [
+      "https://www.keralatourism.org/destination/shakthan-thampuran-palace/343/",
+      "https://www.keralatourism.org/destination/archaeological-museum-thrissur/325/"
+    ]
+  },
+  "st-angelo-fort": {
+    "yearEstablished": 1505,
+    "sources": [
+      "https://www.keralatourism.org/destination/st-angelo-fort-kannur/83/",
+      "https://www.keralatourism.org/thalassery/tourist-circuits/culture/kannur-fort"
+    ]
+  },
+  "thalassery-fort": {
+    "yearEstablished": 1708,
+    "sources": [
+      "https://www.keralatourism.org/thalassery/tourist-circuits/harbour-town/thalassery-fort",
+      "https://www.keralatourism.org/kerala-article/2021/thalassery-fort/1098"
+    ]
+  },
+  "prakriti-shakti": {
+    "accreditations": [
+      "NABH"
+    ],
+    "sources": [
+      "https://www.prakritishakti.com/",
+      "https://www.prakritishakti.com/location",
+      "https://www.prakritishakti.com/residence"
+    ]
+  },
+  "edakkal-caves": {
+    "sources": [
+      "https://www.keralatourism.org/wayanad/edakkal-caves-ambukuthi-hills.php",
+      "https://www.keralatourism.org/destination/edakkal-caves-wayanad-unique/724/"
+    ]
+  },
+  "jubilee-mission": {
+    "yearEstablished": 1951,
+    "accreditations": [
+      "NABH",
+      "NABL (laboratory)"
+    ],
+    "sources": [
+      "https://www.jmmcri.org/",
+      "https://jmmcri.org/hospital.html",
+      "https://medicalcollege.jmmcri.org/?p=8058",
+      "https://medicalcollege.jmmcri.org/history/"
+    ]
   }
 }

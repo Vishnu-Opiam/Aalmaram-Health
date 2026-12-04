@@ -1,0 +1,66 @@
+{
+  "slug": "philipkuttys-farm",
+  "name": "Philipkutty's Farm",
+  "type": "Farm Island Homestay",
+  "category": "Wellness",
+  "city": "Vechoor, Kottayam",
+  "locations": [],
+  "website": "https://www.philipkuttysfarm.com/",
+  "summary": "Philipkutty's Farm is a family-run homestay of waterfront villas on a farm island in Lake Vembanad, near Vechoor in Kottayam district. The island was reclaimed from the lake in the early 1950s and is still farmed organically.",
+  "highlights": [
+    "Farm island reclaimed from Lake Vembanad in the early 1950s",
+    "Independent waterfront villas furnished with antiques",
+    "Working organic farm: coconut, banana, fruit and vegetables",
+    "Reached by country boat; cookery holidays offered"
+  ],
+  "photos": [
+    {
+      "url": "/partners/philipkuttys-farm/6d249a1c84.webp",
+      "alt": "A waterside villa on the farm island",
+      "width": 2000,
+      "height": 1334,
+      "isHero": true,
+      "sourceUrl": "https://www.philipkuttysfarm.com/assets/PFH98-scaled-CncegTpz.jpg"
+    },
+    {
+      "url": "/partners/philipkuttys-farm/0026d0be8c.webp",
+      "alt": "Gazebo on the backwater at sunset",
+      "width": 1280,
+      "height": 960,
+      "isHero": false,
+      "sourceUrl": "https://www.philipkuttysfarm.com/assets/2214398-Edit-Edit-Bd_9SBn9.jpeg"
+    },
+    {
+      "url": "/partners/philipkuttys-farm/e40a3ace00.webp",
+      "alt": "Villas in the garden",
+      "width": 2000,
+      "height": 1334,
+      "isHero": false,
+      "sourceUrl": "https://www.philipkuttysfarm.com/assets/PFH29-scaled-DKmp1B6G.jpg"
+    },
+    {
+      "url": "/partners/philipkuttys-farm/ecc1bc83bd.webp",
+      "alt": "A country boat beside the farm path",
+      "width": 1500,
+      "height": 1000,
+      "isHero": false,
+      "sourceUrl": "https://www.philipkuttysfarm.com/assets/philipkuttys-farm_mg_5541-CT9wZTZ5.jpg"
+    },
+    {
+      "url": "/partners/philipkuttys-farm/d8e5014ed6.webp",
+      "alt": "Inside a villa",
+      "width": 2000,
+      "height": 1334,
+      "isHero": false,
+      "sourceUrl": "https://www.philipkuttysfarm.com/assets/PFH6-scaled-DofJoGxy.jpg"
+    },
+    {
+      "url": "/partners/philipkuttys-farm/fb20698767.webp",
+      "alt": "Pavilion by the water",
+      "width": 1511,
+      "height": 1000,
+      "isHero": false,
+      "sourceUrl": "https://www.philipkuttysfarm.com/assets/philipkuttys260814-0017-DRkG4uBI.jpg"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "slug": "paradesi-synagogue",
+  "name": "Paradesi Synagogue",
+  "type": "Historic Synagogue",
+  "category": "Culture",
+  "city": "Jew Town, Mattancherry",
+  "locations": [],
+  "website": "https://www.keralatourism.org/kochi/paradeso-synagogue-mattancherry.php",
+  "summary": "The Paradesi Synagogue in Jew Town, Mattancherry, was built in 1568 and is the oldest synagogue in the Commonwealth. Its interior has hand-painted Chinese floor tiles, Belgian chandeliers and a carved teak Ark.",
+  "highlights": [
+    "Built in 1568, rebuilt after 1662",
+    "Hand-painted blue willow floor tiles from Canton",
+    "19th-century Belgian glass chandeliers",
+    "Carved teak Ark holding Torah scrolls"
+  ],
+  "photos": [
+    {
+      "url": "/partners/paradesi-synagogue/dba7fdf865.webp",
+      "alt": "Paradesi Synagogue and its clock tower, Jew Town",
+      "width": 1920,
+      "height": 1076,
+      "isHero": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:India_DSC02872_(15394302529).jpg",
+      "credit": "Jungseok Lee / CC BY-SA 2.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/paradesi-synagogue/25b1026b5d.webp",
+      "alt": "The synagogue courtyard",
+      "width": 1920,
+      "height": 2560,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_-_Paradesi_Synagogue_-_01.jpg",
+      "credit": "Oleg Yunakov / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/paradesi-synagogue/72140d5530.webp",
+      "alt": "Entrance with the synagogue sign",
+      "width": 1920,
+      "height": 1440,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_-_Paradesi_Synagogue_-_03.jpg",
+      "credit": "Oleg Yunakov / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/paradesi-synagogue/d29867198d.webp",
+      "alt": "The 1760 clock",
+      "width": 1920,
+      "height": 1440,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Clock_at_Paradesi_Synagogue.jpg",
+      "credit": "Vis M / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/paradesi-synagogue/369293209a.webp",
+      "alt": "A Hebrew inscription in the wall",
+      "width": 1920,
+      "height": 1440,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_-_Paradesi_Synagogue_-_07.jpg",
+      "credit": "Oleg Yunakov / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/paradesi-synagogue/8a7330ef96.webp",
+      "alt": "The gate off Synagogue Lane",
+      "width": 1920,
+      "height": 2560,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_-_Paradesi_Synagogue_-_05.jpg",
+      "credit": "Oleg Yunakov / CC BY-SA 4.0, Wikimedia Commons"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "slug": "sanjeevanam",
+  "name": "Sanjeevanam Ayurveda Hospital",
+  "type": "Ayurveda Hospital",
+  "category": "Health",
+  "city": "Pallikkara, Kakkanad, Kochi",
+  "locations": [],
+  "website": "https://sanjeevanam.com/",
+  "summary": "Sanjeevanam is an Ayurveda hospital at Pallikkara, Kakkanad, on the eastern edge of Kochi. Its stay programmes combine Ayurvedic treatment with yoga, physiotherapy and naturopathy.",
+  "highlights": [
+    "NABH-accredited Ayurveda hospital",
+    "Classified Diamond by Kerala Tourism",
+    "Departments include general medicine, women's health and Panchakarma",
+    "Yoga, physiotherapy and naturopathy alongside Ayurveda"
+  ],
+  "photos": [
+    {
+      "url": "/partners/sanjeevanam/d039d4b2e3.webp",
+      "alt": "Sanjeevanam Ayurveda Hospital at dusk",
+      "width": 2000,
+      "height": 759,
+      "isHero": true,
+      "sourceUrl": "https://sanjeevanam.com/wp-content/uploads/2024/07/Untitled-1.jpg"
+    },
+    {
+      "url": "/partners/sanjeevanam/c6ebb60951.webp",
+      "alt": "The hospital above the trees",
+      "width": 900,
+      "height": 675,
+      "isHero": false,
+      "sourceUrl": "https://sanjeevanam.com/wp-content/uploads/2024/02/DroneView.jpg"
+    },
+    {
+      "url": "/partners/sanjeevanam/36bd645ff5.webp",
+      "alt": "Dining terrace over the paddy fields",
+      "width": 1000,
+      "height": 667,
+      "isHero": false,
+      "sourceUrl": "https://sanjeevanam.com/wp-content/uploads/2024/01/06b.jpg"
+    },
+    {
+      "url": "/partners/sanjeevanam/96b0ba2d92.webp",
+      "alt": "The lobby with a brass lamp",
+      "width": 1000,
+      "height": 667,
+      "isHero": false,
+      "sourceUrl": "https://sanjeevanam.com/wp-content/uploads/2024/01/02.jpg"
+    },
+    {
+      "url": "/partners/sanjeevanam/efa1ccbff7.webp",
+      "alt": "A room facing the fields",
+      "width": 900,
+      "height": 675,
+      "isHero": false,
+      "sourceUrl": "https://sanjeevanam.com/wp-content/uploads/2024/02/Family.jpg"
+    },
+    {
+      "url": "/partners/sanjeevanam/efe37d8776.webp",
+      "alt": "Suite sitting area",
+      "width": 900,
+      "height": 675,
+      "isHero": false,
+      "sourceUrl": "https://sanjeevanam.com/wp-content/uploads/2024/02/Living-Suite-1-1.jpg"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "slug": "palakkad-fort",
+  "name": "Palakkad Fort (Tipu's Fort)",
+  "type": "Historic Fort",
+  "category": "Culture",
+  "city": "Palakkad",
+  "locations": [],
+  "website": "https://www.keralatourism.org/destination/tipus-fort-palakkad/130/",
+  "summary": "Palakkad Fort, known as Tipu's Fort, stands in the middle of Palakkad town. Rebuilt in granite by Hyder Ali in 1766 and held by Tipu Sultan, it was taken by the British in 1790; its moat, bastions and walls are protected by the Archaeological Survey of India.",
+  "highlights": [
+    "Rebuilt by Hyder Ali in 1766",
+    "Granite walls, moat and corner bastions",
+    "Protected monument of the Archaeological Survey of India",
+    "In the centre of Palakkad town"
+  ],
+  "photos": [
+    {
+      "url": "/partners/palakkad-fort/03efe9625a.webp",
+      "alt": "A round bastion of Palakkad Fort",
+      "width": 1920,
+      "height": 1440,
+      "isHero": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Palakkad_Fort_4.jpg",
+      "credit": "Ramesh Kunnappully / CC BY-SA 3.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/palakkad-fort/c6ed316b25.webp",
+      "alt": "The moat below the granite walls",
+      "width": 1920,
+      "height": 1080,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Palakkad_Fort_2.jpg",
+      "credit": "Athulvis / CC BY-SA 3.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/palakkad-fort/045b3c5cc5.webp",
+      "alt": "The moat beside the town",
+      "width": 1920,
+      "height": 1028,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Palakkad_Fort_3.jpg",
+      "credit": "Prof tpms / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/palakkad-fort/571e2c48c0.webp",
+      "alt": "Grounds inside the fort",
+      "width": 1920,
+      "height": 1440,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Palakkad_Fort_DSC09848.JPG",
+      "credit": "Ranjithsiji / CC BY-SA 3.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/palakkad-fort/0ee12edb1f.webp",
+      "alt": "Old barracks inside the walls",
+      "width": 1920,
+      "height": 1440,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Palakkad_Fort_DSC09855.JPG",
+      "credit": "Ranjithsiji / CC BY-SA 3.0, Wikimedia Commons"
+    }
+  ]
+}

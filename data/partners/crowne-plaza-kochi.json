@@ -1,0 +1,58 @@
+{
+  "slug": "crowne-plaza-kochi",
+  "name": "Crowne Plaza Kochi",
+  "type": "Backwater Hotel & Spa",
+  "category": "Wellness",
+  "city": "Maradu, Kochi",
+  "locations": [],
+  "website": "https://www.ihg.com/crowneplaza/hotels/gb/en/kochi/cokch/hoteldetail",
+  "summary": "Crowne Plaza Kochi is an IHG hotel at Kundannoor on the NH Bypass, with 269 rooms and suites looking over the backwaters. It has a spa, a pool and five restaurants.",
+  "highlights": [
+    "269 rooms and suites, many with backwater views",
+    "Spa, pool and fitness centre",
+    "Five on-site restaurants",
+    "Boat cruises on the backwaters for groups"
+  ],
+  "photos": [
+    {
+      "url": "/partners/crowne-plaza-kochi/9ed2b6aa73.webp",
+      "alt": "Crowne Plaza Kochi on the backwater at dusk",
+      "width": 2000,
+      "height": 1001,
+      "isHero": true,
+      "sourceUrl": "https://digital.ihg.com/is/image/ihg/crowne-plaza-kochi-3941030496-2x1?wid=2000"
+    },
+    {
+      "url": "/partners/crowne-plaza-kochi/3e024a7169.webp",
+      "alt": "Swimming pool at sunset",
+      "width": 2000,
+      "height": 1000,
+      "isHero": false,
+      "sourceUrl": "https://digital.ihg.com/is/image/ihg/crowne-plaza-kochi-3946321903-2x1?wid=2000"
+    },
+    {
+      "url": "/partners/crowne-plaza-kochi/88b9fcdebf.webp",
+      "alt": "A backwater-view room",
+      "width": 2000,
+      "height": 1334,
+      "isHero": false,
+      "sourceUrl": "https://digital.ihg.com/is/image/ihg/crowne-plaza-kochi-3943182386-3x2?wid=2000"
+    },
+    {
+      "url": "/partners/crowne-plaza-kochi/4714638cd8.webp",
+      "alt": "The lobby",
+      "width": 2000,
+      "height": 1001,
+      "isHero": false,
+      "sourceUrl": "https://digital.ihg.com/is/image/ihg/crowne-plaza-kochi-10129168924-2x1?wid=2000"
+    },
+    {
+      "url": "/partners/crowne-plaza-kochi/169f7d2ec5.webp",
+      "alt": "Suite sitting room",
+      "width": 2000,
+      "height": 1334,
+      "isHero": false,
+      "sourceUrl": "https://digital.ihg.com/is/image/ihg/crowne-plaza-kochi-6075243451-3x2?wid=2000"
+    }
+  ]
+}

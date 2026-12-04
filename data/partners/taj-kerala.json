@@ -1,0 +1,77 @@
+{
+  "slug": "taj-kerala",
+  "name": "Taj Hotels, Kerala (IHCL)",
+  "type": "Luxury Resorts & Spas",
+  "category": "Wellness",
+  "city": "Willingdon Island, Kochi",
+  "locations": [
+    "Taj Bekal Resort & Spa, Kappil Beach, Bekal (Kasaragod)",
+    "Taj Green Cove Resort & Spa, Kovalam"
+  ],
+  "website": "https://www.tajhotels.com/en-in/hotels/taj-malabar-cochin",
+  "summary": "IHCL's Taj resorts in Kerala: Taj Malabar Resort & Spa on Willingdon Island in Kochi harbour, Taj Bekal on the backwaters by Kappil Beach, and Taj Green Cove on a hillside above the sea at Kovalam. Each has a J Wellness Circle spa or Ayurveda programme.",
+  "highlights": [
+    "Taj Malabar, Kochi: 82 rooms and 11 suites on the harbour, recently renovated",
+    "Taj Bekal: villas with plunge pools and houseboat-inspired design",
+    "Taj Green Cove, Kovalam: 16 acres of seaside lawns and gardens",
+    "Ayurveda and wellness programmes at the resorts"
+  ],
+  "photos": [
+    {
+      "url": "/partners/taj-kerala/0368268797.webp",
+      "alt": "Taj Malabar on Willingdon Island, Kochi",
+      "width": 2000,
+      "height": 969,
+      "isHero": true,
+      "sourceUrl": "https://cdn.sanity.io/images/ocl5w36p/ihcl_prod/83614716cbbf682ccbef92be1c8a8037957acc54-3840x1860.jpg?w=2000"
+    },
+    {
+      "url": "/partners/taj-kerala/04df9ee248.webp",
+      "alt": "The heritage wing and lawns from above",
+      "width": 2000,
+      "height": 969,
+      "isHero": false,
+      "sourceUrl": "https://cdn.sanity.io/images/ocl5w36p/ihcl_prod/52b42ec3df938cdb22e060e728750dc99ecb45c8-3840x1860.jpg?w=2000"
+    },
+    {
+      "url": "/partners/taj-kerala/a45a4fd2f9.webp",
+      "alt": "Pool beside the heritage wing",
+      "width": 2000,
+      "height": 969,
+      "isHero": false,
+      "sourceUrl": "https://cdn.sanity.io/images/ocl5w36p/ihcl_prod/977c5dc54168b971cae61f934463317befb98a04-3840x1860.jpg?w=2000"
+    },
+    {
+      "url": "/partners/taj-kerala/e833c6d4bb.webp",
+      "alt": "A harbour-view room",
+      "width": 2000,
+      "height": 969,
+      "isHero": false,
+      "sourceUrl": "https://cdn.sanity.io/images/ocl5w36p/ihcl_prod/669efcb83ce1a9398b35153fbe7eb6c7574f8480-3840x1860.jpg?w=2000"
+    },
+    {
+      "url": "/partners/taj-kerala/044325d395.webp",
+      "alt": "Taj Bekal between the river and the sea",
+      "width": 1920,
+      "height": 930,
+      "isHero": false,
+      "sourceUrl": "https://cdn.sanity.io/images/ocl5w36p/ihcl_prod/b34217acb522dd1d6729c18d279fce2d44fd585b-1920x930.jpg"
+    },
+    {
+      "url": "/partners/taj-kerala/fb8458402e.webp",
+      "alt": "Pool at Taj Bekal",
+      "width": 1920,
+      "height": 930,
+      "isHero": false,
+      "sourceUrl": "https://cdn.sanity.io/images/ocl5w36p/ihcl_prod/0109a5c9f4c9d7421c0c36c8c136bfc39a137c80-1920x930.jpg"
+    },
+    {
+      "url": "/partners/taj-kerala/48c2b9e3be.webp",
+      "alt": "Hillside cottages at Taj Green Cove, Kovalam",
+      "width": 2000,
+      "height": 969,
+      "isHero": false,
+      "sourceUrl": "https://cdn.sanity.io/images/ocl5w36p/ihcl_prod/428466016f6f2be50921381ab95a388227851569-3840x1860.jpg?w=2000"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "slug": "surabhi-dental",
+  "name": "Surabhi Dental & Orthodontic Centre",
+  "type": "Dental Clinic",
+  "category": "Health",
+  "city": "Angamaly, Kochi",
+  "locations": [],
+  "website": "https://surabhidental.com/",
+  "summary": "Surabhi Dental is a dental and orthodontic clinic in Angamaly, close to Kochi airport. It offers braces and aligners, implants, crowns and bridges, veneers, laser dentistry and children's dentistry.",
+  "highlights": [
+    "NABH-accredited dental clinic",
+    "Braces, aligners, implants, veneers and laser dentistry",
+    "Ground-floor clinic with parking and a wheelchair ramp",
+    "In Angamaly, a short drive from Kochi airport"
+  ],
+  "photos": [
+    {
+      "url": "/partners/surabhi-dental/1d357322c6.webp",
+      "alt": "Surabhi Dental at night, Angamaly",
+      "width": 1200,
+      "height": 800,
+      "isHero": true,
+      "sourceUrl": "https://surabhidental.com/wp-content/uploads/2026/03/Surabhi-Dental-Gallery-2.webp"
+    },
+    {
+      "url": "/partners/surabhi-dental/d8312e3f7e.webp",
+      "alt": "Waiting lounge",
+      "width": 1200,
+      "height": 800,
+      "isHero": false,
+      "sourceUrl": "https://surabhidental.com/wp-content/uploads/2026/03/Surabhi-Dental-Gallery-16.webp"
+    },
+    {
+      "url": "/partners/surabhi-dental/f78ce51ce3.webp",
+      "alt": "A treatment room",
+      "width": 1200,
+      "height": 800,
+      "isHero": false,
+      "sourceUrl": "https://surabhidental.com/wp-content/uploads/2026/03/Surabhi-Dental-Gallery-1.webp"
+    },
+    {
+      "url": "/partners/surabhi-dental/6a4b759908.webp",
+      "alt": "Corridor past the glass-walled operatories",
+      "width": 1200,
+      "height": 800,
+      "isHero": false,
+      "sourceUrl": "https://surabhidental.com/wp-content/uploads/2026/03/Surabhi-Dental-Gallery-12.webp"
+    },
+    {
+      "url": "/partners/surabhi-dental/06e87aaaea.webp",
+      "alt": "The clinic building among trees",
+      "width": 1200,
+      "height": 800,
+      "isHero": false,
+      "sourceUrl": "https://surabhidental.com/wp-content/uploads/2026/03/Surabhi-Dental-Gallery-6.webp"
+    },
+    {
+      "url": "/partners/surabhi-dental/65a11421a7.webp",
+      "alt": "Dental imaging unit",
+      "width": 1200,
+      "height": 800,
+      "isHero": false,
+      "sourceUrl": "https://surabhidental.com/wp-content/uploads/2026/03/Surabhi-Dental-Gallery-15.webp"
+    }
+  ]
+}

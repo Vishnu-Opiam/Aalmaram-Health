@@ -1,0 +1,44 @@
+{
+  "slug": "kamala-dental",
+  "name": "Kamala Dental Super Speciality Hospital",
+  "type": "Dental Hospital",
+  "category": "Health",
+  "city": "Thycaud, Thiruvananthapuram",
+  "locations": [
+    "Vazhuthacaud, Thiruvananthapuram"
+  ],
+  "website": "https://www.kamaladental.com/",
+  "summary": "Kamala Dental is a dental hospital in Thycaud, Thiruvananthapuram. Its departments cover implants, orthodontics and aligners, oral and maxillofacial surgery and children's dentistry.",
+  "highlights": [
+    "NABH-accredited dental hospital",
+    "CBCT 3D imaging, intraoral scanners and a surgical operatory",
+    "Implants, aligners, orthodontics and children's dentistry",
+    "Virtual and in-person consultations"
+  ],
+  "photos": [
+    {
+      "url": "/partners/kamala-dental/a8b8f47d84.webp",
+      "alt": "Patient lounge at Kamala Dental",
+      "width": 1400,
+      "height": 933,
+      "isHero": true,
+      "sourceUrl": "https://assets.yourpractice.online/3122/schedule-consultation-kamala-dental.jpg"
+    },
+    {
+      "url": "/partners/kamala-dental/e5300cdd27.webp",
+      "alt": "Training room with the Kamala Dental emblem",
+      "width": 1200,
+      "height": 450,
+      "isHero": false,
+      "sourceUrl": "https://assets.yourpractice.online/3122/conference-room-kamala-dental-v3.jpg"
+    },
+    {
+      "url": "/partners/kamala-dental/33c5fdab54.webp",
+      "alt": "A dental operating microscope in use",
+      "width": 1200,
+      "height": 450,
+      "isHero": false,
+      "sourceUrl": "https://assets.yourpractice.online/3122/surgical-microscope-kamala-dental-v4.2.jpg"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "slug": "old-harbour-hotel",
+  "name": "Old Harbour Hotel",
+  "type": "Heritage Hotel",
+  "category": "Wellness",
+  "city": "Fort Kochi",
+  "locations": [],
+  "website": "https://www.oldharbourhotel.com/",
+  "summary": "Old Harbour Hotel occupies a 300-year-old Dutch-style building in Fort Kochi, said to be the first hotel of old Cochin. It has 13 rooms around a courtyard or facing the Chinese fishing nets, garden cottages, a pool and an Ayurvedic spa.",
+  "highlights": [
+    "300-year-old Dutch-style building with Portuguese touches",
+    "13 rooms named after old Fort Kochi streets",
+    "Garden cottages with open-air showers and private ponds",
+    "Garden pool, Ayurvedic spa and a stage for performances"
+  ],
+  "photos": [
+    {
+      "url": "/partners/old-harbour-hotel/59f77d2dcc.webp",
+      "alt": "Old Harbour Hotel, Fort Kochi",
+      "width": 2000,
+      "height": 1143,
+      "isHero": true,
+      "sourceUrl": "https://www.oldharbourhotel.com/wp-content/uploads/2024/07/Old-Harbor-Hotel-Fort-Kochi-1.jpg"
+    },
+    {
+      "url": "/partners/old-harbour-hotel/8cdc096f95.webp",
+      "alt": "The front of the hotel at dusk",
+      "width": 1024,
+      "height": 688,
+      "isHero": false,
+      "sourceUrl": "https://www.oldharbourhotel.com/wp-content/uploads/2024/07/old-harbour.jpg"
+    },
+    {
+      "url": "/partners/old-harbour-hotel/1e2c5254aa.webp",
+      "alt": "A carved stone sculpture",
+      "width": 916,
+      "height": 1372,
+      "isHero": false,
+      "sourceUrl": "https://www.oldharbourhotel.com/wp-content/uploads/2024/07/DSC04406-1.jpg"
+    },
+    {
+      "url": "/partners/old-harbour-hotel/3105300296.webp",
+      "alt": "Four-poster room",
+      "width": 1184,
+      "height": 790,
+      "isHero": false,
+      "sourceUrl": "https://www.oldharbourhotel.com/wp-content/uploads/2024/07/old-harbour-hotel-3.jpg"
+    },
+    {
+      "url": "/partners/old-harbour-hotel/23b3db040a.webp",
+      "alt": "A guest room",
+      "width": 1280,
+      "height": 853,
+      "isHero": false,
+      "sourceUrl": "https://www.oldharbourhotel.com/wp-content/uploads/2024/07/old-harbour-hotel-fort-cochin.jpg"
+    }
+  ]
+}

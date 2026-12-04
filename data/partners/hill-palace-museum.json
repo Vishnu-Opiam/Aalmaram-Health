@@ -1,0 +1,63 @@
+{
+  "slug": "hill-palace-museum",
+  "name": "Hill Palace Museum",
+  "type": "Palace Museum",
+  "category": "Culture",
+  "city": "Tripunithura, Kochi",
+  "locations": [],
+  "website": "https://www.keralatourism.org/destination/hill-palace-museum/182",
+  "summary": "Hill Palace in Tripunithura, built in 1865 for the Kochi royal family, is now Kerala's largest archaeological museum. Its galleries hold royal artefacts, sculptures, manuscripts, coins and paintings, set in wide grounds with a deer park.",
+  "highlights": [
+    "Palace complex of about 49 buildings, built in 1865",
+    "Handed to the Government of Kerala in 1980",
+    "Galleries of sculpture, weapons, manuscripts, coins and porcelain",
+    "Deer park, prehistoric park and botanical garden"
+  ],
+  "photos": [
+    {
+      "url": "/partners/hill-palace-museum/39bbf06418.webp",
+      "alt": "Hill Palace, Tripunithura",
+      "width": 2000,
+      "height": 1500,
+      "isHero": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Views_around_Hill_Palace,_Tripunithura_(15).jpg",
+      "credit": "Vinayaraj / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/hill-palace-museum/4e01c8de31.webp",
+      "alt": "The gateway to the palace grounds",
+      "width": 2000,
+      "height": 1500,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Views_around_Hill_Palace,_Tripunithura_(1).jpg",
+      "credit": "Vinayaraj / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/hill-palace-museum/f23242ec50.webp",
+      "alt": "Covered walkway between the palace blocks",
+      "width": 2000,
+      "height": 1500,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Views_around_Hill_Palace,_Tripunithura_(20).jpg",
+      "credit": "Vinayaraj / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/hill-palace-museum/d9b82371d7.webp",
+      "alt": "A traditional Kerala-style building in the complex",
+      "width": 2000,
+      "height": 1500,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Views_around_Hill_Palace,_Tripunithura_(23).jpg",
+      "credit": "Vinayaraj / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/hill-palace-museum/afb7c1d062.webp",
+      "alt": "The palace gardens",
+      "width": 2000,
+      "height": 1500,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Views_around_Hill_Palace,_Tripunithura_(17).jpg",
+      "credit": "Vinayaraj / CC BY-SA 4.0, Wikimedia Commons"
+    }
+  ]
+}

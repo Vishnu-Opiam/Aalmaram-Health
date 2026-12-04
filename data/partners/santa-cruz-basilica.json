@@ -1,0 +1,72 @@
+{
+  "slug": "santa-cruz-basilica",
+  "name": "Santa Cruz Cathedral Basilica",
+  "type": "Catholic Basilica",
+  "category": "Culture",
+  "city": "Fort Kochi",
+  "locations": [],
+  "website": "https://www.keralatourism.org/kochi/santa-cruz-basilica-fort-kochi.php",
+  "summary": "Santa Cruz in Fort Kochi is one of India's eight basilicas, first built by the Portuguese in the early 1500s. The present building, with its two spires, was consecrated in 1905.",
+  "highlights": [
+    "Permission to build granted in 1505; cathedral from 1558",
+    "Raised to a basilica in 1984",
+    "Present church consecrated in 1905",
+    "Indo-European and Gothic style with two spires"
+  ],
+  "photos": [
+    {
+      "url": "/partners/santa-cruz-basilica/1cd53a7fa3.webp",
+      "alt": "Santa Cruz Cathedral Basilica, Fort Kochi",
+      "width": 1920,
+      "height": 1440,
+      "isHero": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Santa_Cruz_Basilica_in_Fort_Kochi_02.jpg",
+      "credit": "Pinakpani / CC BY 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/santa-cruz-basilica/0edefd6ab5.webp",
+      "alt": "The twin-spired facade",
+      "width": 1920,
+      "height": 2560,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Santa_Cruz_Cathedral_06.jpg",
+      "credit": "Abhaysanu / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/santa-cruz-basilica/3eeec09690.webp",
+      "alt": "The painted nave",
+      "width": 1920,
+      "height": 1570,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Santa_Cruz_Basilica_Interior_-_2.jpg",
+      "credit": "Ingo Mehling / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/santa-cruz-basilica/77212365dd.webp",
+      "alt": "The main altar",
+      "width": 1920,
+      "height": 1502,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Santa_Cruz_Basilica_Interior_-_1.jpg",
+      "credit": "Ingo Mehling / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/santa-cruz-basilica/19a27b0867.webp",
+      "alt": "Painted arches and stained-glass roundels",
+      "width": 1920,
+      "height": 2880,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Santa_Cruz_Basilica_-_Confessional.jpg",
+      "credit": "Ingo Mehling / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/santa-cruz-basilica/f33e939a6c.webp",
+      "alt": "The basilica from the square",
+      "width": 1920,
+      "height": 1440,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Santa_Cruz_Cathedral_04.jpg",
+      "credit": "Abhaysanu / CC BY-SA 4.0, Wikimedia Commons"
+    }
+  ]
+}

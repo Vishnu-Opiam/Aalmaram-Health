@@ -1,0 +1,58 @@
+{
+  "slug": "windflower-vythiri",
+  "name": "The Windflower Resorts & Spa, Vythiri",
+  "type": "Plantation Resort & Spa",
+  "category": "Wellness",
+  "city": "Vythiri, Wayanad",
+  "locations": [],
+  "website": "https://www.thewindflower.com/vythiri/",
+  "summary": "The Windflower at Vythiri is a resort on a tea and spice estate in Wayanad, looking towards Chembra peak in the Western Ghats. Guests stay in villas and suites and can use its spa.",
+  "highlights": [
+    "On a tea and spice estate in Wayanad",
+    "Views towards Chembra peak",
+    "Villas and suites among coffee plants and rainforest",
+    "Spa and wellness on site"
+  ],
+  "photos": [
+    {
+      "url": "/partners/windflower-vythiri/1900ccdaf7.webp",
+      "alt": "Laterite-and-timber pavilions",
+      "width": 1920,
+      "height": 800,
+      "isHero": true,
+      "sourceUrl": "https://dec1osz9a7g7e.cloudfront.net/windflower-vythiri-windflower-vythiri-SLIDER1.jpg"
+    },
+    {
+      "url": "/partners/windflower-vythiri/4880078cd0.webp",
+      "alt": "The entrance pavilion",
+      "width": 1920,
+      "height": 800,
+      "isHero": false,
+      "sourceUrl": "https://dec1osz9a7g7e.cloudfront.net/windflower-vythiri-windflower-vythiri-SLIDER2.jpg"
+    },
+    {
+      "url": "/partners/windflower-vythiri/3afec3e075.webp",
+      "alt": "Swimming pool",
+      "width": 1920,
+      "height": 800,
+      "isHero": false,
+      "sourceUrl": "https://dec1osz9a7g7e.cloudfront.net/windflower-vythiri-windflower-vythiri-SLIDER5.jpg"
+    },
+    {
+      "url": "/partners/windflower-vythiri/2adf6b5631.webp",
+      "alt": "Terrace restaurant facing the hills",
+      "width": 1920,
+      "height": 800,
+      "isHero": false,
+      "sourceUrl": "https://dec1osz9a7g7e.cloudfront.net/windflower-vythiri-windflower-vythiri-SLIDER4.jpg"
+    },
+    {
+      "url": "/partners/windflower-vythiri/5e940ea8e0.webp",
+      "alt": "Tea gardens nearby",
+      "width": 1920,
+      "height": 800,
+      "isHero": false,
+      "sourceUrl": "https://dec1osz9a7g7e.cloudfront.net/windflower-vythiri-windflower-vythiri-SLIDER3.jpg"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "slug": "thalassery-fort",
+  "name": "Thalassery Fort",
+  "type": "Historic Fort",
+  "category": "Culture",
+  "city": "Thalassery, Kannur",
+  "locations": [],
+  "website": "https://www.keralatourism.org/thalassery/tourist-circuits/harbour-town/thalassery-fort",
+  "summary": "Thalassery Fort was built by the English East India Company in 1708 to guard its trading post on the Malabar coast. The square laterite fort with flanking bastions stands on a rise above the sea and is now preserved by the Archaeology Department.",
+  "highlights": [
+    "Built by the English East India Company in 1708",
+    "Laterite walls with strong flanking bastions",
+    "British military base in the late 18th century",
+    "In the old harbour town of Thalassery"
+  ],
+  "photos": [
+    {
+      "url": "/partners/thalassery-fort/1321d08699.webp",
+      "alt": "Inside Thalassery Fort, with a corner bastion",
+      "width": 1920,
+      "height": 1080,
+      "isHero": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:TellicherryFort-Thalassery-Kerala-DSC03957.jpg",
+      "credit": "Gautham Koorma / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/thalassery-fort/70428b208e.webp",
+      "alt": "Laterite wall and lawns",
+      "width": 1920,
+      "height": 1080,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:TellicherryFort-Thalassery-Kerala-DSC03945.jpg",
+      "credit": "Gautham Koorma / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/thalassery-fort/4a860ddd61.webp",
+      "alt": "Gardens within the walls",
+      "width": 1920,
+      "height": 1280,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Thalassery_fort_(3).jpg",
+      "credit": "FarEnd2018 / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/thalassery-fort/9f48a79207.webp",
+      "alt": "Laterite steps in the old masonry",
+      "width": 1920,
+      "height": 3412,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:TellicherryFort-Thalassery-Kerala-DSC03968.jpg",
+      "credit": "Gautham Koorma / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/thalassery-fort/790f1f5f57.webp",
+      "alt": "Trees on the fort grounds",
+      "width": 1920,
+      "height": 1080,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:TellicherryFort-Thalassery-Kerala-DSC03941.jpg",
+      "credit": "Gautham Koorma / CC BY-SA 4.0, Wikimedia Commons"
+    }
+  ]
+}

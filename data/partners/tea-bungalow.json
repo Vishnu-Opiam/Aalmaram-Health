@@ -1,0 +1,66 @@
+{
+  "slug": "tea-bungalow",
+  "name": "Tea Bungalow",
+  "type": "Heritage Boutique Hotel",
+  "category": "Wellness",
+  "city": "Fort Kochi",
+  "locations": [],
+  "website": "https://www.teabungalow.in/",
+  "summary": "Tea Bungalow is a heritage boutique hotel in Fort Kochi, in a bungalow built in 1912 as the office of a coir and spice exporter and later home to a tea company's managers. Its rooms open around a garden with an open-air restaurant.",
+  "highlights": [
+    "Bungalow built in 1912, later owned by a tea company",
+    "Heritage deluxe and premium rooms",
+    "Garden restaurant, library and lounge",
+    "In the heritage quarter of Fort Kochi"
+  ],
+  "photos": [
+    {
+      "url": "/partners/tea-bungalow/da879b78da.webp",
+      "alt": "The bungalow and garden at dusk",
+      "width": 1920,
+      "height": 1080,
+      "isHero": true,
+      "sourceUrl": "https://www.teabungalow.in/uploads/sliders/slider362679dc2643e4627259759c48b66e29a41b2bca.jpg"
+    },
+    {
+      "url": "/partners/tea-bungalow/e696799b69.webp",
+      "alt": "The 1912 bungalow",
+      "width": 720,
+      "height": 685,
+      "isHero": false,
+      "sourceUrl": "https://www.teabungalow.in/uploads/Facilitiesgrid/garden626b7d550874f.jpg"
+    },
+    {
+      "url": "/partners/tea-bungalow/791eb04729.webp",
+      "alt": "A four-poster room",
+      "width": 1920,
+      "height": 1080,
+      "isHero": false,
+      "sourceUrl": "https://www.teabungalow.in/uploads/sliders/SLIDER36272570e8cee0.jpg"
+    },
+    {
+      "url": "/partners/tea-bungalow/2c8860f845.webp",
+      "alt": "A heritage room",
+      "width": 1920,
+      "height": 1080,
+      "isHero": false,
+      "sourceUrl": "https://www.teabungalow.in/uploads/sliders/slider162679c82a87c462725975f32f6.jpg"
+    },
+    {
+      "url": "/partners/tea-bungalow/20135d755c.webp",
+      "alt": "Dining room",
+      "width": 720,
+      "height": 685,
+      "isHero": false,
+      "sourceUrl": "https://www.teabungalow.in/uploads/Facilitiesgrid/restaurant626b7c07b5ab1.jpg"
+    },
+    {
+      "url": "/partners/tea-bungalow/8e74a139f2.webp",
+      "alt": "Lounge",
+      "width": 720,
+      "height": 685,
+      "isHero": false,
+      "sourceUrl": "https://www.teabungalow.in/uploads/Facilitiesgrid/business-longue626b82e3b80e8.jpg"
+    }
+  ]
+}

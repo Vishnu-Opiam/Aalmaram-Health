@@ -1,0 +1,66 @@
+{
+  "slug": "leela-kovalam",
+  "name": "The Leela Kovalam, A Raviz Hotel",
+  "type": "Clifftop Beach Resort",
+  "category": "Wellness",
+  "city": "Kovalam, Thiruvananthapuram",
+  "locations": [],
+  "website": "https://www.theleela.com/the-leela-kovalam-a-raviz-hotel",
+  "summary": "The Leela Kovalam is a clifftop resort on 67 acres above the Arabian Sea. Its grounds include Halcyon Castle, once a summer residence of the Travancore royal family, an Ayurvedic spa and a large organic garden.",
+  "highlights": [
+    "67 acres on a clifftop above the sea",
+    "Halcyon Castle, a former royal summer residence",
+    "Ayurvedic spa",
+    "5-acre organic vegetable garden"
+  ],
+  "photos": [
+    {
+      "url": "/partners/leela-kovalam/59ada0eceb.webp",
+      "alt": "The palace wing at dusk",
+      "width": 1920,
+      "height": 950,
+      "isHero": true,
+      "sourceUrl": "https://theleelaassets.com/cdn-cgi/image/width=1920%2Cfit=scale-down%2Cformat=auto%2Cquality=85%2Cmetadata=none%2Conerror=redirect/static/webp/original/aio-banner/dekstop/the-leela-kovalam-heritage-palace-0-32794850dc00b5b4.webp"
+    },
+    {
+      "url": "/partners/leela-kovalam/242dfc3036.webp",
+      "alt": "The hotel on its clifftop above the bay",
+      "width": 1920,
+      "height": 950,
+      "isHero": false,
+      "sourceUrl": "https://theleelaassets.com/static/webp/original/2025-04/hero-1-1920x950-1-b8554e09cf3c06c2.webp"
+    },
+    {
+      "url": "/partners/leela-kovalam/b9015b9014.webp",
+      "alt": "The beach below the hotel",
+      "width": 850,
+      "height": 530,
+      "isHero": false,
+      "sourceUrl": "https://theleelaassets.com/static/webp/tl-850-530/2026-06/beach-offer-at-leela-kovalam-and-ashtamudi-1-4e3434c8ed74b682.webp"
+    },
+    {
+      "url": "/partners/leela-kovalam/89cbd63f50.webp",
+      "alt": "Pool and cottages from above",
+      "width": 850,
+      "height": 530,
+      "isHero": false,
+      "sourceUrl": "https://theleelaassets.com/cdn-cgi/image/width=850%2Cheight=530%2Cfit=cover%2Cformat=auto%2Cquality=85%2Cmetadata=none%2Conerror=redirect/static/2025-06/sea-facing-luxury-hotel-kerala-d.jpg"
+    },
+    {
+      "url": "/partners/leela-kovalam/dd2c4155f5.webp",
+      "alt": "A sea-view room",
+      "width": 1920,
+      "height": 950,
+      "isHero": false,
+      "sourceUrl": "https://theleelaassets.com/static/webp/aio-banner-image/aio-banner/dekstop/ocean-view-suite-1920x950-87c2a4dea3d6e1be.webp"
+    },
+    {
+      "url": "/partners/leela-kovalam/722d77a1ee.webp",
+      "alt": "Suite sitting room",
+      "width": 1920,
+      "height": 735,
+      "isHero": false,
+      "sourceUrl": "https://theleelaassets.com/static/webp/aio-banner-image/aio-banner/dekstop/ocean-view-suite-at-the-leela-kovalam-beach-hotel-632eeb60cd1bd5e3.webp"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "slug": "poovar-island",
+  "name": "Poovar Island Resort",
+  "type": "Backwater Beach Resort",
+  "category": "Wellness",
+  "city": "Poovar, Thiruvananthapuram",
+  "locations": [],
+  "website": "https://www.poovarislandresorts.com/",
+  "summary": "Poovar Island Resort sits where the Poovar backwaters meet a golden beach. Its 86 cottages include floating cottages on the water, and its Ayurveda Village has a treatment centre and herbarium.",
+  "highlights": [
+    "86 cottages, including floating cottages",
+    "Ayurveda Village treatment centre with a herbarium",
+    "Between the backwaters and the Arabian Sea",
+    "Pool and boat rides on site"
+  ],
+  "photos": [
+    {
+      "url": "/partners/poovar-island/d7da13e828.webp",
+      "alt": "Cottages beyond a flower garden",
+      "width": 1602,
+      "height": 1257,
+      "isHero": true,
+      "sourceUrl": "https://www.poovarislandresorts.com/assets/img/ayurveda_village.jpg"
+    },
+    {
+      "url": "/partners/poovar-island/8f25621a2c.webp",
+      "alt": "Floating cottages on the estuary",
+      "width": 1600,
+      "height": 698,
+      "isHero": false,
+      "sourceUrl": "https://www.poovarislandresorts.com/assets/img/hero/hero-02.jpg"
+    },
+    {
+      "url": "/partners/poovar-island/fcb0c7d71b.webp",
+      "alt": "Ayurveda treatment room",
+      "width": 800,
+      "height": 600,
+      "isHero": false,
+      "sourceUrl": "https://www.poovarislandresorts.com/assets/img/ayurveda_village-1.jpg"
+    },
+    {
+      "url": "/partners/poovar-island/0bcd9f6ebf.webp",
+      "alt": "Lawns under coconut palms",
+      "width": 800,
+      "height": 500,
+      "isHero": false,
+      "sourceUrl": "https://www.poovarislandresorts.com/assets/img/Conference/03.jpg"
+    }
+  ]
+}

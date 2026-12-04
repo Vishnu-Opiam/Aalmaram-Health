@@ -1,0 +1,51 @@
+{
+  "slug": "bay-island-driftwood",
+  "name": "Bay Island Driftwood Museum",
+  "type": "Driftwood Art Museum",
+  "category": "Culture",
+  "city": "Kumarakom, Kottayam",
+  "locations": [],
+  "website": "https://www.bayislandmuseum.com/",
+  "summary": "The Bay Island Driftwood Museum in Kumarakom shows more than a hundred pieces of driftwood shaped by the sea, gathered from Andaman and Nicobar beaches. It opened in 2001 and is run by a registered trust.",
+  "highlights": [
+    "Opened in 2001",
+    "Driftwood from the Andaman and Nicobar coasts",
+    "Pieces resembling animals, birds, fish and figures",
+    "Kerala Tourism innovative project award, 2003–04"
+  ],
+  "photos": [
+    {
+      "url": "/partners/bay-island-driftwood/829ef5c89b.webp",
+      "alt": "Bay Island Driftwood Museum, Kumarakom",
+      "width": 1920,
+      "height": 1437,
+      "isHero": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bay_Island_Driftwood_Museum,_Kumarakom.jpg",
+      "credit": "Vis M / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/bay-island-driftwood/38fc36374d.webp",
+      "alt": "Driftwood sculptures in the gallery",
+      "width": 1024,
+      "height": 576,
+      "isHero": false,
+      "sourceUrl": "https://www.bayislandmuseum.com/wp-content/uploads/2022/09/Bay-Island-Driftwood-Museum3.jpg"
+    },
+    {
+      "url": "/partners/bay-island-driftwood/664ef13eaa.webp",
+      "alt": "The main exhibition hall",
+      "width": 800,
+      "height": 600,
+      "isHero": false,
+      "sourceUrl": "https://www.bayislandmuseum.com/wp-content/uploads/2022/09/85520ba3-c5be-4d87-8a63-0a07759d9760.jpg"
+    },
+    {
+      "url": "/partners/bay-island-driftwood/d6ad046f01.webp",
+      "alt": "Driftwood birds and figures on display",
+      "width": 800,
+      "height": 600,
+      "isHero": false,
+      "sourceUrl": "https://www.bayislandmuseum.com/wp-content/uploads/2022/09/0_M2oMxByBdHeY55KN_.png"
+    }
+  ]
+}

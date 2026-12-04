@@ -1,0 +1,58 @@
+{
+  "slug": "prakriti-shakti",
+  "name": "Prakriti Shakti",
+  "type": "Clinic of Natural Medicine",
+  "category": "Health",
+  "city": "Panchalimedu, Idukki",
+  "locations": [],
+  "website": "https://www.prakritishakti.com/",
+  "summary": "Prakriti Shakti is a residential clinic of natural medicine run by CGH Earth, about 2,500 ft up in the hills of Panchalimedu. Programmes combine naturopathy, yoga therapy and diet therapy, set after a consultation with the clinic's doctors.",
+  "highlights": [
+    "Residential naturopathy clinic by CGH Earth",
+    "NABH accredited",
+    "Yoga therapy, diet therapy and raw-food kitchen",
+    "Hilltop setting at about 2,500 ft with an infinity pool"
+  ],
+  "photos": [
+    {
+      "url": "/partners/prakriti-shakti/ba02fb8b24.webp",
+      "alt": "Infinity pool facing the Panchalimedu hills at sunrise",
+      "width": 1920,
+      "height": 1080,
+      "isHero": true,
+      "sourceUrl": "https://www.prakritishakti.com/wp-content/uploads/2026/12/IMG_1896-carousel-2.jpg"
+    },
+    {
+      "url": "/partners/prakriti-shakti/84f84cf1c2.webp",
+      "alt": "The clinic among the misty hills",
+      "width": 1377,
+      "height": 831,
+      "isHero": false,
+      "sourceUrl": "https://www.prakritishakti.com/wp-content/uploads/2018/09/location02.png"
+    },
+    {
+      "url": "/partners/prakriti-shakti/63ce083828.webp",
+      "alt": "The pool at dusk",
+      "width": 1366,
+      "height": 856,
+      "isHero": false,
+      "sourceUrl": "https://www.prakritishakti.com/wp-content/uploads/2018/09/location_03.png"
+    },
+    {
+      "url": "/partners/prakriti-shakti/e241888c21.webp",
+      "alt": "Hills around the clinic",
+      "width": 2000,
+      "height": 1334,
+      "isHero": false,
+      "sourceUrl": "https://www.prakritishakti.com/wp-content/uploads/2018/09/loction-1.jpg"
+    },
+    {
+      "url": "/partners/prakriti-shakti/23466401ac.webp",
+      "alt": "Cashew fruit from the grounds",
+      "width": 2000,
+      "height": 1084,
+      "isHero": false,
+      "sourceUrl": "https://www.prakritishakti.com/wp-content/uploads/2018/09/above_ourfood.jpg"
+    }
+  ]
+}

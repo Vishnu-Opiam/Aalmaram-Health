@@ -1,0 +1,61 @@
+{
+  "slug": "elite-dental-studio",
+  "name": "Elite Dental Studio",
+  "type": "Dental Clinic",
+  "category": "Health",
+  "city": "Panampilly Nagar, Kochi",
+  "locations": [
+    "Calicut (Kozhikode)",
+    "Kannur"
+  ],
+  "website": "https://elitedentalstudio.co.in/kochi",
+  "summary": "Elite Dental Studio is a group of dental clinics whose Kochi clinic is on Main Avenue Road in Panampilly Nagar. The clinic offers root canal treatment, implants, aligners, cosmetic and children's dentistry, and oral surgery.",
+  "highlights": [
+    "Kochi clinic in Panampilly Nagar, open seven days",
+    "Group's first clinic opened in Calicut in 2020",
+    "ISO 9001 certified clinics",
+    "Further Kerala clinics in Calicut and Kannur"
+  ],
+  "photos": [
+    {
+      "url": "/partners/elite-dental-studio/76f7787664.webp",
+      "alt": "Reception at an Elite Dental Studio clinic",
+      "width": 1920,
+      "height": 1280,
+      "isHero": true,
+      "sourceUrl": "https://elitedentalstudio.co.in/_next/image?url=https%3A%2F%2Fcms.elitedentalstudio.co.in%2Fwp-content%2Fuploads%2F2026%2F08%2Fd00b4f41-5e9f-4038-b395-bf7ac3c2dafd-scaled.jpg&w=1920&q=75"
+    },
+    {
+      "url": "/partners/elite-dental-studio/19bf694a3d.webp",
+      "alt": "A treatment room",
+      "width": 1920,
+      "height": 1280,
+      "isHero": false,
+      "sourceUrl": "https://elitedentalstudio.co.in/_next/image?url=https%3A%2F%2Fcms.elitedentalstudio.co.in%2Fwp-content%2Fuploads%2F2026%2F08%2Fa7fa275e-4a61-46d4-811f-bdd660d0214f-scaled.jpg&w=1920&q=75"
+    },
+    {
+      "url": "/partners/elite-dental-studio/a52965b22c.webp",
+      "alt": "Waiting corner with a botanical mural",
+      "width": 1920,
+      "height": 1280,
+      "isHero": false,
+      "sourceUrl": "https://elitedentalstudio.co.in/_next/image?url=https%3A%2F%2Fcms.elitedentalstudio.co.in%2Fwp-content%2Fuploads%2F2026%2F08%2F1f0186e7-99d0-44d4-a6dd-efb98b394a8e-scaled.jpg&w=1920&q=75"
+    },
+    {
+      "url": "/partners/elite-dental-studio/f5ef26f28f.webp",
+      "alt": "Reception lounge",
+      "width": 1351,
+      "height": 901,
+      "isHero": false,
+      "sourceUrl": "https://elitedentalstudio.co.in/_next/image?url=https%3A%2F%2Fcms.elitedentalstudio.co.in%2Fwp-content%2Fuploads%2F2026%2F08%2Feds-office-calicut-01.jpg&w=1920&q=75"
+    },
+    {
+      "url": "/partners/elite-dental-studio/e7b175e10c.webp",
+      "alt": "Children's play corner",
+      "width": 720,
+      "height": 480,
+      "isHero": false,
+      "sourceUrl": "https://elitedentalstudio.co.in/_next/image?url=https%3A%2F%2Fcms.elitedentalstudio.co.in%2Fwp-content%2Fuploads%2F2026%2F08%2FElite_Dental_Clinic_Kochi_05.webp&w=1920&q=75"
+    }
+  ]
+}

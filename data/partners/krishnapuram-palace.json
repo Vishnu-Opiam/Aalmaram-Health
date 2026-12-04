@@ -1,0 +1,72 @@
+{
+  "slug": "krishnapuram-palace",
+  "name": "Krishnapuram Palace Museum",
+  "type": "Palace Museum",
+  "category": "Culture",
+  "city": "Kayamkulam, Alappuzha",
+  "locations": [],
+  "website": "https://www.keralatourism.org/destination/krishnapuram-palace-kayamkulam/69/",
+  "summary": "Krishnapuram Palace near Kayamkulam is a traditional Kerala-style palace and protected monument that now houses a museum. It is best known for the Gajendra Moksham mural, about 49 square metres.",
+  "highlights": [
+    "Gajendra Moksham, among the largest murals in Kerala",
+    "Gabled roofs, narrow corridors and dormer windows",
+    "Antiques, coins, stone inscriptions and bronzes",
+    "Protected monument of the state Archaeology Department"
+  ],
+  "photos": [
+    {
+      "url": "/partners/krishnapuram-palace/d4e04c4712.webp",
+      "alt": "Krishnapuram Palace across its temple tank",
+      "width": 1920,
+      "height": 1280,
+      "isHero": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Krishnapuram_palace_rear_view.jpg",
+      "credit": "Vijay Shankar / Public domain, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/krishnapuram-palace/aa7b4cf377.webp",
+      "alt": "The palace and gardens",
+      "width": 1920,
+      "height": 880,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kprm2.jpg",
+      "credit": "Vishnukunnel / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/krishnapuram-palace/8c032e1653.webp",
+      "alt": "Gabled roofs above the palace wall",
+      "width": 1920,
+      "height": 1440,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Krishnapuram_Palace.JPG",
+      "credit": "Noeljoe85 / CC BY-SA 3.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/krishnapuram-palace/9775c4cf17.webp",
+      "alt": "Garden path to the palace",
+      "width": 1920,
+      "height": 1440,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Krishnapuram_Palace_in_2021.jpeg",
+      "credit": "Onmyway22 at English Wikipedia / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/krishnapuram-palace/61477a663a.webp",
+      "alt": "A mural painting in the collection",
+      "width": 1920,
+      "height": 1280,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gajendramoksham_High_Resolution.jpg",
+      "credit": "Essarpee1 / CC BY-SA 3.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/krishnapuram-palace/3a9fafdf51.webp",
+      "alt": "Wooden balcony inside the palace",
+      "width": 1920,
+      "height": 1282,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Krishnapuram_Palace_Durbar_Hall.jpg",
+      "credit": "Bobinson / CC BY-SA 4.0, Wikimedia Commons"
+    }
+  ]
+}

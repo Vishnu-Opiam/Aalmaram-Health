@@ -1,0 +1,66 @@
+{
+  "slug": "neeleshwar-hermitage",
+  "name": "Neeleshwar Hermitage",
+  "type": "Beach Wellness Retreat",
+  "category": "Wellness",
+  "city": "Neeleshwar, Kasaragod",
+  "locations": [],
+  "website": "https://www.neeleshwarhermitage.com/",
+  "summary": "Neeleshwar Hermitage is a beach retreat on the quiet Malabar coast of northern Kerala, with 18 palm-roofed cottages in a coconut grove. It pairs Ayurveda and yoga with an infinity pool facing the sea.",
+  "highlights": [
+    "18 palm-roofed cottages in traditional Kerala style",
+    "Ayurvedic spa and a yoga pavilion by the sea",
+    "Infinity pool and a beachside restaurant",
+    "Unspoilt coastline in northern Kerala"
+  ],
+  "photos": [
+    {
+      "url": "/partners/neeleshwar-hermitage/9a60a6873b.webp",
+      "alt": "Infinity pool facing the sea",
+      "width": 1350,
+      "height": 900,
+      "isHero": true,
+      "sourceUrl": "https://www.abchapriretreats.in/images/neeleshwar/galneelesh-main09.jpg"
+    },
+    {
+      "url": "/partners/neeleshwar-hermitage/a581cba420.webp",
+      "alt": "The pool at sunset",
+      "width": 1900,
+      "height": 1068,
+      "isHero": false,
+      "sourceUrl": "https://www.abchapriretreats.in/images/hero_neeleshwar.jpg"
+    },
+    {
+      "url": "/partners/neeleshwar-hermitage/bf6fbaa3e2.webp",
+      "alt": "A pillared courtyard",
+      "width": 1350,
+      "height": 900,
+      "isHero": false,
+      "sourceUrl": "https://www.abchapriretreats.in/images/neeleshwar/galneelesh_main03.jpg"
+    },
+    {
+      "url": "/partners/neeleshwar-hermitage/a9886bd9f9.webp",
+      "alt": "The retreat from the air",
+      "width": 1350,
+      "height": 900,
+      "isHero": false,
+      "sourceUrl": "https://www.abchapriretreats.in/images/neeleshwar/galneelesh-main12.jpg"
+    },
+    {
+      "url": "/partners/neeleshwar-hermitage/3cc6d809ff.webp",
+      "alt": "Beachside restaurant",
+      "width": 1030,
+      "height": 710,
+      "isHero": false,
+      "sourceUrl": "https://www.abchapriretreats.in/images/neeleshwar/galneelesh_main08.jpg"
+    },
+    {
+      "url": "/partners/neeleshwar-hermitage/17de6eebc0.webp",
+      "alt": "A palm-roofed cottage",
+      "width": 750,
+      "height": 500,
+      "isHero": false,
+      "sourceUrl": "https://www.abchapriretreats.in/images/neeleshwar/sectionneeleshwar-accom.jpg"
+    }
+  ]
+}

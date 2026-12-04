@@ -1,0 +1,54 @@
+{
+  "slug": "arakkal-museum",
+  "name": "Arakkal Kettu Museum",
+  "type": "Palace Museum",
+  "category": "Culture",
+  "city": "Ayikkara, Kannur",
+  "locations": [],
+  "website": "https://keralatourism.org/destination/arakkal-kettu-museum-kannur/84",
+  "summary": "The Arakkal Kettu Museum occupies the durbar hall of the Arakkal palace in Kannur, home of Kerala's only Muslim royal family. It opened to the public in 2005.",
+  "highlights": [
+    "Durbar hall of the Arakkal palace, opened as a museum in 2005",
+    "Family seal, swords, daggers and a telescope",
+    "Royal copies of the Holy Quran",
+    "Exhibits on the family's spice-trade and maritime links"
+  ],
+  "photos": [
+    {
+      "url": "/partners/arakkal-museum/e58ac86e19.webp",
+      "alt": "Arakkal Museum on the street, Kannur",
+      "width": 1920,
+      "height": 1080,
+      "isHero": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Arakkal_Museum_Kannur_(1).jpg",
+      "credit": "Vinayaraj / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/arakkal-museum/2dc16ee7fe.webp",
+      "alt": "Navigation instruments on display",
+      "width": 1920,
+      "height": 1080,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Arakkal_Museum_Kannur_(106).jpg",
+      "credit": "Vinayaraj / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/arakkal-museum/8cb6cbb82b.webp",
+      "alt": "Brass ewer and samovar from the collection",
+      "width": 1920,
+      "height": 1080,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Arakkal_Museum_Kannur_(102).jpg",
+      "credit": "Vinayaraj / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/arakkal-museum/efcb8fed3a.webp",
+      "alt": "An early telephone in the collection",
+      "width": 1920,
+      "height": 3413,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Arakkal_Museum_Kannur_(109).jpg",
+      "credit": "Vinayaraj / CC BY-SA 4.0, Wikimedia Commons"
+    }
+  ]
+}

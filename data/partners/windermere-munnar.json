@@ -1,0 +1,50 @@
+{
+  "slug": "windermere-munnar",
+  "name": "Windermere Estate",
+  "type": "Plantation Retreat",
+  "category": "Wellness",
+  "city": "Pothamedu, Munnar",
+  "locations": [],
+  "website": "http://windermeremunnar.com/",
+  "summary": "Windermere Estate is a working cardamom and coffee plantation in Munnar that has received guests since 1997. Its 18 rooms are built around the original planter's bungalow on a cliff above the tea valleys.",
+  "highlights": [
+    "Working cardamom and coffee plantation, from the early 1930s",
+    "18 rooms around the original planter's bungalow",
+    "Clifftop views over the tea valleys",
+    "Plantation walks and birdwatching"
+  ],
+  "photos": [
+    {
+      "url": "/partners/windermere-munnar/f78cb39dbe.webp",
+      "alt": "Cottages on the hillside",
+      "width": 2000,
+      "height": 1092,
+      "isHero": true,
+      "sourceUrl": "https://windermeremunnar.com/img/slider/1-1.webp"
+    },
+    {
+      "url": "/partners/windermere-munnar/21eaa3a07a.webp",
+      "alt": "A cottage",
+      "width": 1600,
+      "height": 516,
+      "isHero": false,
+      "sourceUrl": "https://windermeremunnar.com/img/living-banner.webp"
+    },
+    {
+      "url": "/partners/windermere-munnar/c134ca18c6.webp",
+      "alt": "Sitting room",
+      "width": 2000,
+      "height": 1092,
+      "isHero": false,
+      "sourceUrl": "https://windermeremunnar.com/img/slider/4-1.webp"
+    },
+    {
+      "url": "/partners/windermere-munnar/0b633481f6.webp",
+      "alt": "The estate path",
+      "width": 2000,
+      "height": 1092,
+      "isHero": false,
+      "sourceUrl": "https://windermeremunnar.com/img/slider/2-1.webp"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "slug": "bekal-fort",
+  "name": "Bekal Fort",
+  "type": "Historic Fort",
+  "category": "Culture",
+  "city": "Bekal, Kasaragod",
+  "locations": [],
+  "website": "https://www.keralatourism.org/destination/bekal-fort/303/",
+  "summary": "Bekal Fort is a 17th-century coastal fort in Kasaragod, one of the largest and best preserved in Kerala. Built under the Keladi Nayakas and later held by Mysore and the British, it has keyhole-shaped ramparts, an observation tower and tunnels above the sea.",
+  "highlights": [
+    "Mid-17th-century fort of the Keladi Nayaka rulers",
+    "Later a military station of Mysore and the British",
+    "Ramparts, observation tower and tunnels with sea views",
+    "Beach beside the fort; best visited October to March"
+  ],
+  "photos": [
+    {
+      "url": "/partners/bekal-fort/b9d4d62d18.webp",
+      "alt": "Bekal Fort above the Arabian Sea",
+      "width": 1920,
+      "height": 935,
+      "isHero": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bakel_Fort_Kasaragod6.jpg",
+      "credit": "Vinayaraj / CC BY-SA 3.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/bekal-fort/8d2ff47725.webp",
+      "alt": "Inside the ramparts, with excavated foundations",
+      "width": 1920,
+      "height": 1247,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bakel_Fort_Kasaragod5.jpg",
+      "credit": "Vinayaraj / CC BY-SA 3.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/bekal-fort/7e939ed118.webp",
+      "alt": "The fort gate",
+      "width": 1920,
+      "height": 531,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bekal_Fort_.Kasaragod,Kerala.jpg",
+      "credit": "Pgsdas / CC BY-SA 3.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/bekal-fort/1e7438bc33.webp",
+      "alt": "The coast through a gap in the wall",
+      "width": 1920,
+      "height": 1080,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bekal_fort_kasaragod_10.jpg",
+      "credit": "Vijayanrajapuram / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/bekal-fort/0556f29f44.webp",
+      "alt": "Lawns inside the fort",
+      "width": 1920,
+      "height": 1080,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bekal_fort_kasaragod_05.jpg",
+      "credit": "Vijayanrajapuram / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/bekal-fort/bb4ced9928.webp",
+      "alt": "The observation tower",
+      "width": 1920,
+      "height": 1080,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bekal_fort_kasaragod_01.jpg",
+      "credit": "Vijayanrajapuram / CC BY-SA 4.0, Wikimedia Commons"
+    }
+  ]
+}

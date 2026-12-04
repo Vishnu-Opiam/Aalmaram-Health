@@ -1,0 +1,66 @@
+{
+  "slug": "isola-di-cocco",
+  "name": "Isola Di Cocco Ayurvedic Beach Resort",
+  "type": "Ayurveda Beach Resort",
+  "category": "Wellness",
+  "city": "Poovar, Thiruvananthapuram",
+  "locations": [],
+  "website": "https://www.isoladicocco.com/",
+  "summary": "Isola Di Cocco is an Ayurveda resort on about 30 acres of coconut groves between the Poovar river and the Arabian Sea. Its Ayurveda centre, Ayurtheeram, sits beside the resort's pool and private beach.",
+  "highlights": [
+    "About 30 acres between the Poovar river and the sea",
+    "Six room types, from heritage rooms to pool villas and a tree house",
+    "Ayurtheeram Ayurveda centre",
+    "Private beach and pool"
+  ],
+  "photos": [
+    {
+      "url": "/partners/isola-di-cocco/193aa94269.webp",
+      "alt": "The resort from the air",
+      "width": 1280,
+      "height": 720,
+      "isHero": true,
+      "sourceUrl": "https://www.isoladicocco.com/assets/img/about/sky-view-isola.webp"
+    },
+    {
+      "url": "/partners/isola-di-cocco/250e8035a4.webp",
+      "alt": "A traditional Kerala house",
+      "width": 814,
+      "height": 473,
+      "isHero": false,
+      "sourceUrl": "https://www.isoladicocco.com/storage/accommodations/1778475313_heritage-home.webp"
+    },
+    {
+      "url": "/partners/isola-di-cocco/b0706770cb.webp",
+      "alt": "Tree house",
+      "width": 814,
+      "height": 473,
+      "isHero": false,
+      "sourceUrl": "https://www.isoladicocco.com/storage/accommodations/1778476066_tree-house.webp"
+    },
+    {
+      "url": "/partners/isola-di-cocco/75d036dc6c.webp",
+      "alt": "Swimming pool",
+      "width": 719,
+      "height": 452,
+      "isHero": false,
+      "sourceUrl": "https://www.isoladicocco.com/assets/img/experience/the-experience-02.webp"
+    },
+    {
+      "url": "/partners/isola-di-cocco/7163bbf8f4.webp",
+      "alt": "Tiled-roof cottage",
+      "width": 781,
+      "height": 626,
+      "isHero": false,
+      "sourceUrl": "https://www.isoladicocco.com/storage/accommodations/gallery/1779252440_heritage.webp"
+    },
+    {
+      "url": "/partners/isola-di-cocco/dcbc785905.webp",
+      "alt": "A guest room",
+      "width": 2000,
+      "height": 1125,
+      "isHero": false,
+      "sourceUrl": "https://www.isoladicocco.com/storage/accommodations/gallery/1780285182_Executive%20Pavalion.webp"
+    }
+  ]
+}

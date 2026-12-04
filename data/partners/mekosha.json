@@ -1,0 +1,66 @@
+{
+  "slug": "mekosha",
+  "name": "Mekosha Ayurveda Spasuites Retreat",
+  "type": "Ayurveda Spa Retreat",
+  "category": "Wellness",
+  "city": "Near Thiruvananthapuram",
+  "locations": [],
+  "website": "https://mekosha.com/",
+  "summary": "Mekosha is a small riverside Ayurveda retreat near Thiruvananthapuram with 11 spa suites. Its all-inclusive programmes include treatments, yoga, meditation and meals.",
+  "highlights": [
+    "11 suites of about 600 sq ft, each with its own treatment area",
+    "Rooftop spa; balconies over the pool and river",
+    "400 m of river frontage with a private jetty",
+    "Organic garden and bamboo grove"
+  ],
+  "photos": [
+    {
+      "url": "/partners/mekosha/23183afea0.webp",
+      "alt": "A room opening onto the pool",
+      "width": 1600,
+      "height": 1066,
+      "isHero": true,
+      "sourceUrl": "https://mekosha.com/wp-content/uploads/2020/05/mekosha-ayurveda-accommodation-scaled.jpg"
+    },
+    {
+      "url": "/partners/mekosha/43df24d6b1.webp",
+      "alt": "Treatment room with a river view",
+      "width": 1600,
+      "height": 1068,
+      "isHero": false,
+      "sourceUrl": "https://mekosha.com/wp-content/uploads/2020/05/mekosha-ayurveda-accommodation-2-scaled.jpg"
+    },
+    {
+      "url": "/partners/mekosha/be72fdd0f8.webp",
+      "alt": "Bamboo along the river",
+      "width": 1504,
+      "height": 1004,
+      "isHero": false,
+      "sourceUrl": "https://mekosha.com/wp-content/uploads/2020/07/17JPG.jpg"
+    },
+    {
+      "url": "/partners/mekosha/41df82ce3f.webp",
+      "alt": "The river",
+      "width": 1600,
+      "height": 1067,
+      "isHero": false,
+      "sourceUrl": "https://mekosha.com/wp-content/uploads/2020/07/1-3JPG-scaled.jpg"
+    },
+    {
+      "url": "/partners/mekosha/26adac0813.webp",
+      "alt": "Corridor",
+      "width": 1600,
+      "height": 1066,
+      "isHero": false,
+      "sourceUrl": "https://mekosha.com/wp-content/uploads/2020/05/mekosha-ayurveda-accommodation-1-scaled.jpg"
+    },
+    {
+      "url": "/partners/mekosha/e0d8fe0402.webp",
+      "alt": "A guest room",
+      "width": 1504,
+      "height": 1004,
+      "isHero": false,
+      "sourceUrl": "https://mekosha.com/wp-content/uploads/2020/07/2-2JPG.jpg"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "slug": "edakkal-caves",
+  "name": "Edakkal Caves",
+  "type": "Prehistoric Rock Shelter",
+  "category": "Culture",
+  "city": "Ambukuthi Hills, Wayanad",
+  "locations": [],
+  "website": "https://www.keralatourism.org/wayanad/edakkal-caves-ambukuthi-hills.php",
+  "summary": "Edakkal Caves are a natural rock shelter high on Ambukuthi Hill in Wayanad, formed by a fissure between boulders. Its walls carry three sets of prehistoric carvings of human and animal figures, wheels, stars and other signs, reached by a trek of about 300 steps.",
+  "highlights": [
+    "Prehistoric rock carvings in three distinct sets",
+    "Figures of people, animals and geometric signs",
+    "Natural rock fissure high on Ambukuthi Hill",
+    "About 300 steps up; wide views over Wayanad"
+  ],
+  "photos": [
+    {
+      "url": "/partners/edakkal-caves/155ed0783b.webp",
+      "alt": "Prehistoric carvings on the cave wall",
+      "width": 1920,
+      "height": 1440,
+      "isHero": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Edakal_prehistoric_cave_site.jpg",
+      "credit": "Monument hunter / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/edakkal-caves/3800ea2098.webp",
+      "alt": "Carved figures and signs",
+      "width": 1920,
+      "height": 2560,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kerala_-_Eddekal_Caves_(15970050725).jpg",
+      "credit": "Dumphasizer / CC BY-SA 2.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/edakkal-caves/4568200a75.webp",
+      "alt": "Inside the rock shelter",
+      "width": 1920,
+      "height": 1280,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E0%B4%8E%E0%B4%9F%E0%B4%95%E0%B5%8D%E0%B4%95%E0%B5%BD_-_%E0%B4%AA%E0%B5%8D%E0%B4%B0%E0%B4%A7%E0%B4%BE%E0%B4%A8_%E0%B4%97%E0%B5%81%E0%B4%B9%E0%B4%AF%E0%B5%8D%E0%B4%95%E0%B5%8D%E0%B4%95%E0%B5%81_%E0%B4%A4%E0%B4%BE%E0%B4%B4%E0%B5%86%E0%B4%AF%E0%B5%81%E0%B4%B3%E0%B5%8D%E0%B4%B3_%E0%B4%97%E0%B5%81%E0%B4%B9.jpg",
+      "credit": "Drajay1976 / CC BY 3.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/edakkal-caves/4c698b7d3d.webp",
+      "alt": "The fissure between the boulders",
+      "width": 1920,
+      "height": 2560,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sunrays_through_the_rocks.jpg",
+      "credit": "Anjitha98 / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/edakkal-caves/7a4d77cf50.webp",
+      "alt": "The path up Ambukuthi Hill",
+      "width": 1920,
+      "height": 1280,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E0%B4%8E%E0%B4%9F%E0%B4%95%E0%B5%8D%E0%B4%95%E0%B5%BD_%E0%B4%97%E0%B5%81%E0%B4%B9%E0%B4%AF%E0%B4%BF%E0%B4%B2%E0%B5%87%E0%B4%AF%E0%B5%8D%E0%B4%95%E0%B5%8D%E0%B4%95%E0%B5%81%E0%B4%B3%E0%B5%8D%E0%B4%B3_%E0%B4%B5%E0%B4%B4%E0%B4%BF.jpg",
+      "credit": "Drajay1976 / CC BY 3.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/edakkal-caves/a67f6b4456.webp",
+      "alt": "View over Wayanad from the hill",
+      "width": 1920,
+      "height": 1440,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kerala_-_Eddekal_Caves_(15944292016).jpg",
+      "credit": "Dumphasizer / CC BY-SA 2.0, Wikimedia Commons"
+    }
+  ]
+}

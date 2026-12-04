@@ -1,0 +1,45 @@
+{
+  "slug": "david-hall",
+  "name": "David Hall",
+  "type": "Heritage Art Gallery",
+  "category": "Culture",
+  "city": "Fort Kochi",
+  "locations": [],
+  "website": "https://www.keralatourism.org/kochi/david-hall-fort-kochi.php",
+  "summary": "David Hall is a Dutch-era building on the Parade Ground in Fort Kochi, built around 1695 under the Dutch East India Company. It is now an art gallery and cultural centre that shows the work of young artists.",
+  "highlights": [
+    "Built around 1695 under the Dutch East India Company",
+    "Dutch-style timber roof and thick walls",
+    "Contemporary art gallery and cultural centre",
+    "Garden courtyard with old trees"
+  ],
+  "photos": [
+    {
+      "url": "/partners/david-hall/a07a2f523b.webp",
+      "alt": "David Hall, a Dutch-era building of about 1695 in Fort Kochi",
+      "width": 1920,
+      "height": 1275,
+      "isHero": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:David_Hall_Art_Gallery_and_Cafe,_Kochi.jpg",
+      "credit": "Kanad Sanyal / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/david-hall/bd09970aee.webp",
+      "alt": "David Hall from the street",
+      "width": 1920,
+      "height": 1440,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%27David_Hall%27.JPG",
+      "credit": "Rudolph.A.furtado / CC0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/david-hall/98857ecc4d.webp",
+      "alt": "The garden behind the hall",
+      "width": 1920,
+      "height": 1280,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kochi-Fort_Kochi-David_Hall-WUS09082.jpg",
+      "credit": "Rainer Halama / CC BY-SA 4.0, Wikimedia Commons"
+    }
+  ]
+}

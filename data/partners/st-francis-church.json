@@ -1,0 +1,63 @@
+{
+  "slug": "st-francis-church",
+  "name": "St. Francis Church",
+  "type": "Historic Church",
+  "category": "Culture",
+  "city": "Fort Kochi",
+  "locations": [],
+  "website": "https://www.keralatourism.org/kochi/st-francis-church.php",
+  "summary": "St. Francis Church in Fort Kochi, whose history goes back to 1503, is believed to be one of the oldest European-built churches in India. It has passed through Portuguese, Dutch and British periods and is now a Church of South India church.",
+  "highlights": [
+    "History from 1503; rebuilt and reopened in 1516",
+    "Timber-framed tiled roof and carved wooden pulpit",
+    "Church of South India since 1949",
+    "Cenotaph of 1920 on the lawn"
+  ],
+  "photos": [
+    {
+      "url": "/partners/st-francis-church/8230c759f2.webp",
+      "alt": "St. Francis Church, Fort Kochi",
+      "width": 1920,
+      "height": 1280,
+      "isHero": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:St_Francis_Church_Fort_Kochi_DSC_1048.JPG",
+      "credit": "Ranjith Siji / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/st-francis-church/30021c6faf.webp",
+      "alt": "The stepped gable of the facade",
+      "width": 1920,
+      "height": 3047,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kochi_Francis_church_A.jpg",
+      "credit": "Wouter Hagens / Public domain, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/st-francis-church/d3e05dfd12.webp",
+      "alt": "The church from the side",
+      "width": 1920,
+      "height": 1280,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:St_Francis_Church_Fort_Kochi_DSC_1059.JPG",
+      "credit": "Ranjith Siji / CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/st-francis-church/c0e3cbfb68.webp",
+      "alt": "The church from the street",
+      "width": 1920,
+      "height": 1440,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:St._Francis_Church_Fort_Kochi,_Ernakulam_(Dutch%27s)_Ren_-_Year_-_1779.jpg",
+      "credit": "Original uploaded by Rojypala. / CC BY-SA 3.0, Wikimedia Commons"
+    },
+    {
+      "url": "/partners/st-francis-church/c24f73d9cf.webp",
+      "alt": "Facade in afternoon light",
+      "width": 1920,
+      "height": 2884,
+      "isHero": false,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:St._Francis_Church,_Cochin.jpg",
+      "credit": "Adityavijayavargia / CC BY-SA 4.0, Wikimedia Commons"
+    }
+  ]
+}

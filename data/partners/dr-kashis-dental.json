@@ -1,0 +1,66 @@
+{
+  "slug": "dr-kashis-dental",
+  "name": "Dr. Kashi's Super Speciality Dental Centre",
+  "type": "Dental Clinic",
+  "category": "Health",
+  "city": "Sasthamangalam, Thiruvananthapuram",
+  "locations": [],
+  "website": "https://www.my-dentist.org/",
+  "summary": "A dental practice in Sasthamangalam, Thiruvananthapuram, also known as Ashwathi Dental Clinic, founded in 1990. Its super-speciality wing offers implants, root canal treatment, orthodontics, aligners and oral surgery.",
+  "highlights": [
+    "Practice founded in 1990; super-speciality wing opened in 2012",
+    "Implants, root canal treatment, orthodontics and aligners",
+    "Intraoral 3D scanner for digital impressions",
+    "Open six days a week, mornings to evenings"
+  ],
+  "photos": [
+    {
+      "url": "/partners/dr-kashis-dental/398d63eb5a.webp",
+      "alt": "A wood-panelled treatment room",
+      "width": 1280,
+      "height": 960,
+      "isHero": true,
+      "sourceUrl": "https://www.my-dentist.org/images/gallery/1.jpg"
+    },
+    {
+      "url": "/partners/dr-kashis-dental/68db2fb0ef.webp",
+      "alt": "Dental chairs in a treatment room",
+      "width": 1280,
+      "height": 960,
+      "isHero": false,
+      "sourceUrl": "https://www.my-dentist.org/images/gallery/2.jpg"
+    },
+    {
+      "url": "/partners/dr-kashis-dental/f09a9026a5.webp",
+      "alt": "Treatment room with a dental chair",
+      "width": 960,
+      "height": 1280,
+      "isHero": false,
+      "sourceUrl": "https://www.my-dentist.org/images/gallery/3.jpg"
+    },
+    {
+      "url": "/partners/dr-kashis-dental/26d79b694e.webp",
+      "alt": "Reception with an aquarium",
+      "width": 700,
+      "height": 400,
+      "isHero": false,
+      "sourceUrl": "https://www.my-dentist.org/images/108.jpg"
+    },
+    {
+      "url": "/partners/dr-kashis-dental/70ebe48ad0.webp",
+      "alt": "Waiting lounge",
+      "width": 700,
+      "height": 400,
+      "isHero": false,
+      "sourceUrl": "https://www.my-dentist.org/images/103.jpg"
+    },
+    {
+      "url": "/partners/dr-kashis-dental/697d2b08e7.webp",
+      "alt": "Children's treatment room with an underwater mural",
+      "width": 700,
+      "height": 400,
+      "isHero": false,
+      "sourceUrl": "https://www.my-dentist.org/images/114.jpg"
+    }
+  ]
+}

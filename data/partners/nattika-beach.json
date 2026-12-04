@@ -1,0 +1,67 @@
+{
+  "slug": "nattika-beach",
+  "name": "The Nattika Beach Ayurveda Resort",
+  "type": "Ayurveda Beach Resort",
+  "category": "Wellness",
+  "city": "Nattika, Thrissur",
+  "locations": [],
+  "website": "https://thenattikabeach.com/",
+  "summary": "The Nattika Beach is an Ayurveda and yoga resort on a 16-acre coconut grove by the sea at Nattika, Thrissur district, open since 2009. Guests stay in 52 villas and follow treatment and daily yoga programmes.",
+  "highlights": [
+    "NABH accredited; classified Ayur Diamond by Kerala Tourism",
+    "52 villas on 16 acres of coconut groves",
+    "Ayurveda centre with 17 treatment rooms",
+    "Daily yoga, meditation and yoga nidra",
+    "Opened in December 2009"
+  ],
+  "photos": [
+    {
+      "url": "/partners/nattika-beach/25f19a48e0.webp",
+      "alt": "Cottage veranda",
+      "width": 2000,
+      "height": 1285,
+      "isHero": true,
+      "sourceUrl": "https://thenattikabeach.com/wp-content/uploads/2026/11/ayurveda-rejuvenation-in-kerala-2048x1316.jpg"
+    },
+    {
+      "url": "/partners/nattika-beach/6242b63b2a.webp",
+      "alt": "Cottage among flowers",
+      "width": 1920,
+      "height": 1080,
+      "isHero": false,
+      "sourceUrl": "https://thenattikabeach.com/wp-content/uploads/2022/08/08-Home-banner.jpg"
+    },
+    {
+      "url": "/partners/nattika-beach/0fb1baecde.webp",
+      "alt": "The lawns",
+      "width": 1280,
+      "height": 720,
+      "isHero": false,
+      "sourceUrl": "https://thenattikabeach.com/wp-content/uploads/2022/06/maxresdefault-8.jpg"
+    },
+    {
+      "url": "/partners/nattika-beach/140081e03f.webp",
+      "alt": "The resort from the air",
+      "width": 1280,
+      "height": 720,
+      "isHero": false,
+      "sourceUrl": "https://thenattikabeach.com/wp-content/uploads/2022/06/maxresdefault-7.jpg"
+    },
+    {
+      "url": "/partners/nattika-beach/a5cae24a6b.webp",
+      "alt": "Swimming pool",
+      "width": 1920,
+      "height": 1080,
+      "isHero": false,
+      "sourceUrl": "https://thenattikabeach.com/wp-content/uploads/2023/05/10.jpg"
+    },
+    {
+      "url": "/partners/nattika-beach/db8cf57cc2.webp",
+      "alt": "The beach",
+      "width": 1920,
+      "height": 1080,
+      "isHero": false,
+      "sourceUrl": "https://thenattikabeach.com/wp-content/uploads/2023/05/5.jpg"
+    }
+  ]
+}

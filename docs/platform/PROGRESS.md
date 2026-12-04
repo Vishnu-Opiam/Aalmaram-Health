@@ -240,6 +240,23 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 
 Append one short entry per working session: date, branch, tasks touched, test status, next step.
 
+- **2026-12-04 (100 partners)** · `feat/real-vendors-11-18` → pushed to `feat/portal-experience` (production) at
+  Vishnu's request, from his updated vendor list (xlsx) plus places beyond Kochi (Kottayam, Kozhikode, Wayanad,
+  Kasaragod, Kannur, Palakkad, Thrissur, Thiruvananthapuram) to reach 100 with an even mix: 31 Health / 34 Wellness /
+  35 Culture. New: 10 health (four dental centres, Clinic 7, Lourdes, Caritas, Jubilee Mission, Sanjeevanam,
+  Prakriti Shakti), 20 wellness (Ayurveda resorts, heritage hotels, CGH Earth stays, Spice Coast Cruises) and 20
+  culture (palace museums, forts, Fort Kochi heritage, Paradesi Synagogue, Edakkal Caves, Aranmula mirror makers).
+  Only places with real photos of the place got in: from each place's own site (sourceUrl kept), or Wikimedia Commons
+  under a free licence with author and licence in `credit` (for the forts, churches, synagogue, palaces, Lourdes,
+  Jubilee). Credits must stay Latin-1, because the local DB is WIN1252 (a Malayalam credit broke the import: 22P05).
+  Dropped for lack of real photos: FMS Dental, Keyhole Clinic, Nagarjuna, Specialists' Hospital, Amala, Giridhar Eye
+  (stock images, adverts, event posters or a booking page only), Kalpathy, the Balaramapuram and Chendamangalam
+  handloom villages, the RKK museum. Health stays a little behind: most hospital/Ayurveda sites (Meitra, Baby
+  Memorial, Santhigiri, Dhathri and others) have only posters or stock images. Lourdes, Durbar Hall and the
+  Indo-Portuguese Museum have one photo each. No practitioner or contact names, prices or medical claims. Facts in
+  `_facts.json` (86 entries). Typecheck, 186 tests and build pass; `partners:import` loads 100 locally. 25 of the
+  older partners still have no hero (all their photos are narrower than 1200px).
+
 - **2026-11-27 (50 partners)** · `feat/real-vendors-11-18` → pushed to `feat/portal-experience` (production) at
   Vishnu's request. 20 more real partners to reach 50: 8 health (Lisie, VPS Lakeshore, Aster MIMS Calicut, Medical
   Trust, Renai Medicity, Sreedhareeyam, Vaidyaratnam, Little Flower), 6 wellness (Spice Village, Marari Beach,
