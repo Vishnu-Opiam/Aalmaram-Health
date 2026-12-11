@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { BRAND, PACKAGE_NAME } from "@/lib/brand";
-import { env, siteIndexable } from "@/lib/env";
+import { appUrl, siteIndexable } from "@/lib/env";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(env().APP_URL),
+  metadataBase: new URL(appUrl()),
   title: {
     default: BRAND,
     template: `%s · ${BRAND}`,
