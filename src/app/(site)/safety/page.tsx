@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { faqFor, PHOTOS, SAFETY, SAFETY_PAGE as PAGE, VETTING } from "../content";
 
 export const metadata: Metadata = {
-  title: { absolute: "Is it safe? · Aalmaram Health" },
+  title: { absolute: "Is it safe? · Aal Care" },
   description: PAGE.intro,
 };
 
@@ -28,7 +28,7 @@ export default function SafetyPage() {
         <h2 id="roles-title" className="site-head max-w-[40rem]">We arrange. Doctors decide.</h2>
         <div className="mt-16 grid gap-14 md:grid-cols-12 md:gap-x-6">
           {[
-            { title: "Aalmaram Health", items: PAGE.roles.we, span: "md:col-span-5" },
+            { title: "Aal Care", items: PAGE.roles.we, span: "md:col-span-5" },
             { title: "The doctors you see", items: PAGE.roles.doctors, span: "md:col-span-5 md:col-start-7" },
           ].map((col) => (
             <div key={col.title} className={col.span}>

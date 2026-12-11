@@ -262,7 +262,7 @@ export default async function ConfirmPage({
                 </li>
               ))}
             </ol>
-            <p className="mt-6 text-[17px] text-mist-muted">Aalmaram Health</p>
+            <p className="mt-6 text-[17px] text-mist-muted">Aal Care</p>
             <div className="mt-10">
               <ConfirmPanel tripId={trip.id} action={confirmItineraryAction} />
             </div>

@@ -72,7 +72,7 @@ export function generateReportContent(input: ReportInput): string {
 
   lines.push(`# ${itineraryTitle}`);
   lines.push("");
-  lines.push(`Prepared for **${clientName}** by Aalmaram Health.`);
+  lines.push(`Prepared for **${clientName}** by Aal Care.`);
   lines.push("");
 
   // --- Trip overview -------------------------------------------------------
@@ -95,7 +95,7 @@ export function generateReportContent(input: ReportInput): string {
   );
   lines.push("");
   lines.push(
-    "This document sets out what has been arranged for you, what each element involves, and what you can expect to receive. It describes the plan we are proposing - it is not medical advice, and it is not a confirmation of appointment times with individual providers. The Aalmaram team confirms each appointment with the provider directly and will tell you the final times.",
+    "This document sets out what has been arranged for you, what each element involves, and what you can expect to receive. It describes the plan we are proposing - it is not medical advice, and it is not a confirmation of appointment times with individual providers. The Aal Care team confirms each appointment with the provider directly and will tell you the final times.",
   );
   lines.push("");
 
@@ -137,7 +137,7 @@ export function generateReportContent(input: ReportInput): string {
       }
 
       if (item.clientFacingNotes?.trim()) {
-        lines.push("**A note from your Aalmaram coordinator**");
+        lines.push("**A note from your Aal Care coordinator**");
         lines.push("");
         lines.push(item.clientFacingNotes.trim());
         lines.push("");
@@ -163,8 +163,8 @@ export function generateReportContent(input: ReportInput): string {
   lines.push(
     bullet(
       [
-        "Times shown are proposed. Aalmaram confirms each appointment with the provider and shares the final schedule with you before you travel.",
-        "Bring any existing reports, prescriptions or records you would like a provider to see. Aalmaram does not hold your medical records.",
+        "Times shown are proposed. Aal Care confirms each appointment with the provider and shares the final schedule with you before you travel.",
+        "Bring any existing reports, prescriptions or records you would like a provider to see. Aal Care does not hold your medical records.",
         "Providers may ask you to complete their own intake or consent forms on arrival.",
         "If anything in this plan does not suit you, tell your relationship manager and we will change it.",
       ].join("\n"),
@@ -174,7 +174,7 @@ export function generateReportContent(input: ReportInput): string {
   lines.push("---");
   lines.push("");
   lines.push(
-    "_This report describes the journey Aalmaram Health has proposed for you. It is not a medical opinion, diagnosis or treatment recommendation. Clinical decisions rest with the treating providers._",
+    "_This report describes the journey Aal Care has proposed for you. It is not a medical opinion, diagnosis or treatment recommendation. Clinical decisions rest with the treating providers._",
   );
   lines.push("");
 

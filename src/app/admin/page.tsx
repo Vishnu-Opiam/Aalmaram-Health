@@ -58,7 +58,7 @@ export default async function AdminDashboardPage() {
       <PageHeader
         eyebrow="Operations"
         title="Dashboard"
-        description="Everything currently waiting on the Aalmaram team."
+        description="Everything currently waiting on the Aal Care team."
         actions={
           <>
             <ButtonLink href="/admin/vendors/new" variant="secondary" size="sm">

@@ -34,7 +34,7 @@ export default async function PortalLayout({ children }: { children: React.React
       <footer className="mt-16 border-t border-paper-line pb-[calc(64px+env(safe-area-inset-bottom)+24px)] md:mt-28 md:pb-0">
         <div className="pk-frame py-8">
           <p className="max-w-[68ch] text-[16px] leading-relaxed text-mist-muted">
-            This page is personal to you. Aalmaram Health coordinates your trip with independent providers in Kerala;
+            This page is personal to you. Aal Care coordinates your trip with independent providers in Kerala;
             it does not provide medical advice, diagnosis or treatment. Clinical decisions rest with the providers who
             care for you.
           </p>

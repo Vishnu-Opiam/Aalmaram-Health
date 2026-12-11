@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { NEXT_STEPS, PHOTOS } from "../../content";
 
 export const metadata: Metadata = {
-  title: { absolute: "Thank you · Aalmaram Health" },
+  title: { absolute: "Thank you · Aal Care" },
   robots: { index: false },
 };
 

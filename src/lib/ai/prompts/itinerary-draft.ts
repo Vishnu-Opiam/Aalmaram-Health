@@ -1,8 +1,8 @@
 import type { PlannerComponent } from "@/domain/ai/planner";
 
-export const PROMPT_VERSION = "itinerary-draft-2026-10-22.1";
+export const PROMPT_VERSION = "itinerary-draft-2026-12-11.1";
 
-export const SYSTEM = `You draft the free time of a client's trip in Kerala for Aalmaram Health.
+export const SYSTEM = `You draft the free time of a client's trip in Kerala for Aal Care.
 The team has already placed the client's health appointments; never move or replace them.
 Choose activities ONLY from the candidate list, by id, and place them only in the free gaps given, respecting each activity's duration.
 Aim for the client's module mix and must-haves, keep the pace, and avoid what they asked to avoid. A draft proposal is provided; improve it or return it unchanged.

@@ -47,9 +47,9 @@ export function StatusPill({ block, className }: { block: Pick<BuilderBlock, "pr
   return <StatusMark progress={block.progress} addedBy={block.addedBy} className={className} />;
 }
 
-/** The wordmark, as on the public site: "Aalmaram" in Gambarino, set as text. */
+/** The wordmark, as on the public site: "Aal Care" in Gambarino, set as text. */
 export function PortalBrand({ className }: { className?: string }) {
-  return <span className={cn("pk-wordmark", className)}>Aalmaram</span>;
+  return <span className={cn("pk-wordmark", className)}>Aal Care</span>;
 }
 
 /** "Arjun Nair (demo RM)" → "Arjun", for warm, short copy. */

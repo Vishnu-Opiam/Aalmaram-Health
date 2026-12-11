@@ -38,7 +38,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <footer className="grid bg-night-raised md:min-h-svh md:grid-cols-2">
         <Photo photo={PHOTOS.canal} sizes="(min-width: 768px) 50vw, 100vw" decorative className="h-[50svh] md:h-auto" />
         <div className={cn(frame, "flex flex-col py-14 md:py-20 md:pl-[6vw]")}>
-          <Link href="/" className="site-display text-[28px]">Aalmaram Health</Link>
+          <Link href="/" className="site-display text-[28px]">Aal Care</Link>
           <nav aria-label="Footer" className="mt-10">
             <ul data-rise="left" className="space-y-2">
               {[...SITE_MENU, { href: "/talk", label: "Book a free conversation" }, { href: "/trip/sign-in", label: "My trip" }].map((item) => (
@@ -78,7 +78,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
 
           <div className="mt-auto space-y-3 pt-14 text-[15px] leading-relaxed text-night-muted">
             <p>
-              Aalmaram Health coordinates trips with independent, licensed providers in Kerala. We do not provide medical
+              Aal Care coordinates trips with independent, licensed providers in Kerala. We do not provide medical
               advice, diagnosis or treatment; clinical decisions rest with the providers who care for you.
             </p>
             <p>

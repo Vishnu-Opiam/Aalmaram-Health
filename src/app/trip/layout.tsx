@@ -3,7 +3,7 @@ import { gambarino, generalSans } from "../fonts";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: { default: "Your trip", template: "%s · Aalmaram Health" },
+  title: { default: "Your trip", template: "%s · Aal Care" },
   robots: { index: false, follow: false, nocache: true },
 };
 

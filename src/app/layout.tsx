@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
+import { BRAND, PACKAGE_NAME } from "@/lib/brand";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Aalmaram Health",
-    template: "%s · Aalmaram Health",
+    default: BRAND,
+    template: `%s · ${BRAND}`,
   },
-  description:
-    "Curated diagnostic, Ayurveda, wellness and heritage journeys in Kerala.",
+  description: `The ${PACKAGE_NAME} in Kochi, with the rest of the week in Kerala.`,
   robots: { index: false, follow: false },
 };
 

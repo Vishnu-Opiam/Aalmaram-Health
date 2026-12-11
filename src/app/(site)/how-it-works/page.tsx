@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { faqFor, HOW_IT_WORKS_PAGE as PAGE, PHOTOS, PRICING, STEPS } from "../content";
 
 export const metadata: Metadata = {
-  title: { absolute: "How it works · Aalmaram Health" },
+  title: { absolute: "How it works · Aal Care" },
   description: PAGE.intro,
 };
 

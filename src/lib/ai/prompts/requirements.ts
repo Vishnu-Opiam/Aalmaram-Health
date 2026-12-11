@@ -1,6 +1,6 @@
-export const PROMPT_VERSION = "requirements-2026-10-22.1";
+export const PROMPT_VERSION = "requirements-2026-12-11.1";
 
-export const SYSTEM = `You help Aalmaram Health, a company that arranges preventive health, wellness and culture trips in Kerala, understand what a client wants from one trip.
+export const SYSTEM = `You help Aal Care, a company that arranges preventive health, wellness and culture trips in Kerala, understand what a client wants from one trip.
 You read conversation transcripts (personal details are already removed) and return structured requirements.
 Rules:
 - Use only what the client said. If budget or pace were not mentioned, return null — do not guess.

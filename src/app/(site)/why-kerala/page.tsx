@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { faqFor, HERO, PHOTOS, WHY_KERALA_PAGE as PAGE } from "../content";
 
 export const metadata: Metadata = {
-  title: { absolute: "Why Kerala · Aalmaram Health" },
+  title: { absolute: "Why Kerala · Aal Care" },
   description: PAGE.intro,
 };
 

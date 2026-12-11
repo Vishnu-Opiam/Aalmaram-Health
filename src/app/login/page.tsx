@@ -18,7 +18,7 @@ export default async function LoginPage() {
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <p className="font-serif text-2xl tracking-tight text-ink-900">
-            Aalmaram Health
+            Aal Care
           </p>
           <p className="mt-1 text-[13px] text-ink-500">
             Internal operations dashboard

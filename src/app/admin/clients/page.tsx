@@ -64,7 +64,7 @@ export default async function ClientsPage({
       <PageHeader
         eyebrow="Clients"
         title="Clients"
-        description="People travelling to Kerala with Aalmaram."
+        description="People travelling to Kerala with Aal Care."
         actions={
           <ButtonLink href="/admin/clients/new" size="sm">
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />

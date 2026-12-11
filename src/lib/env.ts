@@ -14,7 +14,7 @@ const schema = z.object({
     .min(32, "SESSION_SECRET must be at least 32 characters"),
   APP_URL: z.string().url().default("http://localhost:3000"),
   EMAIL_TRANSPORT: z.enum(["log", "smtp"]).default("log"),
-  EMAIL_FROM: z.string().default("Aalmaram Health <no-reply@aalmaram.example>"),
+  EMAIL_FROM: z.string().default("Aal Care <no-reply@aalmaram.example>"),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   // AI: "fake" (deterministic, offline) unless explicitly switched to the gateway.
   AI_PROVIDER: z.enum(["fake", "gateway"]).default("fake"),

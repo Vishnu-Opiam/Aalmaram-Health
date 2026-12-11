@@ -38,7 +38,7 @@ export const chatReplySchema = z.object({
 export type ChatReply = z.infer<typeof chatReplySchema>;
 
 export const CHAT_GREETING =
-  "Hello, I'm Aalmaram's trip assistant. Tell me what you'd like from your time in Kerala — “I love art”, “can we see the backwaters?”, the pace you enjoy — and I'll suggest things to add around the appointments your team has arranged. You can ask for a person at any time.";
+  "Hello, I'm the Aal Care trip assistant. Tell me what you'd like from your time in Kerala — “I love art”, “can we see the backwaters?”, the pace you enjoy — and I'll suggest things to add around the appointments your team has arranged. You can ask for a person at any time.";
 
 const SCRIPT = [
   "Thank you. What would you like from the health side of the trip — for example a check-up, a specialist consultation, or a review of reports you already have?",

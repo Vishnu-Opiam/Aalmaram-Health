@@ -50,8 +50,8 @@ export function SiteHeader({ phone }: { phone?: string }) {
   return (
     <header className={cn("fixed inset-x-0 top-0 z-40 text-night-ink transition-[background-color,transform] duration-500 ease-out", solid || open ? "bg-night" : "bg-transparent", hidden && !open && "has-[:focus-visible]:translate-y-0 -translate-y-full")}>
       <div className="flex h-20 items-center justify-between gap-4 px-5 sm:px-8 lg:px-[5vw]">
-        <Link href="/" className="site-display shrink-0 text-[26px] leading-none" aria-label="Aalmaram Health — home">
-          Aalmaram<span className="max-sm:hidden"> Health</span>
+        <Link href="/" className="site-display shrink-0 text-[26px] leading-none" aria-label="Aal Care, home">
+          Aal Care
         </Link>
 
         <nav aria-label="Main" className="hidden xl:block">

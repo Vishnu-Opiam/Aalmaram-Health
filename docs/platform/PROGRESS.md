@@ -7,9 +7,44 @@
 
 ## Current focus
 
-- Phase: MVP (Phases 1–4) merged; client portal re-planned for 50+ clients (`docs/platform/portal-ux.md`)
-- Branch: `feat/portal-ux-redesign` (stacked on `feat/portal-workflow-board`, PR #7, not yet merged)
-- Last updated: 2026-11-02 (public homepage, `feat/public-homepage`)
+- **Aal Care pivot** (agreed 10 Dec 2026). Plan: `docs/platform/AAL-CARE-PIVOT-PLAN.md`. Sources: `inputs/aal-care/` (local only).
+- Phase: AC0 done (except the human decisions under Blockers); next AC1, the public website (Milestone A: outreach in mid-January 2027)
+- Branch: `feat/aal-care` (trunk, cut from `feat/real-vendors-11-18` at `51b7b63`)
+- Last updated: 2026-12-11
+
+## Aal Care pivot (phases AC0 to AC9, ACX; tasks and acceptance criteria in `AAL-CARE-PIVOT-PLAN.md`)
+
+Pre-pivot Phases 5 to 8 and the Website track below are **superseded**: their remaining work moves into the AC phases
+(payment → AC6, booking → AC5, in-trip and post-trip → AC8, website → AC1). P8.2 Health dossier is dropped
+(no medical records). Phases 0 to 4 stay as built and are reused.
+
+### AC0 — Reset and guardrails
+- [x] AC0.1 Trunk `feat/aal-care` + baseline (below)
+- [x] AC0.2 Docs: CLAUDE.md (product, branch rule, pivot rules), PLAN.md marked pre-pivot, this file
+- [x] AC0.3 Brand: `src/lib/brand.ts`; "Aalmaram Health" → "Aal Care" in titles, metadata, portal, admin, reports, errors, AI prompts (versions bumped), email sender default
+- [x] AC0.4 Copy guard `tests/unit/copy-guard.test.ts` + shrinking baseline (`copy-guard.baseline.json`: 27 em dashes, 4 markup, 3 NABH, 3 JCI, 2 euro, in 10 files; AC1 clears them)
+- [x] AC0.5 Claim registry `src/content/claims.ts` + `claim()` + tests
+- [-] AC0.6 Legacy flags — dropped (Decisions, 2026-12-11)
+- [x] AC0.7 Vendor scope audit `scripts/vendor-scope-audit.mjs` → `vendor-scope-audit.md` (for Nivedith's review)
+
+### AC1 — Public website rebuild (Milestone A)
+- [ ] AC1.1–AC1.5 Foundations (routes and nav, content files, GBP price block, SEO and indexing flag, domain)
+- [ ] AC1.6–AC1.13 Cue components (banyan, trust strip, 3 + 4 bar, two numbers, take-home pack, real face, calm traveller, one CTA per screen)
+- [ ] AC1.14–AC1.25 Pages (Home, The Health Check, Your week, How it works, Is it safe?, Why Kerala, About, For travel agencies + Become a partner, Book a free conversation, Privacy, Terms, footer)
+- [ ] AC1.26 Delete retired site code (Your mix, euro prices, sample trip totals)
+
+### AC2 to AC9, ACX
+- [ ] AC2 The package as a product
+- [ ] AC3 Agencies: accounts, tenancy, branding
+- [ ] AC4 Agency trip builder and proposals
+- [ ] AC5 Booking and operations engine
+- [ ] AC6 Money: invoices and payments (Model B)
+- [ ] AC7 Traveller portal rework
+- [ ] AC8 During and after the trip
+- [ ] AC9 Standards and vetting surfaces
+- [ ] ACX Hardening (scheduled into the phases above)
+
+## Pre-pivot phases (history)
 
 ## Phase 0 — Foundations
 - [x] P0.1 Baseline health check (typecheck / test / build / e2e results recorded below)
@@ -111,6 +146,12 @@
 
 ---
 
+## Baseline results (AC0.1)
+
+2026-12-11, `feat/aal-care` at `51b7b63`, local embedded Postgres (:5434): no pending migrations · `npm run typecheck`
+clean · `npm test` 18 files / 186 tests passed · `npm run build` ok. E2E not run at the AC0 baseline (first run at the
+end of AC1).
+
 ## Baseline results (P0.1)
 
 2026-10-22, `d8e4885` (docs-only commit on top of `main` 022921b), fresh local embedded Postgres:
@@ -128,6 +169,12 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-11 | **Aal Care pivot adopted** as the plan of record (`AAL-CARE-PIVOT-PLAN.md`); work moves to the trunk `feat/aal-care`, cut from `feat/real-vendors-11-18` (the production branch plus the 100 partners), with phase branches `feat/ac<n>-<slug>`. | The newest code; the pivot reuses vendors, trips, builder, AI and portal kit. |
+| 2026-12-11 | AC0.6 (feature flags to hide old surfaces) dropped; each old surface is deleted by the AC1 task that replaces it. | The trunk is not production, so nothing old reaches a visitor during the rebuild; flags would be written only to be deleted. |
+| 2026-12-11 | Copy guard uses a per-file baseline that may only shrink, and skips whole-line comments. | The old site has 39 banned hits that AC1 removes page by page; a hard zero would block AC0, while the ratchet stops new ones today. |
+| 2026-12-11 | "50+" is banned outright in user-facing source; test rules are written "aged 50 and over". | Brief §3: no age label for the package; one rule is simpler than telling labels from rules. |
+| 2026-12-11 | Brand names live in `src/lib/brand.ts` (plan said `src/config/`); existing copy uses the literal "Aal Care". | `src/lib` is where shared modules already live; the copy guard catches the old name either way. |
+| 2026-12-11 | AI prompts: brand renamed and "50+" / "over 50" replaced with "older traveller"; all four `PROMPT_VERSION`s bumped to `*-2026-12-11.1`. | Prompt text changed (CLAUDE.md AI conventions). Behaviour otherwise unchanged; the prompts are reworked in AC4 and AC7. |
 | 2026-11-03 | Public site rebuilt from the ground up after Vishnu's second review ("looks AI generated, sloppy, not premium"): the 3D backwater, glass panels, eyebrow labels and cream/gold palette are gone. Real Kerala photography carries every page (18 Unsplash-licence photos, one dawn/dusk light, credited in the footer); a night ground with a monsoon-mist field for practical sections and lamp brass on the one button; Gambarino + General Sans (Fontshare ITF Free Font License, self-hosted). three.js removed. Direction dealt by the taste-skill ("The place carries it") and checked with its inspector (0 FAIL on every inner page). | References (Vita Travel, WattBank, Stepout, Tourvia, Explore) share one thing: a real photograph does the selling, type is large and sparse, nothing decorative. Procedural 3D and ornament were what read as generated. |
 | 2026-09-17 | The four platform lifecycle parts are called **Stages**, not Modules. | `Module` already means Health / Wellness / Heritage content category. |
 | 2026-09-17 | Vendor profile questions are data (`ProfileQuestion`), not hard-coded fields. **Superseded 2026-10-15** (simple fields, below). | Nivedith's question document is pending and will evolve. |
@@ -211,6 +258,10 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 
 | Raised | Task | Question | Answer |
 | --- | --- | --- | --- |
+| 2026-12-11 | AC0, all | **Production branch for Aal Care.** CLAUDE.md said `main` deploys production; since 18 Nov the alpha deploys from `feat/portal-experience`. Which branch will production deploy from, and when does `feat/aal-care` reach it? | |
+| 2026-12-11 | AC0 | **Old branches:** merge, port or close `feat/vendor-draft-from-website` (P1.5), `feat/vendor-bulk-branches`, `feat/site-*`, `feat/portal-ux-redesign`, `feat/public-homepage` and the `claude/*` worktrees? | |
+| 2026-12-11 | AC0.7, AC2.6 | **Vendor scope:** review `vendor-scope-audit.md` (5 procedure or aesthetic providers to deactivate; dental, eye and hospital consultation candidates; 4 Ayurveda entries under Health). | |
+| 2026-12-11 | AC1 | Inputs for the site: domain, company details, privacy and terms text, hero / coordinator / take-home-pack photos, banyan artwork. Full list in the pivot plan §6. | |
 | 2026-09-17 | P1.8 (Sept) | Nivedith's vendor profiling Q&A document — please drop it at `docs/platform/inputs/` | 2026-10-15: superseded. The question list came in the 14 Oct call (notebook §6.1) and the fields on 15 Oct (class diagram); no question bank. |
 | 2026-09-17 | P0.2 | AI Gateway key / budget ceiling for evals | 2026-10-22: still needed. The gateway path is built and typechecks but has never been run against a real model; to enable it on the deployment set `AI_PROVIDER=gateway` (+ key or OIDC). P0.4/P4.5 evals wait for this. |
 | 2026-09-17 | — | See PLAN.md §6 open questions 7–8 | |
@@ -239,6 +290,12 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 ## Session log
 
 Append one short entry per working session: date, branch, tasks touched, test status, next step.
+
+- **2026-12-11 (AC0)** · `feat/aal-care`. Pivot plan written (`AAL-CARE-PIVOT-PLAN.md`) from the four Aal Care
+  documents. AC0 done: trunk cut, docs rewritten, brand renamed to Aal Care (prompt versions bumped), copy guard with a
+  shrinking baseline, claim registry, vendor scope audit. AC0.6 dropped (Decisions). Typecheck, unit + integration
+  tests and build pass. Not run: e2e (renamed titles only; first full run at the end of AC1), lint (not configured).
+  Waiting on humans: production branch, old branches, vendor scope review. Next: AC1 foundations (AC1.1 to AC1.5).
 
 - **2026-12-04 (100 partners)** · `feat/real-vendors-11-18` → pushed to `feat/portal-experience` (production) at
   Vishnu's request, from his updated vendor list (xlsx) plus places beyond Kochi (Kottayam, Kozhikode, Wayanad,

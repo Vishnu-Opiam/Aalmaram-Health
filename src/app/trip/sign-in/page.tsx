@@ -44,7 +44,7 @@ export default async function TripSignInPage({
         className="h-[38svh] min-h-64 md:col-span-7 md:h-auto"
         overlayClassName="flex-col justify-between p-5 min-[390px]:p-6 md:p-10 lg:p-14"
       >
-        <a href="/" className="inline-flex min-h-12 items-center self-start" aria-label="Aalmaram Health — home">
+        <a href="/" className="inline-flex min-h-12 items-center self-start" aria-label="Aal Care, home">
           <PortalBrand />
         </a>
         <p className="pk-h1 max-w-[12ch] max-md:hidden">Your trip is waiting.</p>
@@ -54,7 +54,7 @@ export default async function TripSignInPage({
         <div className="my-auto w-full max-w-md md:py-10">
           <h1 className="pk-h2">Sign in to your trip</h1>
           <p className="mt-4 text-[18px] leading-relaxed text-night-muted">
-            Use your email address and the password your Aalmaram coordinator gave you.
+            Use your email address and the password your Aal Care coordinator gave you.
           </p>
 
           {message && (
@@ -74,7 +74,7 @@ export default async function TripSignInPage({
 
         <div className="mt-12 max-w-md space-y-2 text-[15px] leading-relaxed text-night-muted">
           <p>
-            Aalmaram Health coordinates your trip with independent providers in Kerala; it does not provide medical
+            Aal Care coordinates your trip with independent providers in Kerala; it does not provide medical
             advice, diagnosis or treatment. Clinical decisions rest with the providers who care for you.
           </p>
           <p>

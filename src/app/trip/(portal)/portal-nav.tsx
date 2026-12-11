@@ -53,8 +53,8 @@ export function PortalHeader({ signOut }: { signOut: React.ReactNode }) {
   return (
     <header data-solid={solid || undefined} className="portal-header pk-night">
       <div className="pk-frame flex h-14 items-center gap-8 md:h-18 lg:gap-12">
-        <a href={home} className="pk-wordmark inline-flex min-h-12 shrink-0 items-center" aria-label="Aalmaram Health — my trip">
-          Aalmaram
+        <a href={home} className="pk-wordmark inline-flex min-h-12 shrink-0 items-center" aria-label="Aal Care, my trip">
+          Aal Care
         </a>
         <nav aria-label="Your trip" className="hidden md:block">
           <ul className="flex items-center gap-1 lg:gap-3">

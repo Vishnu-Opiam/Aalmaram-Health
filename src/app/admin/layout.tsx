@@ -25,7 +25,7 @@ export default async function AdminLayout({
         <div className="flex items-center justify-between px-5 py-4 lg:block">
           <Link href="/admin" className="block">
             <p className="font-serif text-[17px] leading-tight tracking-tight text-ink-900">
-              Aalmaram Health
+              Aal Care
             </p>
             <p className="text-[11px] uppercase tracking-[0.12em] text-ink-400">
               Operations

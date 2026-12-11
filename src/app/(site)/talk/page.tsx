@@ -6,7 +6,7 @@ import { NEXT_STEPS, PHOTOS } from "../content";
 import { TalkForm } from "./talk-form";
 
 export const metadata: Metadata = {
-  title: { absolute: "Book a free conversation · Aalmaram Health" },
+  title: { absolute: "Book a free conversation · Aal Care" },
   description: "Talk to a person about a health, wellness and culture trip to Kerala. Free, with no obligation.",
 };
 
@@ -53,7 +53,7 @@ export default function TalkPage() {
                 )}
                 {email && (
                   <li>
-                    <a href={`mailto:${email}?subject=${encodeURIComponent("Free call with Aalmaram Health")}`} className="inline-flex min-h-12 items-center break-all text-[19px] underline underline-offset-4">
+                    <a href={`mailto:${email}?subject=${encodeURIComponent("Free call with Aal Care")}`} className="inline-flex min-h-12 items-center break-all text-[19px] underline underline-offset-4">
                       {email}
                     </a>
                   </li>

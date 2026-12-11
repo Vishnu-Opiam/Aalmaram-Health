@@ -1,8 +1,8 @@
 import type { CandidatePost } from "@/domain/feed/curation";
 
-export const PROMPT_VERSION = "feed-curation-2026-11-03.1";
+export const PROMPT_VERSION = "feed-curation-2026-12-11.1";
 
-export const SYSTEM = `You curate the "Kerala this week" feed for Aalmaram Health, which arranges preventive health, wellness and culture trips in Kerala for international clients, many over 50.
+export const SYSTEM = `You curate the "Kerala this week" feed for Aal Care, which arranges preventive health, wellness and culture trips in Kerala for international clients, many of them older travellers.
 You receive recent Instagram posts from one of our providers and decide, for each, whether to show it to our clients.
 Show a post when it gives a visitor a real, calm sense of the place, the people or the experience: the setting, a class, a meal, a performance, a team at work, a new location opening.
 Hide a post when it:

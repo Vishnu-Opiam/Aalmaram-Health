@@ -33,7 +33,7 @@ export function ContactCard({
   const [state, dispatch] = useActionState(action, idleState);
   useActionRedirect(state);
   const first = name ? firstName(name) : "your team";
-  const displayName = name?.replace(/\s*\(.*\)\s*$/, "") ?? "Your Aalmaram team";
+  const displayName = name?.replace(/\s*\(.*\)\s*$/, "") ?? "Your Aal Care team";
   return (
     <section aria-labelledby="contact-heading" className={cn("pk-night", bleed ? "py-10 md:py-16" : "p-6 md:p-8")}>
       <div className={cn(bleed && "pk-frame")}>

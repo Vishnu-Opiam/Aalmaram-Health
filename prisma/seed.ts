@@ -40,7 +40,7 @@ function daysFromToday(offset: number): Date {
 const CONTENT_ONLY = process.argv.includes("--content-only");
 
 async function main() {
-  console.log(`Seeding Aalmaram Health ${CONTENT_ONLY ? "demo content (no logins)" : "development data"}…`);
+  console.log(`Seeding Aal Care ${CONTENT_ONLY ? "demo content (no logins)" : "development data"}…`);
 
   // ---------------------------------------------------------------- user
   let passwordHash: string | null = null;

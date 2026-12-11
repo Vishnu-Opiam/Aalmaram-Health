@@ -25,7 +25,7 @@ import {
 } from "./content";
 
 export const metadata: Metadata = {
-  title: { absolute: "Aalmaram Health · Health journeys in Kerala, arranged for you" },
+  title: { absolute: "Aal Care · Health journeys in Kerala, arranged for you" },
   description: HERO.line,
 };
 

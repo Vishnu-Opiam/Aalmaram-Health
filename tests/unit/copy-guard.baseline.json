@@ -1,0 +1,35 @@
+{
+  "src/app/(site)/content.ts": {
+    "no markup": 2,
+    "NABH": 3,
+    "JCI": 3,
+    "em dash": 15
+  },
+  "src/app/(site)/page.tsx": {
+    "no markup": 2
+  },
+  "src/app/(site)/talk/thanks/page.tsx": {
+    "em dash": 1
+  },
+  "src/app/trip/(portal)/itinerary/confirm-panel.tsx": {
+    "em dash": 1
+  },
+  "src/app/trip/actions.ts": {
+    "em dash": 2
+  },
+  "src/components/portal/days/plan.ts": {
+    "euro price": 1
+  },
+  "src/components/portal/my-trip/coordinator.tsx": {
+    "em dash": 1
+  },
+  "src/components/portal/progress-tick.tsx": {
+    "em dash": 1
+  },
+  "src/domain/ai/chat.ts": {
+    "em dash": 6
+  },
+  "src/domain/site/prices.ts": {
+    "euro price": 1
+  }
+}

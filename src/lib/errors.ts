@@ -68,7 +68,7 @@ export const rateLimited = (
  */
 export function toUserMessage(error: unknown): string {
   if (error instanceof AppError) return error.message;
-  return "Something went wrong on our side. Please try again, or contact the Aalmaram team if it keeps happening.";
+  return "Something went wrong on our side. Please try again, or contact the Aal Care team if it keeps happening.";
 }
 
 export function isAppError(error: unknown): error is AppError {
