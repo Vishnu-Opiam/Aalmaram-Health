@@ -1,4 +1,8 @@
-# Aalmaram Health Care Platform — Implementation Plan
+# Aalmaram Health Care Platform — Implementation Plan (pre-pivot)
+
+> **Superseded for new work on 11 Dec 2026 by [`AAL-CARE-PIVOT-PLAN.md`](AAL-CARE-PIVOT-PLAN.md)** (the Aal Care pivot).
+> Kept for history and as the reference for what Phases 0 to 4 built. Phases 5 to 8 and the
+> Website track here are replaced by the pivot phases AC1 to AC9.
 
 > Sources: product call with Nivedith (Sept 2026); product call (14 Oct 2026) and class-diagram review
 > (15 Oct 2026), distilled in [`inputs/2026-10-14-product-notebook.md`](inputs/2026-10-14-product-notebook.md)

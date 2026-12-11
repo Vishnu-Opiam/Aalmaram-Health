@@ -1,34 +1,40 @@
-# CLAUDE.md — Operating manual for agents working on Aalmaram Health
+# CLAUDE.md — Operating manual for agents working on Aal Care
 
-You are building the Aalmaram Health care platform autonomously. Read this whole file
+You are building the Aal Care platform autonomously. Read this whole file
 before doing anything. It overrides your defaults.
 
 ## 1. What this product is (60-second version)
 
-Aalmaram Health curates health, wellness and heritage/culture trips in Kerala for
-(mostly international) clients. The platform has **two inputs** and **four stages**:
+**Aal Care** (formerly Aalmaram Health; pivot agreed 10 Dec 2026) sells one product
+first: the **Aal Care Preventive Health Check**, carried out by **MediVision** (an
+NABL-accredited lab in Kochi) over **three health days**, with the rest of a week in
+Kerala's history and culture built around it. We are a concierge, not a clinic.
 
-- Inputs: **Vendor profiles** (what providers offer, their branches, who the
-  practitioners are, their accreditations) and **Trip requirements** (extracted from
-  conversations, including a module mix like 40% health / 30% wellness / 30% culture).
-- Stages: **1 Intake & Curation** (the team fixes the health core, the client builds
-  the rest in the drag-and-drop builder with AI suggestions, then confirms and pays) →
-  **2 Booking** (one booking per block; AI drafts vendor requests, staff send them,
-  tracked to confirmation) → **3 In-Trip** (calendar / today view of confirmed blocks)
-  → **4 Post-Trip** (health dossier, lasting preferences for the next trip).
+It sells through **two channels from day one**: UK **travel agencies** (who offer the
+package under their own brand or co-branded, and build and track trips in our portal)
+and **travellers directly** through the website. Clients an agency brings are that
+agency's clients; we never market to them.
 
-The competitive edge is how well AI understands client conversations and plans from
-available components. That depends on vendor profile quality, which is why **Phase 1
-(the vendor profile) is built first.**
+The platform: the public site → the package (tests, rules, prices) → the agency (or
+staff) builds the trip around the health days, AI drafts it, a person approves →
+booking → in-trip → after the trip. Money follows Model B: the agency pays us once in
+GBP against one itemised invoice (vendor costs at cost, our fee shown separately).
+
+**The pivot plan is `docs/platform/AAL-CARE-PIVOT-PLAN.md` (phases AC0 to AC9, ACX).**
+Its sources are in `docs/platform/inputs/aal-care/` (local only, gitignored): the
+Website Positioning Brief, the Agency Pitch (Part B), the Foundation (Part A, internal)
+and the Preventive Health Check document.
 
 **Naming rule:** `Module` in code = content category (Health & Medical, Wellness & Spa,
-Heritage & Culture). The four lifecycle parts are **Stages**. Never name lifecycle code
-"module".
+Heritage & Culture). Lifecycle parts are **Stages**. Never name lifecycle code "module".
+Brand and package names come from `src/lib/brand.ts`.
 
 ## 2. Read first, in this order
 
 1. `docs/platform/PROGRESS.md` — where things stand, blockers, decisions.
-2. `docs/platform/PLAN.md` — phases, data models, tasks, acceptance criteria.
+2. `docs/platform/AAL-CARE-PIVOT-PLAN.md` — the pivot phases, data models, tasks and
+   acceptance criteria. `PLAN.md` is the pre-pivot plan, kept for history and for the
+   parts of Phases 0 to 4 that are built.
 3. `README.md` — architecture, conventions, security model, known limitations.
 4. `prisma/schema.prisma`, then the files for the area you are about to change.
 
@@ -37,11 +43,12 @@ Heritage & Culture). The four lifecycle parts are **Stages**. Never name lifecyc
 Repeat until the stop conditions in §9:
 
 1. **Orient.** Read PROGRESS.md. Pick the next `[ ]` or `[~]` task in the build order
-   (PLAN.md §4 "MVP and build order") whose dependencies are done. Skip `[!]` blocked
+   (AAL-CARE-PIVOT-PLAN.md §3) whose dependencies are done. Skip `[!]` blocked
    tasks (build any unblocked part of them).
-2. **Branch.** One branch per phase: `feat/phase-<n>-<slug>` (e.g.
-   `feat/phase-1-vendor-profile`), created from the previous phase's branch if that
-   hasn't merged yet, otherwise from `main`. Never commit to `main`.
+2. **Branch.** The pivot trunk is `feat/aal-care`. One branch per phase:
+   `feat/ac<n>-<slug>` (e.g. `feat/ac1-site`), stacked on the previous phase's branch
+   if that hasn't merged yet, otherwise on `feat/aal-care`. Never commit to `main` or
+   to the production branch.
 3. **Plan the task** briefly (files, schema changes, tests). For tasks touching the
    schema or more than ~5 files, write the plan into the session log first.
 4. **Load relevant skills before coding**: `supabase-postgres-best-practices` for any
@@ -60,8 +67,10 @@ Repeat until the stop conditions in §9:
 ## 4. Hard guardrails — never violate
 
 **Production safety**
-- **Pushing to `main` deploys production** (Vercel). Never commit to, push to, merge
-  into, or rebase `main`. Never merge your own PRs. Never enable auto-merge.
+- **Production deploys from a protected branch** (`main` by default; since 18 Nov 2026
+  the live alpha has deployed from `feat/portal-experience`, see PROGRESS → Blockers).
+  Never commit to, push to, merge into, or rebase either. Never merge your own PRs.
+  Never enable auto-merge.
 - Never run `vercel deploy --prod`, `vercel env add/rm`, or change Vercel project settings.
 - **Never read, source, or use `.env.production.local`** or any production `DATABASE_URL`.
   Before any Prisma command, confirm `DATABASE_URL` points to `localhost`.
@@ -94,6 +103,22 @@ Repeat until the stop conditions in §9:
 - All seed data is fictional and suffixed `(demo)`. Never put real vendor, practitioner,
   or client names in seeds, fixtures or evals.
 - Do not claim legal/regulatory compliance (GDPR, DPDP, etc.) in UI, docs, or commits.
+
+**Aal Care pivot rules**
+- **Copy:** follow the Website Positioning Brief §3. `tests/unit/copy-guard.test.ts`
+  fails on banned wording; its baseline may only shrink. Never "medical tourism",
+  "preventative", "Health Dossier", "50+", "no markup", "we send you clients", "your GP
+  will accept", NABH for MediVision's lab, em dashes in copy, euro prices.
+- **Claims:** any factual, health or commercial claim renders through `claim()` in
+  `src/content/claims.ts`. Never show a FIGURE NEEDED, an ASSUMED price or a `hidden` claim.
+- **No health data at rest.** No questionnaire answers, results or reports in the
+  database, logs, AI prompts or file storage. The questionnaire is a "complete" flag.
+- **Consultations only.** No procedure or treatment can be part of a package or trip.
+- **Vendor names need consent.** Outside admin, no health or wellness vendor other than
+  MediVision is named until it has agreed to be listed.
+- **Agency isolation is a security boundary.** Agency-side queries are scoped by
+  `agencyId` from the session, with cross-tenant leak tests. Travellers never see vendor
+  costs, our fee or an agency's margin.
 
 ## 5. Codebase conventions (match existing code)
 
