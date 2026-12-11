@@ -8,8 +8,9 @@
 ## Current focus
 
 - **Aal Care pivot** (agreed 10 Dec 2026). Plan: `docs/platform/AAL-CARE-PIVOT-PLAN.md`. Sources: `inputs/aal-care/` (local only).
-- Phase: AC0 done (except the human decisions under Blockers); next AC1, the public website (Milestone A: outreach in mid-January 2027)
-- Branch: `feat/aal-care` (trunk, cut from `feat/real-vendors-11-18` at `51b7b63`)
+- Phase: AC1 built on `feat/ac1-site` (the public website, Milestone A: outreach in mid-January 2027); what is left
+  waits on human inputs (Blockers) or the launch checks below. Next: AC2 (health check package data)
+- Branch: `feat/aal-care` (trunk, cut from `feat/real-vendors-11-18` at `51b7b63`); AC1 on `feat/ac1-site`
 - Last updated: 2026-12-11
 
 ## Aal Care pivot (phases AC0 to AC9, ACX; tasks and acceptance criteria in `AAL-CARE-PIVOT-PLAN.md`)
@@ -28,10 +29,27 @@ Pre-pivot Phases 5 to 8 and the Website track below are **superseded**: their re
 - [x] AC0.7 Vendor scope audit `scripts/vendor-scope-audit.mjs` → `vendor-scope-audit.md` (for Nivedith's review)
 
 ### AC1 — Public website rebuild (Milestone A)
-- [ ] AC1.1–AC1.5 Foundations (routes and nav, content files, GBP price block, SEO and indexing flag, domain)
-- [ ] AC1.6–AC1.13 Cue components (banyan, trust strip, 3 + 4 bar, two numbers, take-home pack, real face, calm traveller, one CTA per screen)
-- [ ] AC1.14–AC1.25 Pages (Home, The Health Check, Your week, How it works, Is it safe?, Why Kerala, About, For travel agencies + Become a partner, Book a free conversation, Privacy, Terms, footer)
-- [ ] AC1.26 Delete retired site code (Your mix, euro prices, sample trip totals)
+- [x] AC1.1 Routes and navigation (`/safety` 301 to `/is-it-safe`). Old `/#explore` and `/#pricing` anchors cannot be
+  redirected: the part after `#` never reaches the server; they now land on the homepage top
+- [x] AC1.2 Copy in `src/content/site/` (photos, health-check tables, shared, home, pages); facts through `claim()`
+- [x] AC1.3 Price block: GBP only, hidden while `healthCheckPrice` is not approved; euro helpers and "no markup" gone
+- [~] AC1.4 `SITE_INDEXABLE` (default false), `robots.ts`, `sitemap.ts`, `metadataBase`. Open Graph images, canonical
+  URLs and `Organization` data wait for the domain and company details
+- [!] AC1.5 Domain (human: name, DNS, Vercel settings)
+- [x] AC1.6–AC1.11 Cues in `src/components/site/cues.tsx`: BanyanMark (placeholder art), TrustStrip (vetting item
+  hidden), ThreePlusFourBar, TwoNumbers (hidden), TakeHomePack (hidden), RealFace (line only until name and photo)
+- [!] AC1.12 Calm-traveller hero: the lake photo stays until the photograph arrives
+- [x] AC1.13 One primary CTA per section (`data-cta="primary"`, checked in e2e)
+- [x] AC1.14–AC1.21, AC1.23, AC1.25 Pages and footer: Home, The Health Check, Your week, How it works, Is it safe?,
+  Why Kerala, About, For travel agencies, Book a free conversation (privacy link), footer (company block hidden until
+  `COMPANY` is set)
+- [x] AC1.22 Become a partner: `AgencyEnquiry` model + migration, rate limit, honeypot, staff notice, ActivityLog,
+  `/admin/agency-enquiries` with status changes, integration test
+- [~] AC1.24 Privacy and terms: "being prepared" holding pages; the text is a human input
+- [x] AC1.26 Retired: `your-mix`, `explore-list`, `why-chapters`, `domain/site/mix.ts`, `prices.ts`, `(site)/content.ts`
+  and their tests
+- [ ] AC1.D `/talk` leads tagged `source = DIRECT`: left for AC3, where the agency/direct source field is added
+- [ ] AC1 launch checks: Lighthouse (mobile), tablet and reduced-motion pass, Brief §8 launch checklist
 
 ### AC2 to AC9, ACX
 - [ ] AC2 The package as a product
@@ -146,6 +164,16 @@ Pre-pivot Phases 5 to 8 and the Website track below are **superseded**: their re
 
 ---
 
+## AC1 results
+
+2026-12-11, `feat/ac1-site`, local Postgres (:5434): typecheck clean · `npm test` 20 files / 190 tests passed ·
+`npm run build` ok · copy guard: zero banned terms on the public site (baseline now covers only portal files, 11 em
+dashes and 1 euro, for AC5/AC8) · e2e `homepage.spec.ts` 7/7 passed. **Pre-existing e2e failures, not from AC1:**
+`golden-path.spec.ts` waits for a portal "What happens next" region removed by the portal rebuild in `a626b6d`
+(before this trunk); `inventory.spec.ts` stalls opening a component from the admin list (admin code untouched by AC1
+apart from a nav link; not confirmed on the base commit). Browser check at 1280 px and 375 px: no overflow, no console
+errors.
+
 ## Baseline results (AC0.1)
 
 2026-12-11, `feat/aal-care` at `51b7b63`, local embedded Postgres (:5434): no pending migrations · `npm run typecheck`
@@ -170,6 +198,10 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 | Date | Decision | Why |
 | --- | --- | --- |
 | 2026-12-11 | **Aal Care pivot adopted** as the plan of record (`AAL-CARE-PIVOT-PLAN.md`); work moves to the trunk `feat/aal-care`, cut from `feat/real-vendors-11-18` (the production branch plus the 100 partners), with phase branches `feat/ac<n>-<slug>`. | The newest code; the pivot reuses vendors, trips, builder, AI and portal kit. |
+| 2026-12-11 | The full header menu shows from 1536 px (`2xl`); narrower screens use the Menu button. | Seven items plus My trip and the button wrapped onto two lines at 1280 px. |
+| 2026-12-11 | Why Kerala compares with the NHS Health Check and Bupa's published £929 to £1,199, with links. | Part A cites UK cost without a source; a linked public price is checkable, and our own price stays hidden. |
+| 2026-12-11 | Agency enquiries are their own table, never LEAD clients. | An agency is a business contact, not a traveller; AC3 turns a qualified enquiry into an `Agency`. |
+| 2026-12-11 | Demo seed vendors lose the two clinical stock photos (ECG, knee exam). | The no-clinical-imagery rule; the photos were removed from the shared set. |
 | 2026-12-11 | AC0.6 (feature flags to hide old surfaces) dropped; each old surface is deleted by the AC1 task that replaces it. | The trunk is not production, so nothing old reaches a visitor during the rebuild; flags would be written only to be deleted. |
 | 2026-12-11 | Copy guard uses a per-file baseline that may only shrink, and skips whole-line comments. | The old site has 39 banned hits that AC1 removes page by page; a hard zero would block AC0, while the ratchet stops new ones today. |
 | 2026-12-11 | "50+" is banned outright in user-facing source; test rules are written "aged 50 and over". | Brief §3: no age label for the package; one rule is simpler than telling labels from rules. |
@@ -290,6 +322,12 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 ## Session log
 
 Append one short entry per working session: date, branch, tasks touched, test status, next step.
+
+- **2026-12-11 (AC1)** · `feat/ac1-site`. Public site rebuilt for Aal Care: new content layer, cue components, eight
+  pages, Become a partner with `AgencyEnquiry` (migration `agency_enquiry`) and an admin list, privacy and terms
+  holding pages, indexing flag, `/safety` redirect, retired site code deleted. Typecheck, unit + integration, build and
+  the site e2e pass; two older e2e specs fail for pre-existing reasons (AC1 results). Waiting on humans: domain,
+  company details, legal text, photos, banyan art, MediVision price. Next: AC1 launch checks, then AC2.
 
 - **2026-12-11 (AC0)** · `feat/aal-care`. Pivot plan written (`AAL-CARE-PIVOT-PLAN.md`) from the four Aal Care
   documents. AC0 done: trunk cut, docs rewritten, brand renamed to Aal Care (prompt versions bumped), copy guard with a

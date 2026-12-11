@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image, { type ImageLoader } from "next/image";
-import type { Photo } from "@/app/(site)/content";
+import type { Photo } from "@/content/site/photos";
 
 /**
  * Unsplash's own image CDN resizes from the original, so we ask it directly

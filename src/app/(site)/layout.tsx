@@ -6,11 +6,14 @@ import { SiteMotion } from "@/components/site/motion";
 import { contactEmail, contactPhone } from "@/lib/env";
 import { cn } from "@/lib/utils";
 import { gambarino, generalSans } from "../fonts";
-import { PHOTOS } from "./content";
+import { claim } from "@/content/claims";
+import { PHOTOS } from "@/content/site/photos";
+import { COMPANY } from "@/content/site/shared";
+import { BanyanMark } from "@/components/site/cues";
 import "./site.css";
 
 /**
- * Public website shell. Visitors are mostly 50+: body text is 18–19 px, every
+ * Public website shell. Many visitors are older travellers: body text is 18 to 19 px, every
  * control is at least 48 px tall, and the way to a person (the free
  * conversation, the phone number) is in the same place on every page.
  */
@@ -38,7 +41,10 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <footer className="grid bg-night-raised md:min-h-svh md:grid-cols-2">
         <Photo photo={PHOTOS.canal} sizes="(min-width: 768px) 50vw, 100vw" decorative className="h-[50svh] md:h-auto" />
         <div className={cn(frame, "flex flex-col py-14 md:py-20 md:pl-[6vw]")}>
-          <Link href="/" className="site-display text-[28px]">Aal Care</Link>
+          <Link href="/" className="site-display inline-flex items-center gap-3 text-[28px]">
+            <BanyanMark className="h-9 w-9" />
+            Aal Care
+          </Link>
           <nav aria-label="Footer" className="mt-10">
             <ul data-rise="left" className="space-y-2">
               {[...SITE_MENU, { href: "/talk", label: "Book a free conversation" }, { href: "/trip/sign-in", label: "My trip" }].map((item) => (
@@ -71,16 +77,32 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
               </ul>
             </div>
             <p className="leading-relaxed text-night-muted">
-              Aalmaram is Malayalam for the banyan, the tree a village gathers under. We plan health, wellness and
-              culture journeys in Kerala.
+              Aalmaram is Malayalam for the banyan, the tree a village gathers under: long life, shelter and staying
+              rooted. We arrange a thorough preventive health check in Kochi, and the week in Kerala around it.
             </p>
           </div>
 
           <div className="mt-auto space-y-3 pt-14 text-[15px] leading-relaxed text-night-muted">
             <p>
-              Aal Care coordinates trips with independent, licensed providers in Kerala. We do not provide medical
-              advice, diagnosis or treatment; clinical decisions rest with the providers who care for you.
+              {claim("noMedicalAdvice")} MediVision carries out the tests and gives all medical advice; we arrange
+              everything else.
             </p>
+            {COMPANY && (
+              <p>
+                {COMPANY.registeredName}, registered number {COMPANY.registrationNumber}. {COMPANY.address}
+              </p>
+            )}
+            <ul className="flex flex-wrap gap-x-6">
+              <li>
+                <Link href="/privacy" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-night-ink">Privacy</Link>
+              </li>
+              <li>
+                <Link href="/terms" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-night-ink">Terms</Link>
+              </li>
+              <li>
+                <Link href="/login" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-night-ink">Staff sign-in</Link>
+              </li>
+            </ul>
             <p>
               Photographs from Unsplash by{" "}
               {Object.values(PHOTOS).map((photo, i, all) => (
@@ -92,9 +114,6 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
                 </span>
               ))}
             </p>
-            <Link href="/login" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-night-ink">
-              Staff sign-in
-            </Link>
           </div>
         </div>
       </footer>

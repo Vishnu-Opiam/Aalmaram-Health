@@ -54,14 +54,14 @@ export function SiteHeader({ phone }: { phone?: string }) {
           Aal Care
         </Link>
 
-        <nav aria-label="Main" className="hidden xl:block">
+        <nav aria-label="Main" className="hidden 2xl:block">
           <ul className="flex items-center gap-7">
             {SITE_MENU.map((item) => (
               <li key={item.href}>
                 <a
                   href={item.href}
                   aria-current={current(item.href)}
-                  className="inline-flex min-h-12 items-center text-[16px] underline-offset-[6px] transition-opacity hover:opacity-70 aria-[current=page]:underline"
+                  className="inline-flex min-h-12 whitespace-nowrap items-center text-[16px] underline-offset-[6px] transition-opacity hover:opacity-70 aria-[current=page]:underline"
                 >
                   {item.label}
                 </a>
@@ -72,7 +72,7 @@ export function SiteHeader({ phone }: { phone?: string }) {
 
         <div className="flex items-center gap-2 sm:gap-5">
           {phone && (
-            <a href={telHref(phone)} className="hidden min-h-12 items-center text-[16px] transition-opacity hover:opacity-70 2xl:inline-flex">
+            <a href={telHref(phone)} className="hidden min-h-12 items-center text-[16px] transition-opacity hover:opacity-70 min-[1800px]:inline-flex">
               {phone}
             </a>
           )}
@@ -88,14 +88,14 @@ export function SiteHeader({ phone }: { phone?: string }) {
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls="site-menu"
-            className="inline-flex min-h-12 items-center px-2 text-[16px] font-medium underline-offset-[6px] hover:underline xl:hidden"
+            className="inline-flex min-h-12 items-center px-2 text-[16px] font-medium underline-offset-[6px] hover:underline 2xl:hidden"
           >
             {open ? "Close" : "Menu"}
           </button>
         </div>
       </div>
 
-      <nav id="site-menu" aria-label="Menu" hidden={!open} className="h-[calc(100svh-5rem)] overflow-y-auto bg-night px-5 pb-10 pt-6 sm:px-8 lg:px-[5vw] xl:hidden">
+      <nav id="site-menu" aria-label="Menu" hidden={!open} className="h-[calc(100svh-5rem)] overflow-y-auto bg-night px-5 pb-10 pt-6 sm:px-8 lg:px-[5vw] 2xl:hidden">
         <ul className="space-y-1">
           {MENU.map((item) => (
             <li key={item.href}>

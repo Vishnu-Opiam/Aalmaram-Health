@@ -1,14 +1,15 @@
-/** Shared by the site header (client), footer and pages (server). */
+/** Shared by the site header (client), footer and pages (server). Order from the Positioning Brief §5. */
 export const SITE_MENU = [
+  { href: "/health-check", label: "The Health Check" },
+  { href: "/your-week", label: "Your week" },
   { href: "/how-it-works", label: "How it works" },
+  { href: "/is-it-safe", label: "Is it safe?" },
   { href: "/why-kerala", label: "Why Kerala" },
-  { href: "/#explore", label: "Explore" },
-  { href: "/safety", label: "Is it safe?" },
-  { href: "/#pricing", label: "Prices" },
-  { href: "/#faq", label: "Questions" },
+  { href: "/about", label: "About" },
+  { href: "/for-travel-agencies", label: "For travel agencies" },
 ];
 
-/** The one filled button on the site: lamp brass, fully round. */
+/** The one filled button on the site: lamp brass, fully round. Marked so tests can count one per screen. */
 export const ctaClass =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brass px-6 text-[17px] font-medium text-night transition-[background-color,transform] duration-200 hover:bg-brass-bright active:scale-[0.98] focus-visible:outline-offset-4";
 

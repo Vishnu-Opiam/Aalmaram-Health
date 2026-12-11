@@ -10,7 +10,7 @@
  */
 import type { PriceUnit, PrismaClient } from "@prisma/client";
 import { Prisma } from "@prisma/client";
-import { PHOTOS, type Photo } from "../src/app/(site)/content";
+import { PHOTOS, type Photo } from "../src/content/site/photos";
 import { slugify } from "../src/domain/vendors/slug";
 
 type VendorSpec = {
@@ -540,12 +540,12 @@ export const DEMO_PLACES: Record<string, { module: string; placeType: string; ph
   "Backwater Diagnostics Centre (demo)": {
     module: "Health & Medical",
     placeType: "Diagnostics laboratory",
-    photos: [MORE_PHOTOS.labHall, MORE_PHOTOS.labBench, MORE_PHOTOS.lounge, PHOTOS.heart],
+    photos: [MORE_PHOTOS.labHall, MORE_PHOTOS.labBench, MORE_PHOTOS.lounge],
   },
   "Nila Speciality Clinic (demo)": {
     module: "Health & Medical",
     placeType: "Speciality clinic",
-    photos: [MORE_PHOTOS.reception, MORE_PHOTOS.consult, PHOTOS.joints],
+    photos: [MORE_PHOTOS.reception, MORE_PHOTOS.consult],
   },
   "Kaumudi Ayurveda Retreat (demo)": {
     module: "Wellness & Spa",

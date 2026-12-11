@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { frame, Photo, telHref } from "@/components/site/blocks";
 import { contactEmail, contactPhone } from "@/lib/env";
 import { cn } from "@/lib/utils";
-import { NEXT_STEPS, PHOTOS } from "../content";
+import { PHOTOS } from "@/content/site/photos";
+import { NEXT_STEPS } from "@/content/site/shared";
 import { TalkForm } from "./talk-form";
 
 export const metadata: Metadata = {
   title: { absolute: "Book a free conversation · Aal Care" },
-  description: "Talk to a person about a health, wellness and culture trip to Kerala. Free, with no obligation.",
+  description: "Talk to a person about the Aal Care Preventive Health Check and a week in Kerala. Free, 20 minutes, no obligation.",
 };
 
 /** The one place every "Book a free conversation" button leads. */
@@ -21,7 +22,7 @@ export default function TalkPage() {
         <div data-rise>
           <h1 className="site-head text-[clamp(2.4rem,1.4rem+3.6vw,4.75rem)]">Talk to a person about your trip</h1>
           <p className="site-lead mt-6 max-w-[36rem]">
-            It is free, there is no obligation, and you will speak with someone who knows Kerala and our providers.
+            Free, about 20 minutes, no obligation. You will speak with someone who knows the health check and Kerala.
           </p>
         </div>
         <div className="mt-12 bg-mist p-6 text-mist-ink sm:p-10">

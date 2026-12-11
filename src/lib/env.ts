@@ -51,6 +51,9 @@ export const isProduction = () => env().NODE_ENV === "production";
  * Read on its own because the homepage is prerendered at build time, where
  * DATABASE_URL and SESSION_SECRET need not exist.
  */
+/** Off until the domain, company details and legal pages are in (AC1.27): search engines are told to stay away. */
+export const siteIndexable = () => process.env.SITE_INDEXABLE === "true";
+
 export const contactEmail = () => z.string().email().optional().catch(undefined).parse(process.env.CONTACT_EMAIL || undefined);
 
 /** Public phone number for the site header and footer; hidden until set. Read alone for the same reason. */

@@ -6,7 +6,7 @@ import { useActionRedirect } from "@/components/ui/form-status";
 import { CALL_TIMES } from "@/domain/site/talk";
 import { idleState } from "@/lib/validation/form";
 import { cn } from "@/lib/utils";
-import { COUNTRIES } from "../content";
+import { COUNTRIES } from "@/content/site/shared";
 import { requestConversationAction } from "./actions";
 
 const control =
@@ -149,6 +149,9 @@ export function TalkForm() {
           />
           You may contact me about my trip. We use your details only to arrange this conversation and plan your trip.
         </label>
+        <p className="mt-2 pl-9 text-[17px] text-mist-muted">
+          How we handle your details: our <a href="/privacy" className="underline underline-offset-4">privacy notice</a>.
+        </p>
         <Errors id="talk-consent-error" errors={err.consent} />
       </div>
 

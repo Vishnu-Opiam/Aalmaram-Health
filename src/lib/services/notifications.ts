@@ -134,3 +134,12 @@ export function sendStaffWebsiteRequestNotice(input: { name: string; adminUrl: s
   });
 }
 
+
+/** An agency asked to become a partner. Agency name and link only; their message stays in the dashboard. */
+export function sendStaffAgencyEnquiryNotice(input: { agencyName: string; adminUrl: string }) {
+  return notify({
+    to: OPS_INBOX,
+    subject: `Partner request: ${input.agencyName}`,
+    body: [`${input.agencyName} asked to become a partner on the website.`, "", `Open the request: ${input.adminUrl}`].join("\n"),
+  });
+}

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CALL_TIMES } from "@/domain/site/talk";
+import { CALL_TIMES, CLIENT_VOLUMES } from "@/domain/site/talk";
 import { safePortalReturn } from "@/domain/trips/return-to";
 
 /**
@@ -244,6 +244,31 @@ export const talkRequestSchema = z.object({
   website: z.string().optional(),
 });
 
+// --- public site: agency partner request ----------------------------------------
+
+const optionalWebAddress = z
+  .string()
+  .trim()
+  .max(300)
+  .optional()
+  .transform((v) => (v === "" || v === undefined ? null : /^https?:\/\//i.test(v) ? v : `https://${v}`))
+  .refine((v) => v === null || z.string().url().safeParse(v).success, "Enter a web address, for example youragency.co.uk.");
+
+export const agencyEnquirySchema = z.object({
+  agencyName: requiredText("Agency name", 200),
+  contactName: requiredText("Your name", 120),
+  role: optionalText(120),
+  email: z.string().trim().toLowerCase().email("Enter a valid work email address, for example name@youragency.co.uk."),
+  phone: optionalText(50),
+  website: optionalWebAddress,
+  abtaNumber: optionalText(20),
+  clientVolume: z.enum(CLIENT_VOLUMES, { error: "Choose roughly how many clients might be interested." }),
+  message: optionalText(2000),
+  consent: z.literal("on", { error: "Please tick this box so we may contact you." }),
+  // Honeypot: hidden from people, filled in by bots. Named apart from the real `website` field.
+  homepage: z.string().optional(),
+});
+
 // --- trip ------------------------------------------------------------------
 
 const requiredDate = (label: string) =>
@@ -444,3 +469,4 @@ export type CatalogueInput = z.infer<typeof catalogueSchema>;
 export type ComponentInput = z.infer<typeof componentSchema>;
 export type ClientInput = z.infer<typeof clientSchema>;
 export type TalkRequestInput = z.infer<typeof talkRequestSchema>;
+export type AgencyEnquiryInput = z.infer<typeof agencyEnquirySchema>;

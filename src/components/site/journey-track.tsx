@@ -1,4 +1,4 @@
-import type { Photo as PhotoData } from "@/app/(site)/content";
+import type { Photo as PhotoData } from "@/content/site/photos";
 import { cn } from "@/lib/utils";
 import { frame } from "./blocks";
 import { SiteImage } from "./site-image";

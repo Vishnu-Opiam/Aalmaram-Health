@@ -1,8 +1,9 @@
 import { ArrowRight } from "lucide-react";
 import { AppLink as Link } from "@/components/ui/primitives";
-import type { Photo as PhotoData } from "@/app/(site)/content";
+import type { Photo as PhotoData } from "@/content/site/photos";
 import { contactPhone } from "@/lib/env";
 import { cn } from "@/lib/utils";
+import { RealFace } from "./cues";
 import { ctaClass, textLinkClass } from "./nav";
 import { SiteImage } from "./site-image";
 
@@ -47,9 +48,18 @@ export function Photo({
   );
 }
 
-export function BookButton({ className, children = "Book a free conversation" }: { className?: string; children?: React.ReactNode }) {
+/** The one primary action of a screen. `data-cta` lets the e2e check that a screen holds no more than one. */
+export function BookButton({
+  className,
+  href = "/talk",
+  children = "Book a free conversation",
+}: {
+  className?: string;
+  href?: string;
+  children?: React.ReactNode;
+}) {
   return (
-    <Link href="/talk" className={cn(ctaClass, "min-h-14 px-7 text-[18px]", className)}>
+    <Link href={href} data-cta="primary" className={cn(ctaClass, "min-h-14 px-7 text-[18px]", className)}>
       {children}
     </Link>
   );
@@ -117,7 +127,7 @@ export function ClosingCta({ photo, title = "Talk to a person", text }: { photo:
             <h2 id="closing-title" className="site-head">{title}</h2>
             <p className="mt-5 max-w-[30rem] leading-relaxed">
               {text ??
-                "A free conversation with someone who knows Kerala and our providers. Tell us what you have in mind and ask anything; there is no obligation."}
+                "A free conversation with someone who knows the health check and Kerala. Tell us what you have in mind and ask anything."}
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
               <BookButton />
@@ -127,6 +137,7 @@ export function ClosingCta({ photo, title = "Talk to a person", text }: { photo:
                 </a>
               )}
             </div>
+            <RealFace className="mt-4" />
           </div>
         </div>
       </div>

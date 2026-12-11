@@ -17,6 +17,8 @@ export const ACTIVITY_ACTIONS = {
   FEED_INGESTED: "feed.ingested",
   CLIENT_PORTAL_SIGNED_IN: "client.portal_signed_in",
   WEBSITE_REQUEST_RECEIVED: "client.website_request",
+  AGENCY_ENQUIRY_RECEIVED: "agency_enquiry.received",
+  AGENCY_ENQUIRY_STATUS_CHANGED: "agency_enquiry.status_changed",
   VENDOR_CREATED: "vendor.created",
   VENDOR_UPDATED: "vendor.updated",
   BRANCH_CREATED: "branch.created",
@@ -65,6 +67,7 @@ export type ActivityAction =
 
 export type ActivityEntity =
   | "Client"
+  | "AgencyEnquiry"
   | "Vendor"
   | "Branch"
   | "Practitioner"

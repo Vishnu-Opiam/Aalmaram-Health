@@ -628,3 +628,35 @@ model ActivityLog {
   @@index([entityType, entityId])
   @@index([createdAt])
 }
+
+// --- Aal Care: agencies ------------------------------------------------------
+
+enum AgencyEnquiryStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  DECLINED
+  CONVERTED
+}
+
+/// A "Become a partner" request from the For travel agencies page (AC1.22).
+/// Business contact details only; AC3 links a converted enquiry to its Agency.
+model AgencyEnquiry {
+  id           String              @id @default(cuid())
+  agencyName   String
+  contactName  String
+  role         String?
+  email        String
+  phone        String?
+  website      String?
+  abtaNumber   String?
+  clientVolume String
+  message      String?
+  consentAt    DateTime
+  status       AgencyEnquiryStatus @default(NEW)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  @@index([status, createdAt])
+  @@index([email])
+}

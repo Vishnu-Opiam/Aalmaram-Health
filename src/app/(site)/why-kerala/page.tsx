@@ -1,61 +1,58 @@
 import type { Metadata } from "next";
-import { Band, BookButton, ClosingCta, Faq, frame, PageHero, Photo, Points } from "@/components/site/blocks";
-import { cn } from "@/lib/utils";
-import { faqFor, HERO, PHOTOS, WHY_KERALA_PAGE as PAGE } from "../content";
+import { Band, BookButton, ClosingCta, PageHero, Points } from "@/components/site/blocks";
+import { RealFace } from "@/components/site/cues";
+import { claim } from "@/content/claims";
+import { WHY_KERALA_PAGE as PAGE, YOUR_WEEK_PAGE } from "@/content/site/pages";
+import { PHOTOS } from "@/content/site/photos";
 
 export const metadata: Metadata = {
-  title: { absolute: "Why Kerala · Aal Care" },
+  title: "Why Kerala",
   description: PAGE.intro,
 };
 
-const PLACE_PHOTOS = { "The backwaters": PHOTOS.canal, "The coast": PHOTOS.coast, "Arts and festivals": PHOTOS.kathakaliStage, Kochi: PHOTOS.nets } as Record<string, typeof PHOTOS.lake>;
-
-/** The page that sells the place: care first, then Ayurveda, the places themselves, the seasons and the practical things. */
+/** Why Kerala, health reasons first (Brief §6 "Why Kerala"): MediVision and NABL, not a list of hospitals. */
 export default function WhyKeralaPage() {
-  const places = PAGE.places.map((p) => ({ ...p, photo: PLACE_PHOTOS[p.title] ?? p.photo }));
+  const yearRound = claim("yearRoundAvailability");
+  const visa = claim("visa");
   return (
     <>
       <PageHero title={PAGE.title} intro={PAGE.intro} photo={PHOTOS.river}>
         <BookButton />
+        <RealFace />
       </PageHero>
 
-      <Band id="care" title="Good private care, explained plainly" intro={HERO.context} tone="mist">
-        <Points items={PAGE.care} tone="mist" />
+      <Band id="health-check" title="Why come here for a health check" tone="mist">
+        <ul data-rise className="grid gap-x-12 gap-y-12 lg:grid-cols-2">
+          {PAGE.healthCheck.map((item) => (
+            <li key={item.title}>
+              <h3 className="site-display text-[clamp(1.75rem,1.3rem+1.2vw,2.4rem)] leading-tight">{item.title}</h3>
+              <p className="mt-3 leading-relaxed text-mist-muted">{item.text}</p>
+              {"sources" in item && item.sources && (
+                <p className="mt-2 text-[15px] text-mist-muted">
+                  Sources:{" "}
+                  {item.sources.map((s, i) => (
+                    <span key={s.href}>
+                      <a href={s.href} className="underline underline-offset-2" rel="noopener noreferrer">{s.label}</a>
+                      {i < item.sources!.length - 1 ? ", " : ""}
+                    </span>
+                  ))}
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
       </Band>
 
-      {/* Ayurveda: the treatment itself, large, beside a plain description. */}
-      <section aria-labelledby="ayurveda-title" className={cn(frame, "grid gap-12 py-28 md:grid-cols-12 md:gap-x-6 md:py-36")}>
-        <Photo photo={PHOTOS.dhara} sizes="(min-width: 768px) 50vw, 100vw" className="aspect-[4/5] md:col-span-6" />
-        <div className="md:col-span-5 md:col-start-8 md:self-center">
-          <h2 id="ayurveda-title" className="site-head">{PAGE.ayurveda.title}</h2>
-          <p data-scrub className="site-lead mt-8">{PAGE.ayurveda.text}</p>
-          <p data-split="words" className="mt-8 text-[16px] leading-relaxed text-night-muted">{PAGE.ayurveda.note}</p>
-        </div>
-      </section>
+      <Band id="ayurveda" title={YOUR_WEEK_PAGE.ayurveda.title}>
+        <p className="site-lead">{YOUR_WEEK_PAGE.ayurveda.text}</p>
+        <p className="mt-8 text-[16px] leading-relaxed text-night-muted">{YOUR_WEEK_PAGE.ayurveda.note}</p>
+      </Band>
 
-      {/* Places: photographs at uneven sizes, alternating sides. */}
-      <section aria-labelledby="places-title" className={cn(frame, "bg-night-raised py-28 md:py-36")}>
-        <h2 id="places-title" className="site-head max-w-[36rem]">Backwaters, hills, coast and history</h2>
-        <div className="mt-20 space-y-24 md:space-y-32">
-          {places.map((place, i) => (
-            <article key={place.title} className="grid gap-8 md:grid-cols-12 md:items-end md:gap-x-6">
-              {place.photo && (
-                <Photo
-                  photo={place.photo}
-                  sizes="(min-width: 768px) 60vw, 100vw"
-                  className={cn("aspect-[3/2] md:col-span-7", i % 2 === 1 && "md:order-2 md:col-start-6", i % 3 === 2 && "md:col-span-6 md:aspect-[4/5]")}
-                />
-              )}
-              <div data-rise className={cn("md:col-span-4", i % 2 === 1 ? "md:order-1 md:col-start-1" : "md:col-start-9", !place.photo && "md:col-span-6 md:col-start-1")}>
-                <h3 data-split="chars" className="site-display text-[clamp(2.25rem,1.5rem+2vw,3.5rem)]">{place.title}</h3>
-                <p className="mt-4 leading-relaxed text-night-muted">{place.text}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+      <Band id="place" title="Backwaters, hills, Kochi and the coast" tone="raised">
+        <Points items={[...YOUR_WEEK_PAGE.history.slice(0, 1), ...YOUR_WEEK_PAGE.places, ...YOUR_WEEK_PAGE.history.slice(2)]} />
+      </Band>
 
-      {/* Seasons, set like a timetable. */}
+      {/* Seasons, set like a timetable. Also serves agencies ("When can my clients travel?"). */}
       <Band id="seasons" title="Kerala through the year" tone="mist">
         <dl data-rise="left" className="space-y-10">
           {PAGE.seasons.map((s) => (
@@ -65,14 +62,11 @@ export default function WhyKeralaPage() {
             </div>
           ))}
         </dl>
+        {yearRound && <p className="mt-10 leading-relaxed">{yearRound}</p>}
       </Band>
 
       <Band id="getting-there" title="Practical things to know">
-        <Points items={PAGE.travel} />
-      </Band>
-
-      <Band id="faq" title="Questions about travelling" tone="raised">
-        <Faq items={faqFor(["Is Kerala safe to travel to?", "Do I need a visa?", "What does a whole trip cost?"])} tone="night" />
+        <Points items={[...PAGE.travel, ...(visa ? [{ title: "Visas", text: visa }] : [])]} />
       </Band>
 
       <ClosingCta photo={PHOTOS.hills} />

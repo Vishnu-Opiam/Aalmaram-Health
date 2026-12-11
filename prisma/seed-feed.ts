@@ -3,7 +3,7 @@
  * board and local news. Links point at example.com; no real accounts.
  */
 import type { FeedSource, PrismaClient } from "@prisma/client";
-import { PHOTOS, type Photo } from "../src/app/(site)/content";
+import { PHOTOS, type Photo } from "../src/content/site/photos";
 
 // The feed card renders a plain <img>, so ask Unsplash for a sensibly sized file.
 const media = (photo: Photo) => `${photo.src}?auto=format&fit=crop&w=1200&q=70`;

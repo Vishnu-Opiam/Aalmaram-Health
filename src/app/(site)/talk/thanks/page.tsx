@@ -3,7 +3,8 @@ import { AppLink as Link } from "@/components/ui/primitives";
 import { frame, Photo } from "@/components/site/blocks";
 import { textLinkClass } from "@/components/site/nav";
 import { cn } from "@/lib/utils";
-import { NEXT_STEPS, PHOTOS } from "../../content";
+import { PHOTOS } from "@/content/site/photos";
+import { NEXT_STEPS } from "@/content/site/shared";
 
 export const metadata: Metadata = {
   title: { absolute: "Thank you · Aal Care" },
@@ -14,7 +15,7 @@ export default function TalkThanksPage() {
   return (
     <div className={cn(frame, "grid gap-14 pb-28 pt-36 md:grid-cols-12 md:gap-x-6 md:pt-44")}>
       <div data-rise className="md:col-span-6">
-        <h1 className="site-head text-[clamp(2.4rem,1.4rem+3.6vw,4.75rem)]">Thank you — we will be in touch</h1>
+        <h1 className="site-head text-[clamp(2.4rem,1.4rem+3.6vw,4.75rem)]">Thank you, we will be in touch</h1>
         <p className="site-lead mt-6">Your request has reached our team. Here is what happens now.</p>
         <ol className="mt-12 space-y-8">
           {NEXT_STEPS.map((step) => (

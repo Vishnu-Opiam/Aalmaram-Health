@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PHOTOS } from "@/app/(site)/content";
+import { PHOTOS } from "@/content/site/photos";
 import { requireClientPage } from "@/lib/auth/guards";
 import { Toast, countdownParts, type PhotoSource } from "@/components/portal/kit";
 import { Coordinator } from "@/components/portal/my-trip/coordinator";

@@ -4,7 +4,7 @@ import { getCurrentClient } from "@/lib/auth/guards";
 import { Alert } from "@/components/ui/primitives";
 import { Photo } from "@/components/portal/kit/photo";
 import { PortalBrand } from "@/components/portal/ui";
-import { PHOTOS } from "@/app/(site)/content";
+import { PHOTOS } from "@/content/site/photos";
 import { param } from "@/lib/utils";
 import { SignInForm } from "./sign-in-form";
 

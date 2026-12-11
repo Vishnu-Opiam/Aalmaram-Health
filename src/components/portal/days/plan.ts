@@ -1,4 +1,4 @@
-import { PHOTOS } from "@/app/(site)/content";
+import { PHOTOS } from "@/content/site/photos";
 import type { PhotoSource } from "@/components/portal/kit/photo";
 import { formatMoney } from "@/domain/itineraries/pricing";
 import { parseDateInput } from "@/domain/shared/dates";
