@@ -145,6 +145,8 @@ describe("client portal authorization (integration)", () => {
         website: "https://SECRET-WEBSITE.example",
         bookingEmail: "secret-bookings@vendor.demo",
         cancellationTerms: "SECRET-CANCELLATION-TERMS",
+        freeCancellationHours: 987,
+        lateCancellationChargePercent: 77,
       },
     });
     await prisma.vendorPhoto.create({
@@ -164,7 +166,7 @@ describe("client portal authorization (integration)", () => {
       data: { internalNotes: "INTERNAL-ITEM-NOTE", clientFacingNotes: "Visible to the client." },
     });
     await prisma.itinerary.update({ where: { tripId: trip.id }, data: { confirmedAt: new Date() } });
-    await prisma.trip.update({ where: { id: trip.id }, data: { questionnaireCompletedAt: new Date() } });
+    await prisma.trip.update({ where: { id: trip.id }, data: { questionnaireCompletedAt: new Date(), depositWaivedAt: new Date() } });
     await prisma.booking.create({
       data: {
         itineraryItemId: core.id,
@@ -202,6 +204,10 @@ describe("client portal authorization (integration)", () => {
       "SECRET-TASK-NOTE",
       "dueBy",
       "questionnaireCompletedAt",
+      "freeCancellationHours",
+      "lateCancellationChargePercent",
+      "987",
+      "depositWaived",
     ]) {
       expect(serialised).not.toContain(secret);
     }
@@ -290,6 +296,7 @@ describe("client portal authorization (integration)", () => {
         notes: "PRIVATE-NOTES",
         bookingEmail: "PRIVATE-BOOKINGS@vendor.example",
         cancellationTerms: "PRIVATE-TERMS",
+        freeCancellationHours: 8759,
       },
     });
     await prisma.component.update({ where: { id: componentA.id }, data: { source: "PRIVATE-SOURCE" } });
@@ -300,6 +307,7 @@ describe("client portal authorization (integration)", () => {
     expect(serialised).toContain(componentA.id);
     expect(serialised).toContain("/p/1.webp");
     expect(serialised).not.toContain("PRIVATE");
+    expect(serialised).not.toContain("8759");
   });
 
   it("lists places, with or without experiences, and never their internal fields", async () => {
@@ -317,6 +325,8 @@ describe("client portal authorization (integration)", () => {
       hqPostcode: "PRIVATE-POSTCODE",
       bookingEmail: "PRIVATE-BOOKINGS@vendor.example",
       cancellationTerms: "PRIVATE-TERMS",
+      freeCancellationHours: 8759,
+      lateCancellationChargePercent: 77,
     };
     await prisma.vendor.update({
       where: { id: vendor.id },
@@ -352,6 +362,7 @@ describe("client portal authorization (integration)", () => {
     for (const serialised of [JSON.stringify(places), JSON.stringify(one)]) {
       expect(serialised).not.toContain("PRIVATE");
       expect(serialised).not.toContain("987654");
+      expect(serialised).not.toContain("8759");
       expect(serialised).not.toContain("costStatus");
       expect(serialised).not.toContain("sourceUrl");
     }

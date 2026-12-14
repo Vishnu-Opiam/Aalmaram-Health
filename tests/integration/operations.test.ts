@@ -1,7 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAdmin, prisma, resetDatabase } from "./helpers";
-import { seedPackage } from "../../prisma/seed-package";
 
 const mail = vi.hoisted(() => ({
   invites: [] as { link: string }[],
@@ -24,75 +23,23 @@ vi.mock("@/lib/auth/session", async (importOriginal) => ({
   readAgencySession: async () => session.agency,
 }));
 
-const agencies = await import("@/lib/services/agencies");
-const trips = await import("@/lib/services/agency-trips");
-const blocks = await import("@/lib/services/itinerary-blocks");
 const ops = await import("@/lib/services/operations");
 const files = await import("@/lib/services/files");
-const { requireAgencyUser } = await import("@/lib/auth/guards");
+const billing = await import("@/lib/services/billing");
 
-const tokenOf = (link: string) => link.split("/").pop()!;
+/** AC6: booking waits for the deposit; these tests are about booking, so an admin waives it. */
+async function start(tripId: string, staff: { id: string; name: string }) {
+  await billing.setDepositWaived(tripId, true, staff);
+  return ops.startBooking(tripId, staff);
+}
+const { requireAgencyUser } = await import("@/lib/auth/guards");
 
 async function signIn(agencyUserId: string) {
   session.agency = { agencyUserId, issuedAt: Math.floor(Date.now() / 1000) + 1 };
   return requireAgencyUser({ allowBeforeAgreement: true });
 }
 
-async function activeAgency(name: string, email: string, staff: { id: string; name: string }) {
-  const agency = await agencies.createAgency(
-    { name, tradingName: null, clientFacingName: `${name} Holidays`, abtaNumber: null, website: null, country: "GB", replyToEmail: null, notes: null },
-    staff,
-  );
-  await agencies.inviteAgencyUser({ agencyId: agency.id, name: `${name} owner`, email, role: "OWNER" }, { kind: "staff", user: staff });
-  const owner = await agencies.acceptInvite(tokenOf(mail.invites.at(-1)!.link), "a-long-password-1");
-  await agencies.acceptAgreement(await signIn(owner.id));
-  return { agency, user: await signIn(owner.id) };
-}
-
-/** An agency trip, approved and waiting for payment: 4 health-day items, one walk, one own supplier line. */
-async function approvedTrip(staff: { id: string; name: string }) {
-  await prisma.vendor.create({
-    data: {
-      name: "MediVision (demo)",
-      slug: "medivision-demo",
-      hqCity: "Kochi",
-      bookingEmail: "bookings@medivision.test",
-      cancellationTerms: "Free to cancel up to 48 hours before.",
-      branches: { create: { name: "Centre (demo)", city: "Kochi" } },
-    },
-  });
-  await seedPackage(prisma);
-  const culture = await prisma.module.create({ data: { name: "Heritage & Culture", sortOrder: 1 } });
-  const catalogue = await prisma.catalogue.create({ data: { moduleId: culture.id, name: "Walking Tours" } });
-  const guide = await prisma.vendor.create({ data: { name: "Fort Walks (demo)", slug: "fort-walks-demo", hqCity: "Kochi", listingConsentAt: new Date() } });
-  const walk = await prisma.component.create({
-    data: {
-      vendorId: guide.id,
-      catalogueId: catalogue.id,
-      name: "Fort Kochi heritage walk",
-      price: new Prisma.Decimal("24"),
-      currency: "GBP",
-      durationMinutes: 120,
-      clientFacingDescription: "A morning walk.",
-    },
-  });
-
-  const a = await activeAgency("Harbour (demo)", "owner@harbour.test", staff);
-  const client = await trips.createAgencyTraveller({ name: "Rhea Moss (demo)", email: "rhea@example.test", phone: null, country: "GB", sex: "FEMALE", ageBand: "50–59" }, a.user);
-  const trip = await trips.createAgencyTrip(
-    { clientId: client.id, name: "Kerala week (demo)", startDate: "2027-03-01", endDate: "2027-03-08", travellers: 1, arrivalTime: "06:00", departureTime: null, interests: [], stayNotes: null },
-    a.user,
-  );
-  await trips.placeHealthDays(trip.id, null, { kind: "agency", user: a.user });
-  await blocks.addBlock({ tripId: trip.id, scope: { kind: "agency", agencyId: a.agency.id }, componentId: walk.id, branchId: null, day: "2027-03-06", time: "09:00", addedBy: "AGENCY" });
-  await trips.addSupplierLine(trip.id, { day: "2027-03-01", time: null, name: "Stay (demo)", description: null, costGbp: 400 }, a.user);
-  await trips.setAgencyPrice(trip.id, { sellPriceGbp: 2999, showOnProposal: true }, a.user);
-  const shared = await trips.shareProposal(trip.id, { kind: "agency", user: a.user });
-  await trips.confirmProposal(tokenOf(shared.link));
-  a.user = await signIn(a.user.id);
-  await trips.approveProposal(shared.proposalId, { kind: "agency", user: a.user });
-  return { a, trip, guide };
-}
+const { activeAgency, approvedTrip } = (await import("./fixtures")).agencyTripFixture({ signIn, lastInvite: () => mail.invites.at(-1)!.link });
 
 const bookingsOf = (tripId: string) =>
   prisma.booking.findMany({
@@ -126,7 +73,8 @@ describe("booking and operations (integration)", () => {
     expect(assigned.caseManagerId).toBe(staff.id);
     expect(assigned.assistants).toEqual([]); // the case manager is not also an assistant
 
-    const { created } = await ops.startBooking(trip.id, staff);
+    await expect(ops.startBooking(trip.id, staff)).rejects.toThrow(/invoice/);
+    const { created } = await start(trip.id, staff);
     expect(created).toBe(5);
     expect((await prisma.trip.findUniqueOrThrow({ where: { id: trip.id } })).status).toBe("BOOKING");
     const bookings = await bookingsOf(trip.id);
@@ -146,7 +94,7 @@ describe("booking and operations (integration)", () => {
   it("drafts a request without the guest's name, and only a person sends it", async () => {
     const { trip } = await approvedTrip(staff);
     await ops.assignCaseManager(trip.id, { caseManagerId: staff.id, assistantIds: [] }, staff);
-    await ops.startBooking(trip.id, staff);
+    await start(trip.id, staff);
     const [health] = await bookingsOf(trip.id);
 
     const draft = await ops.draftBookingRequest(health.id, staff);
@@ -176,7 +124,7 @@ describe("booking and operations (integration)", () => {
   it("a decline opens a task and tells the agency; the last confirmation makes the trip ready", async () => {
     const { a, trip, guide } = await approvedTrip(staff);
     await ops.assignCaseManager(trip.id, { caseManagerId: staff.id, assistantIds: [] }, staff);
-    await ops.startBooking(trip.id, staff);
+    await start(trip.id, staff);
     await prisma.vendor.update({ where: { id: guide.id }, data: { email: "hello@fortwalks.test" } });
     const all = await bookingsOf(trip.id);
     const walk = all.find((b) => b.itineraryItem.component.name.startsWith("Fort"))!;
@@ -208,7 +156,7 @@ describe("booking and operations (integration)", () => {
   it("flags overdue bookings once, with a follow-up task, and sends nothing", async () => {
     const { trip } = await approvedTrip(staff);
     await ops.assignCaseManager(trip.id, { caseManagerId: staff.id, assistantIds: [] }, staff);
-    await ops.startBooking(trip.id, staff);
+    await start(trip.id, staff);
     const later = new Date(Date.now() + 10 * 24 * 3600_000);
 
     expect((await ops.flagOverdueBookings(new Date())).flagged).toBe(0);
@@ -227,7 +175,7 @@ describe("booking and operations (integration)", () => {
     const { trip } = await approvedTrip(staff);
     await ops.assignCaseManager(trip.id, { caseManagerId: staff.id, assistantIds: [] }, staff);
     await expect(ops.recordMilestone(trip.id, "ARRIVED", null, staff)).rejects.toMatchObject({ code: "CONFLICT" });
-    await ops.startBooking(trip.id, staff);
+    await start(trip.id, staff);
     for (const b of await bookingsOf(trip.id)) await ops.recordBookingOutcome(b.id, { outcome: "CONFIRMED" }, staff);
 
     await ops.recordMilestone(trip.id, "ARRIVED", null, staff);
@@ -241,7 +189,7 @@ describe("booking and operations (integration)", () => {
   it("keeps internal notes, references, requests and files away from the agency", async () => {
     const { a, trip } = await approvedTrip(staff);
     await ops.assignCaseManager(trip.id, { caseManagerId: staff.id, assistantIds: [] }, staff);
-    await ops.startBooking(trip.id, staff);
+    await start(trip.id, staff);
     const [health] = await bookingsOf(trip.id);
     await ops.draftBookingRequest(health.id, staff);
     await ops.recordBookingOutcome(health.id, { outcome: "NOTE", note: "PRIVATE-NOTE asked about fasting" }, staff);

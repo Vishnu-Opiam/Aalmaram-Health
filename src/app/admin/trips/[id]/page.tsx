@@ -15,6 +15,8 @@ import { ItineraryBuilder } from "@/components/builder/itinerary-builder";
 import { ShareProposal } from "@/components/agency/share-proposal";
 import { TripOperations } from "@/components/admin/trip-operations";
 import { loadStaffTripOps } from "@/lib/services/operations";
+import { TripBilling } from "@/components/admin/trip-billing";
+import { loadStaffTripBilling } from "@/lib/services/billing";
 import { env } from "@/lib/env";
 import { PROPOSAL_STATUS_LABELS } from "@/domain/quotes/labels";
 import { ActionForm } from "@/components/ui/action-form";
@@ -62,7 +64,7 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
   await requireUserPage("/admin/trips");
   const { id } = await params;
 
-  const [trip, builder, library, ops] = await Promise.all([
+  const [trip, builder, library, ops, billing] = await Promise.all([
     prisma.trip.findUnique({
       where: { id },
       include: {
@@ -77,6 +79,7 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
     loadBuilderTrip(id, { kind: "staff" }),
     loadLibrary(),
     loadStaffTripOps(id),
+    loadStaffTripBilling(id),
   ]);
   if (!trip || !builder || !ops) nextNotFound();
 
@@ -109,9 +112,9 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
         <Alert tone="warning" title="The client confirmed this itinerary">
           <p>
             Blocks and prices are locked{builder.confirmedAt ? ` since ${formatShortDate(new Date(builder.confirmedAt))}` : ""}.
-            Payment is collected before any booking. When it arrives, assign the case manager and start booking under
-            <a href="#operations" className="underline">Booking and operations</a>. If the client asks for a change
-            first, reopen it.
+            Issue the invoice under <a href="#billing" className="underline">Billing</a> and assign the case manager
+            under <a href="#operations" className="underline">Booking and operations</a>; booking starts once the
+            deposit is recorded. If the client asks for a change first, void the invoice and reopen it.
           </p>
           <ActionButton
             action={reopenItineraryAction}
@@ -333,6 +336,7 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
         </aside>
       </div>
 
+      <TripBilling tripId={trip.id} billing={billing} />
       <TripOperations tripId={trip.id} ops={ops} questionnaireUrl={env().MEDIVISION_QUESTIONNAIRE_URL ?? null} />
     </div>
   );

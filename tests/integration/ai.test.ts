@@ -13,6 +13,7 @@ import {
 } from "@/lib/services/ai-planning";
 import { confirmItinerary } from "@/lib/services/itinerary-blocks";
 import { assignCaseManager, setBookingStatusForItem, startBooking } from "@/lib/services/operations";
+import { setDepositWaived } from "@/lib/services/billing";
 import { loadBuilderTrip } from "@/domain/trips/queries";
 import { generateStructured } from "@/lib/ai";
 import { blockEndsAt } from "@/domain/trips/blocks";
@@ -188,6 +189,7 @@ describe("AI layer with the fake provider (integration)", () => {
     expect((await loadBuilderTrip(trip.id, scope))!.days[0].blocks[0].progress).toBe("confirmed");
     await expect(setBookingStatusForItem(core.id, "CONFIRMED", admin)).rejects.toMatchObject({ code: "CONFLICT" });
     await assignCaseManager(trip.id, { caseManagerId: admin.id, assistantIds: [] }, admin);
+    await setDepositWaived(trip.id, true, admin);
     await startBooking(trip.id, admin);
 
     await setBookingStatusForItem(core.id, "REQUESTED", admin);

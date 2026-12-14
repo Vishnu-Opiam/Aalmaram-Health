@@ -22,6 +22,7 @@ import {
   Tr,
   Textarea,
 } from "@/components/ui/primitives";
+import { INVOICE_STATUS_LABELS } from "@/domain/billing/invoice";
 import { formatGbp } from "@/domain/health-check/pricing";
 import { healthStartWindow } from "@/domain/health-check/schedule";
 import { agencyTripStage, PROPOSAL_STATUS_LABELS, VARIANT_LABELS } from "@/domain/quotes/labels";
@@ -148,6 +149,19 @@ export default async function AgencyTripPage({ params }: { params: Promise<{ id:
                   </p>
                 ) : (
                   <p className="mt-1 text-ink-500">We are assigning a case manager.</p>
+                )}
+              </div>
+              <div>
+                <h3 className="font-medium text-ink-900">Invoice</h3>
+                {ops.invoice ? (
+                  <p className="mt-1">
+                    <Link href={`/agency/billing/${ops.invoice.id}`} prefetch={false} className="underline">
+                      {ops.invoice.number}
+                    </Link>{" "}
+                    <Badge tone={ops.invoice.status === "PAID" ? "success" : "warning"}>{INVOICE_STATUS_LABELS[ops.invoice.status]}</Badge>
+                  </p>
+                ) : (
+                  <p className="mt-1 text-ink-500">Aal Care issues it once you approve the plan. Booking starts when the deposit arrives.</p>
                 )}
               </div>
               <div>

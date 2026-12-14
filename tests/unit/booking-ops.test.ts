@@ -54,13 +54,18 @@ describe("overdue and ready", () => {
 });
 
 describe("starting to book", () => {
-  const base = { status: "AWAITING_PAYMENT" as const, caseManagerId: "u1", confirmed: true, items: 3 };
+  const base = { status: "AWAITING_PAYMENT" as const, caseManagerId: "u1", confirmed: true, items: 3, deposit: "paid" as const };
   it("needs an approved plan, a case manager and something to book", () => {
     expect(bookingBlocker(base)).toBeNull();
     expect(bookingBlocker({ ...base, status: "PLANNING" })).toMatch(/approved/);
     expect(bookingBlocker({ ...base, caseManagerId: null })).toMatch(/case manager/);
     expect(bookingBlocker({ ...base, confirmed: false })).toMatch(/locked/);
     expect(bookingBlocker({ ...base, items: 0 })).toMatch(/nothing/);
+  });
+  it("waits for the deposit unless an admin waived it", () => {
+    expect(bookingBlocker({ ...base, deposit: "no-invoice" })).toMatch(/invoice/);
+    expect(bookingBlocker({ ...base, deposit: "due" })).toMatch(/deposit/);
+    expect(bookingBlocker({ ...base, deposit: "waived" })).toBeNull();
   });
 });
 

@@ -23,6 +23,7 @@ import { assertTransition } from "@/domain/trips/status";
 import { blockDay, formatTime } from "@/domain/trips/blocks";
 import { formatLongDate, keralaDay, toDateInputValue } from "@/domain/shared/dates";
 import { ACTIVITY_ACTIONS, logActivity } from "@/lib/services/activity-log";
+import { depositState } from "@/lib/services/billing";
 import { sendItemReplacingNotice, sendTripReadyNotice, sendVendorBookingRequest } from "@/lib/services/notifications";
 
 /**
@@ -59,7 +60,7 @@ async function event(
 }
 
 /** Where an agency hears about its trips: its reply-to address, else its first active owner. */
-async function agencyInbox(agencyId: string): Promise<string | null> {
+export async function agencyInbox(agencyId: string): Promise<string | null> {
   const agency = await prisma.agency.findUnique({
     where: { id: agencyId },
     select: { replyToEmail: true, users: { where: { role: "OWNER", status: "ACTIVE" }, orderBy: { createdAt: "asc" }, take: 1, select: { email: true } } },
@@ -121,8 +122,8 @@ export async function setQuestionnaireComplete(tripId: string, done: boolean, ac
  * plan. The agency's own suppliers live in their own table and are never
  * booked by us.
  *
- * shortcut: payment is confirmed by the person pressing the button until AC6
- * records payments; then this runs when the required payment lands.
+ * Runs by itself when the deposit is recorded (billing), or when staff press
+ * the button after an admin waived the deposit.
  */
 export async function startBooking(tripId: string, actor: Staff, now = new Date()) {
   const trip = await prisma.trip.findUnique({
@@ -138,7 +139,7 @@ export async function startBooking(tripId: string, actor: Staff, now = new Date(
               id: true,
               startsAt: true,
               booking: { select: { id: true } },
-              component: { select: { vendor: { select: { id: true, cancellationTerms: true } } } },
+              component: { select: { vendor: { select: { id: true, cancellationTerms: true, freeCancellationHours: true, lateCancellationChargePercent: true } } } },
             },
           },
         },
@@ -152,6 +153,7 @@ export async function startBooking(tripId: string, actor: Staff, now = new Date(
     caseManagerId: trip.caseManagerId,
     confirmed: trip.itinerary?.confirmedAt != null,
     items: items.length,
+    deposit: await depositState(tripId),
   });
   if (blocker) throw conflict(blocker);
   assertTransition(trip.status, "BOOKING");
@@ -168,7 +170,13 @@ export async function startBooking(tripId: string, actor: Staff, now = new Date(
         data: {
           itineraryItemId: item.id,
           dueBy: bookingDueBy(item.startsAt, now),
-          cancellationTermsSnapshot: { vendorId: vendor.id, terms: vendor.cancellationTerms, copiedAt: now.toISOString() },
+          cancellationTermsSnapshot: {
+            vendorId: vendor.id,
+            terms: vendor.cancellationTerms,
+            freeCancellationHours: vendor.freeCancellationHours,
+            lateCancellationChargePercent: vendor.lateCancellationChargePercent,
+            copiedAt: now.toISOString(),
+          },
           events: { create: { type: "CREATED", actorUserId: actor.id } },
         },
       });
@@ -628,6 +636,7 @@ export async function loadStaffTripOps(tripId: string) {
       caseManagerId: trip.caseManagerId,
       confirmed: trip.itinerary?.confirmedAt != null,
       items: trip.itinerary?._count.items ?? 0,
+      deposit: await depositState(tripId),
     }),
     staff,
     bookings: bookings.map((b) => ({
@@ -655,6 +664,7 @@ export async function loadAgencyTripOps(tripId: string, agencyId: string) {
       status: true,
       questionnaireCompletedAt: true,
       caseManager: { select: { name: true, email: true } },
+      invoices: { where: { agencyId, kind: "INVOICE", status: { not: "VOID" } }, orderBy: { issuedAt: "desc" }, take: 1, select: { id: true, number: true, status: true } },
       events: { where: { visibleToAgency: true }, orderBy: { at: "desc" }, take: 50, select: { id: true, title: true, at: true } },
       itinerary: {
         select: {
@@ -672,6 +682,7 @@ export async function loadAgencyTripOps(tripId: string, agencyId: string) {
     questionnaireCompletedAt: trip.questionnaireCompletedAt,
     questionnaireUrl: env().MEDIVISION_QUESTIONNAIRE_URL ?? null,
     contact: trip.caseManager,
+    invoice: trip.invoices[0] ?? null,
     timeline: trip.events,
     bookings: (trip.itinerary?.items ?? [])
       .filter((i) => i.booking)

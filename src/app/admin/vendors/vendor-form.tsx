@@ -173,6 +173,10 @@ export function VendorForm({
         <CardHeader title="Bookings" description="Internal. Where booking requests go, and the terms copied onto each booking when it is made." />
         <div className="grid gap-5 p-5 sm:grid-cols-2">
           {text("bookingEmail", "Booking email", { type: "email", hint: "Leave empty to use the contact email." })}
+          <div className="grid grid-cols-2 gap-3">
+            {text("freeCancellationHours", "Free to cancel until (hours before)", { type: "number", hint: "e.g. 48" })}
+            {text("lateCancellationChargePercent", "Charge after that (%)", { type: "number", hint: "Empty means 100%." })}
+          </div>
           <Field
             label="Cancellation terms"
             htmlFor="cancellationTerms"

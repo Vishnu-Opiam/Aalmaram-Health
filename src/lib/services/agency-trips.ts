@@ -12,6 +12,7 @@ import { sendProposalConfirmedNotice } from "@/lib/services/notifications";
 import { planHealthDays } from "@/domain/health-check/schedule";
 import { isPublishable, priceInForce } from "@/domain/health-check/pricing";
 import { computeQuote, defaultVariants, type Quote } from "@/domain/quotes/quote";
+import type { FrozenBreakdown } from "@/domain/billing/invoice";
 import { PROPOSAL_TERMS_VERSION, PROPOSAL_TTL_HOURS, proposalMayMove } from "@/domain/quotes/proposal";
 import { assertItineraryEditable } from "@/domain/trips/status";
 import { ownershipFor } from "@/domain/agencies/channel";
@@ -275,13 +276,13 @@ export async function setAgencyPrice(tripId: string, input: { sellPriceGbp: numb
 export async function liveQuote(
   tripId: string,
   actor: TripActor,
-): Promise<Quote & { variants: PackageVariant[]; assumed: boolean; direct: boolean }> {
+): Promise<Quote & { variants: PackageVariant[]; assumed: boolean; direct: boolean; rates: Record<string, Prisma.Decimal> }> {
   const trip = await loadTrip(tripId, actor);
   const [pkg, fee, fx, items, lines, price] = await Promise.all([
     loadPackage(),
     feeInForce(trip.agencyId ? "AGENCY" : "DIRECT", trip.agencyId),
     currentFxRates(),
-    prisma.itineraryItem.findMany({ where: { itineraryId: trip.itinerary.id, source: "CATALOGUE" }, select: { price: true, currency: true } }),
+    prisma.itineraryItem.findMany({ where: { itineraryId: trip.itinerary.id, source: "CATALOGUE" }, select: { id: true, price: true, currency: true }, orderBy: { startsAt: "asc" } }),
     prisma.agencySupplierLine.findMany({ where: { tripId: trip.id }, select: { costGbp: true } }),
     prisma.agencyPrice.findUnique({ where: { tripId: trip.id }, select: { sellPriceGbp: true } }),
   ]);
@@ -305,7 +306,7 @@ export async function liveQuote(
     sellPriceGbp: price?.sellPriceGbp ?? null,
   });
   if (!fee) quote.problems.push("Aal Care's fee is not set yet. Please contact Aal Care.");
-  return { ...quote, variants, assumed, direct: trip.agencyId === null };
+  return { ...quote, variants, assumed, direct: trip.agencyId === null, rates: fx.rates };
 }
 
 // ------------------------------------------------------------------ proposals
@@ -333,7 +334,11 @@ export async function shareProposal(tripId: string, actor: TripActor): Promise<S
   // A direct traveller's proposal shows our price, so it must be a confirmed one.
   if (!trip.agencyId && quote.assumed) throw conflict("The package price or fee is still a planning figure. Confirm it before sharing a proposal.");
 
-  const fx = await currentFxRates();
+  const breakdown: FrozenBreakdown = {
+    travellers: quote.travellers.map((t) => ({ variant: t.variant, partnerCostGbp: t.partnerCostGbp.toFixed(2), feeGbp: t.feeGbp.toFixed(2) })),
+    addOns: quote.addOnLines.map((a) => ({ itemId: a.id!, gbp: a.gbp.toFixed(2) })),
+    rates: Object.fromEntries(Object.entries(quote.rates).map(([k, v]) => [k, v.toString()])),
+  };
   const { token, hash, expiresAt } = newAccessToken(PROPOSAL_TTL_HOURS);
   const proposal = await prisma.$transaction(async (tx) => {
     const last = await tx.tripQuote.findFirst({ where: { tripId: trip.id }, orderBy: { version: "desc" }, select: { version: true } });
@@ -351,7 +356,8 @@ export async function shareProposal(tripId: string, actor: TripActor): Promise<S
         supplierCostGbp: quote.supplierCostGbp,
         totalCostGbp: quote.totalCostGbp,
         sellPriceGbp: quote.sellPriceGbp,
-        inrPerGbp: fx.rates.INR ?? null,
+        inrPerGbp: quote.rates.INR ?? null,
+        breakdown,
       },
       select: { id: true, version: true },
     });

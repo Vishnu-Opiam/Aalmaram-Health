@@ -228,3 +228,22 @@ export function sendItemReplacingNotice(input: { to: string; tripName: string; i
     ].join("\n"),
   });
 }
+
+/** An invoice or credit note is ready in the agency's billing area (AC6.5). Numbers and names only. */
+export function sendInvoiceIssuedNotice(input: { to: string; number: string; tripName: string; kind: "INVOICE" | "CREDIT_NOTE"; link: string }) {
+  const what = input.kind === "INVOICE" ? "Invoice" : "Credit note";
+  return notify({
+    to: input.to,
+    subject: `${what} ${input.number}: ${input.tripName}`,
+    body: [`${what} ${input.number} for "${input.tripName}" is ready.`, "", `Open it: ${input.link}`].join("\n"),
+  });
+}
+
+/** The whole trip was cancelled (AC6.6). */
+export function sendTripCancelledNotice(input: { to: string; tripName: string; link: string }) {
+  return notify({
+    to: input.to,
+    subject: `Cancelled: ${input.tripName}`,
+    body: [`"${input.tripName}" has been cancelled. Any refund is shown on the credit note in your billing area.`, "", `Open billing: ${input.link}`].join("\n"),
+  });
+}

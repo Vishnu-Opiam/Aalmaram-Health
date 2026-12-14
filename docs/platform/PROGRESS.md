@@ -8,9 +8,9 @@
 ## Current focus
 
 - **Aal Care pivot** (agreed 10 Dec 2026). Plan: `docs/platform/AAL-CARE-PIVOT-PLAN.md`. Sources: `inputs/aal-care/` (local only).
-- Phase: AC2 to AC5 built on `feat/ac2-package` (stacked on `feat/ac1-site`): the package as data; agencies as
-  tenants with their own portal at `/agency`; agency trips, pricing and proposals; booking and operations. Next: AC6
-  (invoices and payments)
+- Phase: AC2 to AC6 built on `feat/ac2-package` (stacked on `feat/ac1-site`): the package as data; agencies as
+  tenants with their own portal at `/agency`; agency trips, pricing and proposals; booking and operations; invoices
+  and payments. Next: AC7 (traveller portal rework)
 - Branch: `feat/aal-care` (trunk, cut from `feat/real-vendors-11-18` at `51b7b63`); AC1 on `feat/ac1-site`; AC2 on
   `feat/ac2-package`
 - Last updated: 2026-12-14
@@ -143,8 +143,27 @@ Pre-pivot Phases 5 to 8 and the Website track below are **superseded**: their re
 - [x] AC5.8 READY when every live booking is confirmed; agency (or a direct traveller) emailed
 - [x] AC5.9 Questionnaire: `Trip.questionnaireCompletedAt` only; link from `MEDIVISION_QUESTIONNAIRE_URL`
 
-### AC6 to AC9, ACX
-- [ ] AC6 Money: invoices and payments (Model B)
+### AC6 — Money: invoices and payments (Model B)
+- [x] AC6.1 Migration `invoices_payments`: invoices, lines, schedule, payments, money out, cancellation quotes,
+  billing settings; numbers `AAL-YYYY-0001` from a per-year counter row taken inside the issuing transaction (no gaps,
+  no reuse; void invoices keep their number); amount, currency and credit-note checks in SQL
+- [x] AC6.2 Invoice builder from the proposal's frozen quote breakdown: package (partner) and add-ons at cost (local
+  currency and the rate copied), our fee on its own line, agency suppliers never invoiced; refused if the plan or total
+  no longer matches. Web view and PDF (`pdf-lib`) for staff and the agency; bill-to and company details copied at issue
+- [x] AC6.3 Deposit and balance from Billing settings (30% now, balance 6 weeks before travel, planning figures).
+  Booking needs the invoice and the deposit; it starts by itself when the deposit is recorded. An admin can start
+  without it (audited)
+- [x] AC6.4 `PaymentProvider` seam (`PAYMENT_PROVIDER`): `manual` (bank transfer instructions, staff record payments)
+  and `fake` (tests; refused in production). A provider's confirmation is counted once (`provider` + reference)
+- [x] AC6.5 `/agency/billing`: invoices, next due date, status, invoice page and PDF; scoped to the agency
+- [x] AC6.6 Whole-trip cancellation: numeric vendor terms (free hours, late charge %) copied onto each booking; the
+  quote shows a refund per line with its reason; staff approve or discard; approval cancels trip and bookings, opens
+  a task per vendor booking and issues a credit note
+- [x] AC6.7 Client money: payments in, vendor payouts and refunds out per trip; report on `/admin/billing`
+- [x] AC6.8 Fees stay in `FeeSchedule` (channel + agency override, ASSUMED); issued invoices copy their amounts and
+  never change (tested)
+
+### AC7 to AC9, ACX
 - [ ] AC7 Traveller portal rework
 - [ ] AC8 During and after the trip
 - [ ] AC9 Standards and vetting surfaces
@@ -390,7 +409,15 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 | 2026-12-14 | **Approval re-prices the trip and refuses if the total, supplier cost or selling price changed since sharing.** A swap between items of equal cost is not detected. | Keeps the traveller's confirmation honest without blocking edits while a proposal is open; an itinerary fingerprint can be added if that gap matters. |
 | 2026-12-14 | **Planning-figure (ASSUMED) prices:** agencies see them, labelled, and their proposal shows only their own price; a direct traveller's proposal is refused until the package price and fee are CONFIRMED. | AC2 rule "assumed figures never on a proposal". |
 | 2026-12-14 | **Proposal terms are holding text** (`PROPOSAL_TERMS_VERSION = 2026-12-holding`, `src/domain/quotes/terms.ts`). | Lawyer's text is a human input (blocker below). |
-| 2026-12-14 | **Booking starts by hand until AC6**: staff press "Payment received: start booking"; AC6 will run the same `startBooking` when the required payment is recorded. Booking statuses on a block can be changed only after booking starts. | AC5 and AC6 run in parallel; this keeps one entry point. |
+| 2026-12-14 | **Booking starts by hand until AC6**: staff press "Payment received: start booking"; AC6 will run the same `startBooking` when the required payment is recorded. Booking statuses on a block can be changed only after booking starts. | AC5 and AC6 run in parallel; this keeps one entry point. **Superseded by AC6**: the button is "Start booking" and needs the deposit (or an admin waiver); recording the deposit starts booking by itself. |
+| 2026-12-14 | **Invoices are issued, never drafted.** No DRAFT status: issuing takes the number; a mistake is voided (only before any payment) and re-issued with the next number. | Gap-free numbering stays simple; the builder refuses anything that doesn't match the approved proposal. |
+| 2026-12-14 | **Invoices are built from a breakdown frozen on `TripQuote` at share time** (travellers, add-ons, rates), not by re-pricing. Each add-on is rounded to the penny on its own, so the lines add up to the quote. Proposals shared before AC6 have no breakdown: share again. | An invoice must equal what the agency approved. |
+| 2026-12-14 | **Invoice lines carry `unitCostLocal` + `costCurrency`, and the invoice a `rates` copy**, instead of the plan's `unitCostInr` and `fxRateId`. | Add-ons can be priced in EUR too; a copy can't change under us. Refines the plan sketch. |
+| 2026-12-14 | **Booking waits for the deposit, then starts by itself** (actor: the staff member who recorded it, or the case manager for a provider's confirmation). Deposit 100% or travel inside the balance window: one payment due now. | AC6.3; keeps one entry point (`startBooking`). |
+| 2026-12-14 | **Cancellation is whole-trip only**; refunds follow numeric terms copied at booking; no terms means £0 with "check with the vendor"; **our fee is kept once booking has started** (planning assumption). Single-item cancellation is a staff task for now. | The commonest case first; the fee rule needs a human decision (blocker below). |
+| 2026-12-14 | **Client money is a ledger, not a bank account**: `Payment` in, `MoneyOut` (vendor payment or refund) out; held = in − out per trip; paying out more than is held is refused. | AC6.7; bank integration is out of scope. |
+| 2026-12-14 | **Every agency user sees Billing** (owners and agents). | Agents run the trips; invoices hold no data an agent can't already see. |
+| 2026-12-14 | **A direct traveller's invoice is not emailed or shown on `/trip` yet**; staff see it. | Traveller-facing surfaces belong to AC7. |
 | 2026-12-14 | **Timeline titles are code-written** (`tripEventTitle`), never staff text, so nothing internal or medical can reach an agency. Milestones (arrived, health day n done, consultation done, left) are recorded by staff; ARRIVED moves READY → IN_PROGRESS and DEPARTED moves IN_PROGRESS → COMPLETED. | AC5.7 asks for no internal notes or health content; fixed wording guarantees it. |
 | 2026-12-14 | **A ready trip's agency traveller is not emailed by us yet**; the agency is. Direct travellers are. | Branded traveller emails belong to AC7; an Aal Care email to an agency's traveller would break AC3 channel rules. |
 | 2026-12-14 | **Booking due dates**: three days, or two days before the item, never under twelve hours. Overdue flags happen once per booking. | Simple and testable; tune with the first real vendors. |
@@ -401,6 +428,10 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 
 | Raised | Task | Question | Answer |
 | --- | --- | --- | --- |
+| 2026-12-14 | AC6 | **Accountant's advice before the first real invoice:** may vendor costs be invoiced as disbursements (pure agent) with only our fee as income; required invoice wording; GST/LUT on the fee; how we receive GBP. Invoice wording and layout are holding versions until then. | |
+| 2026-12-14 | AC6.2, AC6.3 | **Billing settings:** real company name, address, accounts email and bank details; deposit % and balance timing (seeded 30% and 6 weeks as planning figures, `ASSUMED`). Set them in `/admin/billing`. | |
+| 2026-12-14 | AC6.4 | **Card payments:** which provider (Stripe, Wise, a bank's gateway)? Only the seam exists (`PAYMENT_PROVIDER=manual`); nothing provisioned. | |
+| 2026-12-14 | AC6.6 | **Cancellation policy:** is our fee kept once booking starts (as built)? Real numeric terms from each vendor (MediVision is seeded at 48 h / 100%, demo). | |
 | 2026-12-14 | AC3.4 | **Agency agreement text** (with a lawyer): the portal shows a holding summary as version `2026-12-holding`. When the real text exists, replace the page copy and bump `AGREEMENT_VERSION`. | |
 | 2026-12-14 | AC4.7 | **Proposal terms text** (with a lawyer): travellers accept a holding version `2026-12-holding`. Replace `PROPOSAL_TERMS` and bump the version when the real text exists. | |
 | 2026-12-14 | AC5.3 | **Vendor email delivery:** booking requests go through `EMAIL_TRANSPORT=log` until an email provider is chosen and connected (ACX.1). Also needed: MediVision's real booking address. | |
@@ -440,6 +471,20 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 ## Session log
 
 Append one short entry per working session: date, branch, tasks touched, test status, next step.
+
+- **2026-12-14 (AC6)** · `feat/ac2-package`. Invoices and payments: migration `invoices_payments`; rules in
+  `src/domain/billing/` (lines, schedule, status, cancellation refunds, PDF layout); `billing.ts` service; payment
+  seam `src/lib/payments`; PDFs via `pdf-lib` (new dependency); admin `/admin/billing`, trip "Billing" panel, invoice
+  page and PDF; agency `/agency/billing`, invoice page and PDF, invoice on the trip page; vendor form gains numeric
+  cancellation terms; reopening a plan is refused while an invoice is live. Seed: billing settings (demo), Maya's
+  trip invoiced and paid, a new approved trip waiting for its invoice. Tests: unit `billing.test.ts` (incl. PDF
+  layout snapshot), integration `billing.test.ts` (issue, fee changes, numbering under concurrency and rollback,
+  deposit gate and auto-start, overpayment, waiver audit, both providers, cancellation and credit note, client money,
+  agency tenancy and PDF route), projection-leak test extended; e2e `billing.spec.ts`; golden-path updated. Results:
+  typecheck clean, 33 files / 314 tests passed, seed ok; e2e billing + operations passed (production build).
+  Browser: `/admin/billing`, trip billing panel (issue, overpayment error), invoice page and PDF, agency billing and
+  invoice at 375 px (no overflow). Not run this session: full e2e suite (golden-path portal step was already failing,
+  AC7). Next: AC7.
 
 - **2026-12-14 (AC5)** · `feat/ac2-package`. Booking and operations: migrations `bookings_ops` (booking events,
   timeline, tasks, stored files, case manager and assistants, questionnaire flag, vendor booking email and terms,

@@ -4,7 +4,7 @@ import { vendorDisplayName } from "@/domain/vendors/listing";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth/guards";
-import { notFound, validation } from "@/lib/errors";
+import { conflict, notFound, validation } from "@/lib/errors";
 import {
   blockAddSchema,
   blockMoveSchema,
@@ -136,6 +136,10 @@ export async function reopenItineraryAction(_prev: FormState, formData: FormData
     const user = await requireUser();
     const trip = await loadTripForMutation(String(formData.get("tripId") ?? ""), STAFF);
     assertTransition(trip.status, "PLANNING");
+    // An issued invoice prices the locked plan; it must be voided before the plan can change.
+    if (await prisma.invoice.count({ where: { tripId: trip.id, kind: "INVOICE", status: { not: "VOID" } } })) {
+      throw conflict("Void the invoice under Billing before reopening the plan.");
+    }
 
     await prisma.$transaction(async (tx) => {
       await tx.trip.update({ where: { id: trip.id }, data: { status: "PLANNING" } });

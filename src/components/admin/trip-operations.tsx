@@ -104,7 +104,7 @@ export function TripOperations({ tripId, ops, questionnaireUrl }: { tripId: stri
         </Card>
 
         <Card>
-          <CardHeader title="Start booking" description="Once the plan is approved and paid, every item gets a booking to request." />
+          <CardHeader title="Start booking" description="Starts by itself when the deposit is recorded under Billing. Every item gets a booking to request." />
           <div className="space-y-3 p-5 text-sm">
             {ops.status === "AWAITING_PAYMENT" && !ops.blocker ? (
               <ActionButton
@@ -112,9 +112,9 @@ export function TripOperations({ tripId, ops, questionnaireUrl }: { tripId: stri
                 fields={{}}
                 variant="primary"
                 pendingLabel="Starting…"
-                confirm="Has the payment arrived? Booking starts for every item in the plan."
+                confirm="Start booking every item in the plan now?"
               >
-                Payment received: start booking
+                Start booking
               </ActionButton>
             ) : ops.status === "AWAITING_PAYMENT" || ops.status === "PLANNING" ? (
               <p className="text-ink-600">{ops.blocker}</p>
@@ -123,7 +123,6 @@ export function TripOperations({ tripId, ops, questionnaireUrl }: { tripId: stri
                 Booking started. {ops.bookings.filter((b) => b.status === "CONFIRMED").length} of {ops.bookings.filter((b) => b.status !== "CANCELLED").length} confirmed.
               </p>
             )}
-            {/* shortcut: payment is confirmed by hand here until AC6 records payments. */}
           </div>
         </Card>
       </div>

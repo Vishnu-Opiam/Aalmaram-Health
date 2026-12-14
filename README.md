@@ -189,6 +189,12 @@ Inventory is never deleted (`RESTRICT`), only deactivated; a client's trips,
 itineraries, blocks, requirements and conversations cascade with the client.
 `ChangeRequest` is legacy from the retired proposal flow and no longer written.
 
+Money (AC6): `Trip` 1─n `Invoice` (or credit note; number `AAL-YYYY-0001`
+from `InvoiceCounter`) 1─n `InvoiceLine`, `PaymentSchedule` (deposit,
+balance), `Payment`; `Trip` 1─n `MoneyOut` (vendor payments, refunds) and
+`CancellationQuote`. An invoice copies everything it prints when issued and
+never changes; booking starts once the deposit is recorded.
+
 ---
 
 ## AI
@@ -279,8 +285,11 @@ items become timed blocks, intake text becomes the trip's requirements.
 
 ## Known limitations
 
-- Payment is not recorded yet (AC6): "Payment received: start booking" is a
-  person's word. Vendor emails use `EMAIL_TRANSPORT=log` until a provider is
+- Payments are recorded by staff (bank transfer, `PAYMENT_PROVIDER=manual`);
+  no card provider is connected. Invoice wording, company and bank details and
+  the deposit terms are planning figures until the accountant has advised.
+  Cancellation is whole-trip only. A direct traveller's invoice is not emailed
+  or shown on `/trip` yet (AC7). Vendor emails use `EMAIL_TRANSPORT=log` until a provider is
   chosen (ACX.1), so requests are written to `.mail.log`, not sent. The daily
   `/api/cron/ops` run only flags overdue bookings; it never contacts anyone.
 - Vendors' Instagram reaches the Feed only once `INSTAGRAM_ACCESS_TOKEN` and

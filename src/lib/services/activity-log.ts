@@ -98,6 +98,9 @@ export const ACTIVITY_ACTIONS = {
   DEPOSIT_GATE_OVERRIDDEN: "trip.deposit_gate_overridden",
   CANCELLATION_QUOTED: "trip.cancellation_quoted",
   CREDIT_NOTE_ISSUED: "invoice.credit_note_issued",
+  CANCELLATION_DECIDED: "trip.cancellation_decided",
+  MONEY_OUT_RECORDED: "money.out_recorded",
+  BILLING_SETTINGS_UPDATED: "billing.settings_updated",
   INCIDENT_LOGGED: "trip.incident_logged",
   INCIDENT_RESOLVED: "trip.incident_resolved",
   FEEDBACK_RECEIVED: "trip.feedback_received",
@@ -141,6 +144,8 @@ export type ActivityEntity =
   | "Task"
   | "Invoice"
   | "Payment"
+  | "MoneyOut"
+  | "BillingSettings"
   | "Incident"
   | "Feedback"
   | "Complaint"

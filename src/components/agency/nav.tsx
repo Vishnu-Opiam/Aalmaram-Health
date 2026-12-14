@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { CalendarDays, HeartPulse, Home, Palette, UserRound, Users } from "lucide-react";
+import { CalendarDays, HeartPulse, Home, Palette, ReceiptText, UserRound, Users } from "lucide-react";
 import { AppLink as Link } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +10,7 @@ const NAV = [
   { href: "/agency/trips", label: "Trips", icon: CalendarDays },
   { href: "/agency/travellers", label: "Travellers", icon: UserRound },
   { href: "/agency/package", label: "Package", icon: HeartPulse },
+  { href: "/agency/billing", label: "Billing", icon: ReceiptText },
   { href: "/agency/team", label: "Team", icon: Users },
   { href: "/agency/brand", label: "Brand", icon: Palette },
 ];

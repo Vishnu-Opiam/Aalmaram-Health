@@ -39,11 +39,20 @@ export function allBooked(statuses: BookingStatus[]): boolean {
 }
 
 /** Why booking cannot start yet, or null when it can. */
-export function bookingBlocker(trip: { status: TripStatus; caseManagerId: string | null; confirmed: boolean; items: number }): string | null {
+export function bookingBlocker(trip: {
+  status: TripStatus;
+  caseManagerId: string | null;
+  confirmed: boolean;
+  items: number;
+  /** AC6.3: booking starts only once the deposit is in, unless an admin waived it. */
+  deposit: "no-invoice" | "due" | "paid" | "waived";
+}): string | null {
   if (trip.status !== "AWAITING_PAYMENT") return "Booking starts once the plan is approved and waiting for payment.";
   if (!trip.confirmed) return "The plan must be confirmed and locked first.";
   if (!trip.caseManagerId) return "Assign a case manager before booking starts.";
   if (trip.items === 0) return "There is nothing in the plan to book.";
+  if (trip.deposit === "no-invoice") return "Issue the invoice first.";
+  if (trip.deposit === "due") return "Waiting for the deposit. Booking starts by itself once it is recorded.";
   return null;
 }
 

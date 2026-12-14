@@ -21,7 +21,7 @@ export type QuoteInput = {
   variants: PackageVariant[];
   partnerCostGbp: Partial<Record<PackageVariant, Prisma.Decimal.Value>>;
   feePerTravellerGbp: Prisma.Decimal.Value;
-  addOns: { price: Prisma.Decimal.Value; currency: string }[];
+  addOns: { id?: string; price: Prisma.Decimal.Value; currency: string }[];
   supplierLines: { costGbp: Prisma.Decimal.Value }[];
   /** One pound = rate[currency]. */
   rates: Record<string, Prisma.Decimal.Value>;
@@ -35,6 +35,8 @@ export type Quote = {
   partnerCostGbp: Prisma.Decimal;
   feeGbp: Prisma.Decimal;
   addOnsCostGbp: Prisma.Decimal;
+  /** Each add-on in pounds, rounded to the penny on its own so an invoice can itemise it exactly. */
+  addOnLines: { id: string | undefined; gbp: Prisma.Decimal }[];
   supplierCostGbp: Prisma.Decimal;
   totalCostGbp: Prisma.Decimal;
   /** Everything the trip costs the agency, including its own suppliers. */
@@ -56,18 +58,15 @@ export function computeQuote(input: QuoteInput): Quote {
     return { variant, partnerCostGbp: pence(D(cost ?? 0)), feeGbp: pence(D(input.feePerTravellerGbp)) };
   });
 
-  const addOnsCostGbp = pence(
-    sum(
-      input.addOns.map((a) => {
-        try {
-          return toGbp(a.price, a.currency, input.rates);
-        } catch {
-          problems.push(`There is no exchange rate for ${a.currency}.`);
-          return D(0);
-        }
-      }),
-    ),
-  );
+  const addOnLines = input.addOns.map((a) => {
+    try {
+      return { id: a.id, gbp: pence(toGbp(a.price, a.currency, input.rates)) };
+    } catch {
+      problems.push(`There is no exchange rate for ${a.currency}.`);
+      return { id: a.id, gbp: D(0) };
+    }
+  });
+  const addOnsCostGbp = sum(addOnLines.map((a) => a.gbp));
   const partnerCostGbp = sum(travellers.map((t) => t.partnerCostGbp));
   const feeGbp = sum(travellers.map((t) => t.feeGbp));
   const supplierCostGbp = pence(sum(input.supplierLines.map((l) => D(l.costGbp))));
@@ -80,6 +79,7 @@ export function computeQuote(input: QuoteInput): Quote {
     partnerCostGbp,
     feeGbp,
     addOnsCostGbp,
+    addOnLines,
     supplierCostGbp,
     totalCostGbp,
     allInCostGbp,

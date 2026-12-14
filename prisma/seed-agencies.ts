@@ -2,12 +2,16 @@
  * Two fictional partner agencies (AC3), each with travellers and trips:
  * - Harbour & Hill Travel (demo): active, co-branded, an owner and an agent
  *   who can sign in (development only), a trip being planned, a trip being
- *   booked (AC5: case manager, bookings, an overdue one, timeline) and one past.
+ *   booked (AC5: case manager, bookings, an overdue one, timeline; AC6: its
+ *   invoice paid), one approved and waiting for its invoice, and one past.
  * - Northlight Journeys (demo): onboarding, own brand, its owner invited but
  *   not yet signed up, one traveller with no trip yet.
  * Everything is FICTIONAL and suffixed "(demo)".
  */
-import type { PrismaClient } from "@prisma/client";
+import { randomBytes } from "node:crypto";
+import { Prisma, type PackageVariant, type PrismaClient } from "@prisma/client";
+import { buildInvoiceLines, invoiceNumber, paymentSchedule, type FrozenBreakdown } from "../src/domain/billing/invoice";
+import { PROPOSAL_TERMS_VERSION } from "../src/domain/quotes/proposal";
 import { AGREEMENT_VERSION } from "../src/domain/agencies/agreement";
 import { planHealthDays, type HealthDayInput } from "../src/domain/health-check/schedule";
 
@@ -88,6 +92,11 @@ export async function seedAgencies(prisma: PrismaClient, ctx: Ctx) {
     update: {},
     create: { name: "George Hall (demo traveller)", email: "george.hall@example.com", phone: "+44 20 0000 0002", country: "United Kingdom", status: "CONFIRMED", ...agencyClient(harbour.id) },
   });
+  const sam = await prisma.client.upsert({
+    where: { email: "sam.okafor@example.com" },
+    update: {},
+    create: { name: "Sam Okafor (demo traveller)", email: "sam.okafor@example.com", country: "United Kingdom", status: "CONFIRMED", sex: "MALE", ageBand: "50–59", ...agencyClient(harbour.id) },
+  });
   const maya = await prisma.client.upsert({
     where: { email: "maya.brooks@example.com" },
     update: {},
@@ -133,8 +142,10 @@ export async function seedAgencies(prisma: PrismaClient, ctx: Ctx) {
       itinerary: { create: { confirmedAt: ctx.daysFromToday(-60) } },
     },
   });
+  await seedBilling(prisma);
   await seedBookingTrip(prisma, ctx, maya.id, harbour.id);
-  console.log("  agencies: 2 (Harbour & Hill active, Northlight onboarding), 4 travellers, 3 trips (one being booked)");
+  await seedAwaitingInvoiceTrip(prisma, ctx, sam.id);
+  console.log("  agencies: 2 (Harbour & Hill active, Northlight onboarding), 5 travellers, 4 trips (one being booked, one awaiting its invoice)");
 }
 
 /**
@@ -145,7 +156,12 @@ export async function seedAgencies(prisma: PrismaClient, ctx: Ctx) {
 async function seedBookingTrip(prisma: PrismaClient, ctx: Ctx, clientId: string, agencyId: string) {
   await prisma.vendor.updateMany({
     where: { name: "MediVision (demo)" },
-    data: { bookingEmail: "bookings@medivision.example", cancellationTerms: "Free to move or cancel up to 48 hours before the appointment (demo terms)." },
+    data: {
+      bookingEmail: "bookings@medivision.example",
+      cancellationTerms: "Free to move or cancel up to 48 hours before the appointment (demo terms).",
+      freeCancellationHours: 48,
+      lateCancellationChargePercent: 100,
+    },
   });
   const now = new Date();
   const trip = await prisma.trip.create({
@@ -179,7 +195,12 @@ async function seedBookingTrip(prisma: PrismaClient, ctx: Ctx, clientId: string,
         sentAt: status === "PENDING" ? null : ctx.daysFromToday(-5),
         vendorReference: status === "CONFIRMED" ? `MV-DEMO-${1000 + i}` : null,
         bookedByUserId: status === "PENDING" ? null : ctx.adminId,
-        cancellationTermsSnapshot: { terms: "Free to move or cancel up to 48 hours before the appointment (demo terms).", copiedAt: now.toISOString() },
+        cancellationTermsSnapshot: {
+          terms: "Free to move or cancel up to 48 hours before the appointment (demo terms).",
+          freeCancellationHours: 48,
+          lateCancellationChargePercent: 100,
+          copiedAt: now.toISOString(),
+        },
         events: {
           create: [
             { type: "CREATED", at: ctx.daysFromToday(-5) },
@@ -202,6 +223,149 @@ async function seedBookingTrip(prisma: PrismaClient, ctx: Ctx, clientId: string,
     ],
   });
   await prisma.agencyPrice.create({ data: { tripId: trip.id, agencyId, sellPriceGbp: 2450 } });
+  const approved = await approveSeedTrip(prisma, trip.id, "FEMALE", ctx.daysFromToday(-6), 2450);
+  await seedPaidInvoice(prisma, ctx, { tripId: trip.id, agencyId, clientId, startDate: trip.startDate }, approved);
+}
+
+/** Fictional company details and planning figures for invoices (AC6). */
+async function seedBilling(prisma: PrismaClient) {
+  await prisma.billingSettings.upsert({
+    where: { id: "default" },
+    update: {},
+    create: {
+      depositPercent: 30,
+      balanceWeeksBeforeTravel: 6,
+      invoicePrefix: "AAL",
+      companyName: "Aal Care (demo)",
+      companyAddress: "1 Demo Street (demo)\nKochi, Kerala",
+      companyEmail: "accounts@aalcare.example",
+      bankDetails: "Demo Bank (demo), sort code 00-00-00, account 00000000",
+      status: "ASSUMED",
+    },
+  });
+}
+
+/**
+ * Freezes a seeded plan as an approved proposal, as an agency approval would
+ * (AC4): the package and our fee for one traveller, no add-ons.
+ */
+async function approveSeedTrip(prisma: PrismaClient, tripId: string, variant: PackageVariant, approvedAt: Date, sellPriceGbp: number) {
+  const [price, fee, inr] = await Promise.all([
+    prisma.packagePrice.findFirst({ where: { variant }, orderBy: { effectiveFrom: "desc" } }),
+    prisma.feeSchedule.findFirst({ where: { channel: "AGENCY", agencyId: null }, orderBy: { effectiveFrom: "desc" } }),
+    prisma.fxRate.findFirst({ where: { quote: "INR" }, orderBy: { takenAt: "desc" } }),
+  ]);
+  if (!price || !fee) throw new Error("Seed the package before agencies.");
+  const breakdown: FrozenBreakdown = {
+    travellers: [{ variant, partnerCostGbp: price.partnerCostGbp.toFixed(2), feeGbp: fee.amountGbp.toFixed(2) }],
+    addOns: [],
+    rates: inr ? { INR: inr.rate.toString() } : {},
+  };
+  const total = price.partnerCostGbp.plus(fee.amountGbp);
+  const quote = await prisma.tripQuote.create({
+    data: {
+      tripId,
+      version: 1,
+      travellers: 1,
+      variants: [variant],
+      partnerCostGbp: price.partnerCostGbp,
+      feeGbp: fee.amountGbp,
+      addOnsCostGbp: 0,
+      supplierCostGbp: 0,
+      totalCostGbp: total,
+      sellPriceGbp,
+      inrPerGbp: inr?.rate ?? null,
+      breakdown,
+    },
+  });
+  await prisma.proposal.create({
+    data: {
+      tripId,
+      quoteId: quote.id,
+      status: "APPROVED",
+      // A hash of nothing anyone holds: the seeded link opens nothing.
+      shareTokenHash: randomBytes(32).toString("hex"),
+      expiresAt: new Date(approvedAt.getTime() + 30 * 86_400_000),
+      sentAt: approvedAt,
+      clientConfirmedAt: approvedAt,
+      termsVersion: PROPOSAL_TERMS_VERSION,
+      approvedAt,
+    },
+  });
+  return { quoteId: quote.id, total, breakdown };
+}
+
+/** Maya's invoice: issued when she approved, paid in full since travel is close. */
+async function seedPaidInvoice(
+  prisma: PrismaClient,
+  ctx: Ctx,
+  trip: { tripId: string; agencyId: string; clientId: string; startDate: Date },
+  approved: { quoteId: string; total: Prisma.Decimal; breakdown: FrozenBreakdown },
+) {
+  const [settings, partner] = await Promise.all([
+    prisma.billingSettings.findUniqueOrThrow({ where: { id: "default" } }),
+    prisma.vendor.findFirst({ where: { name: "MediVision (demo)" }, select: { id: true, name: true } }),
+  ]);
+  const built = buildInvoiceLines({
+    breakdown: approved.breakdown,
+    partner: partner ? { vendorId: partner.id, vendorName: partner.name } : null,
+    items: [],
+    expectedTotalGbp: approved.total,
+  });
+  const issuedAt = ctx.daysFromToday(-6);
+  const schedule = paymentSchedule({ totalGbp: built.totalGbp, depositPercent: settings.depositPercent, balanceWeeksBeforeTravel: settings.balanceWeeksBeforeTravel, travelStart: trip.startDate, issuedAt });
+  const year = issuedAt.getUTCFullYear();
+  const [{ last }] = await prisma.$queryRaw<{ last: number }[]>`
+    INSERT INTO "InvoiceCounter" ("year", "last") VALUES (${year}, 1)
+    ON CONFLICT ("year") DO UPDATE SET "last" = "InvoiceCounter"."last" + 1
+    RETURNING "last"`;
+  await prisma.invoice.create({
+    data: {
+      number: invoiceNumber(settings.invoicePrefix, year, last),
+      year,
+      sequence: last,
+      tripId: trip.tripId,
+      quoteId: approved.quoteId,
+      billTo: "AGENCY",
+      agencyId: trip.agencyId,
+      clientId: trip.clientId,
+      billToSnapshot: { name: "Harbour & Hill Travel (demo)", lines: ["ABTA DEMO1", "GB"] },
+      companySnapshot: { name: settings.companyName, address: settings.companyAddress, email: settings.companyEmail, bankDetails: settings.bankDetails },
+      rates: approved.breakdown.rates,
+      totalGbp: built.totalGbp,
+      status: "PAID",
+      issuedAt,
+      dueAt: schedule[schedule.length - 1].dueAt,
+      issuedById: ctx.adminId,
+      lines: { create: built.lines.map((l, i) => ({ ...l, position: i + 1 })) },
+      schedule: { create: schedule },
+      payments: { create: { amountGbp: built.totalGbp, method: "BANK_TRANSFER", provider: "manual", providerReference: "DEMO-TRANSFER-1", receivedAt: ctx.daysFromToday(-5), recordedById: ctx.adminId } },
+    },
+  });
+}
+
+/** Sam's trip: approved by the agency, waiting for staff to issue the invoice and take the deposit (AC6). */
+async function seedAwaitingInvoiceTrip(prisma: PrismaClient, ctx: Ctx, clientId: string) {
+  const trip = await prisma.trip.create({
+    data: {
+      clientId,
+      agencyId: (await prisma.client.findUniqueOrThrow({ where: { id: clientId }, select: { agencyId: true } })).agencyId,
+      name: "Autumn reset week",
+      startDate: ctx.daysFromToday(70),
+      endDate: ctx.daysFromToday(76),
+      travellers: 1,
+      arrivalTime: "08:00",
+      departureTime: "20:00",
+      packageVariants: ["MALE"],
+      status: "AWAITING_PAYMENT",
+      itinerary: { create: { confirmedAt: ctx.daysFromToday(-1) } },
+      requirements: { create: { summary: "The health check and a quiet week.", pace: "RELAXED", interests: ["nature"] } },
+    },
+    include: { itinerary: true },
+  });
+  await placeSeedHealthDays(prisma, trip);
+  await prisma.agencyPrice.create({ data: { tripId: trip.id, agencyId: trip.agencyId!, sellPriceGbp: 2600 } });
+  await approveSeedTrip(prisma, trip.id, "MALE", ctx.daysFromToday(-1), 2600);
 }
 
 /**

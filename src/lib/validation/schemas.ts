@@ -120,6 +120,8 @@ export const vendorSchema = z.object({
   notes: optionalText(2000),
   bookingEmail: optionalEmail,
   cancellationTerms: optionalText(2000),
+  freeCancellationHours: optionalInt("Free cancellation", 0, 8760),
+  lateCancellationChargePercent: optionalInt("Late cancellation charge", 0, 100),
 });
 
 // --- branch / practitioner ---------------------------------------------------
@@ -765,4 +767,39 @@ export const bookingReplySchema = z.object({
 export const milestoneSchema = z.object({
   milestone: z.enum(["ARRIVED", "HEALTH_DAY_DONE", "CONSULTATION_DONE", "DEPARTED"]),
   healthDay: z.coerce.number().int().min(1).max(3).optional(),
+});
+
+// --- AC6: invoices and payments ----------------------------------------------
+
+/** Pounds with at most two decimals, above zero. */
+const amountGbp = z
+  .string()
+  .trim()
+  .regex(/^\d{1,7}(\.\d{1,2})?$/, "Enter an amount in pounds, like 450 or 450.50.")
+  .refine((v) => Number(v) > 0, "Enter an amount above zero.");
+
+export const paymentSchema = z.object({
+  amountGbp,
+  method: z.enum(["BANK_TRANSFER", "CARD", "OTHER"]),
+  receivedOn: requiredDate("date received"),
+  reference: z.string().trim().max(100).optional().transform((v) => v || null),
+});
+
+export const moneyOutSchema = z.object({
+  kind: z.enum(["VENDOR_PAYMENT", "REFUND"]),
+  vendorId: z.string().trim().max(50).optional().transform((v) => v || null),
+  amountGbp,
+  paidOn: requiredDate("date paid"),
+  reference: z.string().trim().max(100).optional().transform((v) => v || null),
+});
+
+export const billingSettingsSchema = z.object({
+  depositPercent: z.coerce.number().int("Use a whole number.").min(0).max(100),
+  balanceWeeksBeforeTravel: z.coerce.number().int("Use a whole number.").min(0).max(52),
+  invoicePrefix: z.string().trim().regex(/^[A-Z]{2,6}$/, "Two to six capital letters, like AAL."),
+  companyName: requiredText("Company name", 200),
+  companyAddress: requiredText("Address", 500),
+  companyEmail: z.string().trim().email("Enter a valid email address.").max(200),
+  bankDetails: requiredText("Bank details", 1000),
+  status: z.enum(["ASSUMED", "CONFIRMED"]),
 });

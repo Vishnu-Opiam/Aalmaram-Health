@@ -254,8 +254,11 @@ test("golden path: trip → health core → client builds → confirm", async ({
   await test.step("staff assign a case manager and start booking", async () => {
     await page.getByLabel("Case manager").selectOption({ label: "Priya Menon (demo admin)" });
     await clickAndSettle(page, page.getByRole("button", { name: "Save team" }));
+    // This legacy direct trip has no proposal to invoice, so an admin lets booking start without the deposit.
     page.once("dialog", (d) => d.accept());
-    await clickAndSettle(page, page.getByRole("button", { name: "Payment received: start booking" }));
+    await clickAndSettle(page, page.getByRole("button", { name: "Start booking without the deposit" }));
+    page.once("dialog", (d) => d.accept());
+    await clickAndSettle(page, page.getByRole("button", { name: "Start booking", exact: true }));
     await expect(page.getByText(/Booking started\. 0 of \d+ confirmed/)).toBeVisible();
   });
 
