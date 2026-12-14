@@ -8,6 +8,7 @@
  */
 import type { PrismaClient } from "@prisma/client";
 import { AGREEMENT_VERSION } from "../src/domain/agencies/agreement";
+import { planHealthDays, type HealthDayInput } from "../src/domain/health-check/schedule";
 
 type Ctx = { adminId: string; passwordHash: string | null; daysFromToday: (offset: number) => Date };
 
@@ -70,7 +71,16 @@ export async function seedAgencies(prisma: PrismaClient, ctx: Ctx) {
   const priya = await prisma.client.upsert({
     where: { email: "priya.shah@example.com" },
     update: {},
-    create: { name: "Priya Shah (demo traveller)", email: "priya.shah@example.com", phone: "+44 20 0000 0001", country: "United Kingdom", status: "PLANNING", ...agencyClient(harbour.id) },
+    create: {
+      name: "Priya Shah (demo traveller)",
+      email: "priya.shah@example.com",
+      phone: "+44 20 0000 0001",
+      country: "United Kingdom",
+      status: "PLANNING",
+      sex: "FEMALE",
+      ageBand: "50–59",
+      ...agencyClient(harbour.id),
+    },
   });
   const george = await prisma.client.upsert({
     where: { email: "george.hall@example.com" },
@@ -87,7 +97,7 @@ export async function seedAgencies(prisma: PrismaClient, ctx: Ctx) {
     console.log("  agencies: trips already seeded, skipping");
     return;
   }
-  await prisma.trip.create({
+  const priyaTrip = await prisma.trip.create({
     data: {
       clientId: priya.id,
       agencyId: harbour.id,
@@ -95,10 +105,15 @@ export async function seedAgencies(prisma: PrismaClient, ctx: Ctx) {
       startDate: ctx.daysFromToday(60),
       endDate: ctx.daysFromToday(66),
       travellers: 1,
+      arrivalTime: "07:30",
+      departureTime: "22:30",
+      packageVariants: ["FEMALE"],
       itinerary: { create: {} },
       requirements: { create: { summary: "A health check, then history and food in Fort Kochi.", pace: "RELAXED", interests: ["history", "food"] } },
     },
+    include: { itinerary: true },
   });
+  await seedAgencyPlan(prisma, priyaTrip, harbour.id);
   // Finished trip: George's contact details are held by the agency again.
   await prisma.trip.create({
     data: {
@@ -113,4 +128,44 @@ export async function seedAgencies(prisma: PrismaClient, ctx: Ctx) {
     },
   });
   console.log("  agencies: 2 (Harbour & Hill active, Northlight onboarding), 3 travellers, 2 trips");
+}
+
+/**
+ * Priya's week as an agency would build it (AC4): the health days placed by
+ * the scheduler, an own-supplier stay and a selling price. No proposal is
+ * seeded: its link exists only when an agency shares it.
+ */
+async function seedAgencyPlan(
+  prisma: PrismaClient,
+  trip: { id: string; startDate: Date; endDate: Date; departureTime: string | null; itinerary: { id: string } | null },
+  agencyId: string,
+) {
+  const pkg = await prisma.healthCheckPackage.findFirst({ include: { healthDayPlans: { orderBy: { dayNumber: "asc" } } } });
+  if (!pkg || !trip.itinerary) return;
+  const days: HealthDayInput[] = pkg.healthDayPlans.map((d) => ({ dayNumber: d.dayNumber, title: d.title, items: d.items as HealthDayInput["items"] }));
+  const plan = planHealthDays({ startDate: trip.startDate, endDate: trip.endDate, departureTime: trip.departureTime, days });
+  if (!plan.ok) return;
+  const components = await prisma.component.findMany({ where: { kind: "HEALTH_CHECK" }, include: { vendor: { include: { branches: true } } } });
+  for (const block of plan.blocks) {
+    const c = components.find((x) => x.name === block.component);
+    if (!c) continue;
+    await prisma.itineraryItem.create({
+      data: {
+        itineraryId: trip.itinerary.id,
+        componentId: c.id,
+        branchId: c.vendor.branches.length === 1 ? c.vendor.branches[0].id : null,
+        startsAt: block.startsAt,
+        addedBy: "TEAM",
+        source: "PACKAGE",
+        clientFacingNotes: block.fasting ? `${block.place}. Nothing to eat beforehand; water is fine.` : block.place,
+        price: c.price,
+        currency: c.currency,
+      },
+    });
+  }
+  await prisma.trip.update({ where: { id: trip.id }, data: { healthStartDate: plan.healthStart } });
+  await prisma.agencySupplierLine.create({
+    data: { tripId: trip.id, day: trip.startDate, time: "10:00", name: "Stay: Harbourside Heritage Rooms (demo), 6 nights", description: "Sea-view room, breakfast included.", costGbp: 690 },
+  });
+  await prisma.agencyPrice.create({ data: { tripId: trip.id, agencyId, sellPriceGbp: 2950 } });
 }

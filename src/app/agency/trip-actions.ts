@@ -5,6 +5,7 @@ import { validation } from "@/lib/errors";
 import { refreshUrl } from "@/lib/refresh-url";
 import { ACTIVITY_ACTIONS, logActivity } from "@/lib/services/activity-log";
 import { addBlock, moveBlock, removeBlock } from "@/lib/services/itinerary-blocks";
+import { draftAgencyWeek, keepAgencySuggestions } from "@/lib/services/ai-planning";
 import {
   addSupplierLine,
   approveProposal,
@@ -164,5 +165,26 @@ export async function agencyRemoveBlockAction(_prev: FormState, formData: FormDa
     const { tripId } = await removeBlock({ ...input, scope: { kind: "agency", agencyId: user.agency.id } });
     await logActivity({ action: ACTIVITY_ACTIONS.BLOCK_REMOVED, entityType: "Trip", entityId: tripId, ...auditFields(user), metadata: { blockId: input.blockId } });
     return successState("Removed.", tripUrl(tripId, "#itinerary"));
+  });
+}
+
+// ------------------------------------------------------------------ AI draft (AC4.4)
+
+export async function draftWeekAction(tripId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("agency.draft_week", formData, async () => {
+    const user = await requireAgencyUser();
+    const { added } = await draftAgencyWeek(tripId, user.agency.id);
+    return successState(
+      added > 0 ? `${added} suggestions added. Keep or remove each one.` : "Nothing new fits the free days.",
+      tripUrl(tripId, "#itinerary"),
+    );
+  });
+}
+
+export async function keepSuggestionsAction(tripId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("agency.keep_suggestions", formData, async () => {
+    const user = await requireAgencyUser();
+    const kept = await keepAgencySuggestions(tripId, user.agency.id);
+    return successState(`${kept} suggestions kept.`, tripUrl(tripId, "#itinerary"));
   });
 }

@@ -5,8 +5,11 @@ import { generateStructured } from "@/lib/ai";
 import * as requirementsPrompt from "@/lib/ai/prompts/requirements";
 import * as draftPrompt from "@/lib/ai/prompts/itinerary-draft";
 import * as chatPrompt from "@/lib/ai/prompts/client-chat";
+import * as weekPrompt from "@/lib/ai/prompts/week-draft";
 import { heuristicRequirements, requirementsDraftSchema } from "@/domain/ai/extraction";
 import {
+  candidateComponents,
+  weekDraftInput,
   draftPicksSchema,
   draftPlan,
   freeGaps,
@@ -57,6 +60,7 @@ async function loadPlanningContext(tripId: string, scope: BlockScope) {
                 id: true,
                 startsAt: true,
                 addedBy: true,
+                source: true,
                 componentId: true,
                 component: { select: { durationMinutes: true, recoveryTimeMinutes: true, catalogue: { select: { moduleId: true } } } },
               },
@@ -228,6 +232,12 @@ export async function draftItinerary(tripId: string, actor: Actor) {
   // Anything the model invented (unknown ids, clashes, outside the day) is dropped.
   let picks = validatePicks(data.picks, input);
   if (picks.length === 0) picks = validatePicks(proposal, input);
+  const result = await writeAiPicks(ctx, picks);
+  return { ...result, trip: ctx.trip };
+}
+
+/** Replaces earlier AI suggestions with these picks, all labelled "Suggested". */
+async function writeAiPicks(ctx: Ctx, picks: ReturnType<typeof validatePicks>) {
   const components = new Map(ctx.components.map((c) => [c.id, c]));
 
   const result = await prisma.$transaction(async (tx) => {
@@ -250,7 +260,62 @@ export async function draftItinerary(tripId: string, actor: Actor) {
     }
     return { removed: removed.count, added: picks.length };
   });
-  return { ...result, trip: ctx.trip };
+  return result;
+}
+
+/**
+ * "Draft the week" for an agency (AC4.4): fills the free days around the
+ * placed health days from the traveller's interests and pace. Everything it
+ * adds is a "Suggested" draft the agency keeps item by item (removing what it
+ * does not want) or all at once; a proposal cannot be shared until it has.
+ */
+export async function draftAgencyWeek(tripId: string, agencyId: string) {
+  const scope = { kind: "agency", agencyId } as const;
+  const ctx = await loadPlanningContext(tripId, scope);
+  assertItineraryEditable(ctx.trip.status, ctx.trip.itinerary.confirmedAt);
+  const healthDays = [
+    ...new Set((ctx.details.itinerary?.items ?? []).filter((i) => i.source === "PACKAGE").map((i) => blockDay(i.startsAt))),
+  ];
+  if (healthDays.length === 0) throw conflict("Place the health days first; the week is drafted around them.");
+
+  const interests = ctx.details.requirements?.interests ?? [];
+  const input = weekDraftInput(plannerInput(ctx, { excludeAi: true }), {
+    healthDays,
+    arrivalDay: toDateInputValue(ctx.trip.startDate),
+    interests,
+  });
+  const proposal = draftPlan(input).map((p) => ({ componentId: p.componentId, day: p.day, time: minutesToTime(p.start), reason: p.reason }));
+
+  const { data } = await generateStructured({
+    task: "ITINERARY_DRAFT",
+    schema: draftPicksSchema,
+    system: weekPrompt.SYSTEM,
+    prompt: weekPrompt.buildPrompt({
+      pace: input.pace,
+      interests,
+      avoid: input.avoid,
+      gaps: input.days.map((day) => ({ day, free: freeGaps(day, input.existing).map((g) => `${minutesToTime(g.start)}-${minutesToTime(g.end)}`) })),
+      candidates: candidateComponents(input),
+      proposal,
+    }),
+    promptVersion: weekPrompt.PROMPT_VERSION,
+    model: "reasoning",
+    fake: () => ({ picks: proposal }),
+    logOutput: (d) => ({ picks: d.picks.length }),
+    entity: { type: "Trip", id: ctx.trip.id },
+  });
+
+  let picks = validatePicks(data.picks, input);
+  if (picks.length === 0) picks = validatePicks(proposal, input);
+  return writeAiPicks(ctx, picks);
+}
+
+/** The agency keeps every remaining suggestion in one action: they become its own items. */
+export async function keepAgencySuggestions(tripId: string, agencyId: string) {
+  const trip = await loadTripForMutation(tripId, { kind: "agency", agencyId });
+  assertItineraryEditable(trip.status, trip.itinerary.confirmedAt);
+  const kept = await prisma.itineraryItem.updateMany({ where: { itineraryId: trip.itinerary.id, addedBy: "AI" }, data: { addedBy: "AGENCY" } });
+  return kept.count;
 }
 
 // ---------------------------------------------------------------------------

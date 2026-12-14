@@ -201,7 +201,16 @@ describe("client portal authorization (integration)", () => {
       data: { name: "PRIVATE-AGENCY (demo)", slug: "private-agency-demo", clientFacingName: "Agency", notes: "PRIVATE-AGENCY-NOTE" },
     });
     await prisma.client.update({ where: { id: client.id }, data: { ownerChannel: "AGENCY", agencyId: agency.id } });
-    await prisma.trip.update({ where: { id: trip.id }, data: { agencyId: agency.id } });
+    await prisma.trip.update({
+      where: { id: trip.id },
+      data: { agencyId: agency.id, stayNotes: "PRIVATE-STAY", packageVariants: ["FEMALE"] },
+    });
+    // AC4 agency-only money: own-supplier costs, selling price and frozen quotes.
+    await prisma.agencySupplierLine.create({ data: { tripId: trip.id, day: trip.startDate, name: "PRIVATE-SUPPLIER", costGbp: "987.65" } });
+    await prisma.agencyPrice.create({ data: { tripId: trip.id, agencyId: agency.id, sellPriceGbp: "4321.09" } });
+    await prisma.tripQuote.create({
+      data: { tripId: trip.id, version: 1, travellers: 1, variants: ["FEMALE"], partnerCostGbp: "555.09", feeGbp: "432.10", addOnsCostGbp: "0", supplierCostGbp: "987.65", totalCostGbp: "987.19" },
+    });
     const views = [
       await loadBuilderTrip(trip.id, { kind: "client", clientId: client.id }),
       await loadPortalTrips(client.id),
@@ -212,6 +221,9 @@ describe("client portal authorization (integration)", () => {
       expect(serialised).not.toContain("ownerChannel");
       expect(serialised).not.toContain("marketingOptIn");
       expect(serialised).not.toContain("agencyId");
+      for (const internal of ["PRIVATE-SUPPLIER", "987.65", "4321.09", "555.09", "432.10", "sellPriceGbp", "costGbp", "feeGbp", "packageVariants"]) {
+        expect(serialised).not.toContain(internal);
+      }
     }
   });
 

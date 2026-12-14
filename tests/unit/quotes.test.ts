@@ -73,3 +73,61 @@ describe("proposal status", () => {
     expect(proposalMayMove("APPROVED", "WITHDRAWN")).toBe(false);
   });
 });
+
+import { draftPlan, weekDraftInput, type PlannerInput } from "@/domain/ai/planner";
+import { buildPrompt, SYSTEM } from "@/lib/ai/prompts/week-draft";
+import { findMedicalClaims } from "@/domain/ai/safety";
+
+describe("agency week draft", () => {
+  const comp = (id: string, moduleName: string, tags: string[] = []) => ({
+    id,
+    name: id,
+    moduleId: moduleName,
+    moduleName,
+    catalogueName: "Any",
+    tags,
+    durationMinutes: 120,
+    recoveryMinutes: null,
+  });
+  const base: PlannerInput = {
+    days: ["2027-02-01", "2027-02-02", "2027-02-03", "2027-02-04", "2027-02-05", "2027-02-06"],
+    existing: [],
+    components: [
+      comp("Fort walk", "Heritage & Culture", ["history"]),
+      comp("Backwater cruise", "Heritage & Culture", ["backwaters"]),
+      comp("Cardiology consult", "Health & Medical"),
+      comp("Abhyanga massage", "Wellness & Spa"),
+    ],
+    targetMix: [{ moduleId: "Health & Medical", percent: 100 }],
+    pace: "RELAXED",
+    mustHaves: [],
+    avoid: [],
+  };
+  const input = weekDraftInput(base, {
+    arrivalDay: "2027-02-01",
+    healthDays: ["2027-02-02", "2027-02-03", "2027-02-04"],
+    interests: ["backwaters"],
+  });
+
+  it("fills only free days, never arrival or health days, and offers nothing clinical", () => {
+    expect(input.days).toEqual(["2027-02-05", "2027-02-06"]);
+    expect(input.components.map((c) => c.id)).not.toContain("Cardiology consult");
+    const picks = draftPlan(input);
+    expect(picks.length).toBeGreaterThan(0);
+    for (const p of picks) {
+      expect(input.days).toContain(p.day);
+      expect(p.componentId).not.toBe("Cardiology consult");
+    }
+  });
+
+  it("leads with the traveller's interests", () => {
+    expect(draftPlan(input)[0]).toMatchObject({ componentId: "Backwater cruise", day: "2027-02-05" });
+  });
+
+  it("asks the model for no medical claims and makes none in its own reasons", () => {
+    expect(SYSTEM).toMatch(/never mention medical benefits/i);
+    const prompt = buildPrompt({ pace: "RELAXED", interests: ["backwaters"], avoid: [], gaps: [], candidates: input.components, proposal: [] });
+    expect(prompt).not.toMatch(/Cardiology/);
+    for (const p of draftPlan(input)) expect(findMedicalClaims(p.reason)).toEqual([]);
+  });
+});

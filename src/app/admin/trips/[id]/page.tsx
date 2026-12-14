@@ -12,6 +12,11 @@ import {
 import { ActionButton } from "@/components/admin/action-button";
 import { TripStatusBadge } from "@/components/admin/status-badges";
 import { ItineraryBuilder } from "@/components/builder/itinerary-builder";
+import { ShareProposal } from "@/components/agency/share-proposal";
+import { PROPOSAL_STATUS_LABELS } from "@/domain/quotes/labels";
+import { ActionForm } from "@/components/ui/action-form";
+import { Field, Input } from "@/components/ui/primitives";
+import { toDateInputValue } from "@/domain/shared/dates";
 import { loadBuilderTrip, loadLibrary } from "@/domain/trips/queries";
 import { formatDateRange, formatRelative, formatShortDate } from "@/domain/shared/dates";
 import { requireUserPage } from "@/lib/auth/guards";
@@ -22,8 +27,12 @@ import {
   draftItineraryWithAiAction,
   draftRequirementsWithAiAction,
   moveBlockAction,
+  approveProposalStaffAction,
+  placeHealthDaysStaffAction,
   removeBlockAction,
   reopenItineraryAction,
+  shareProposalStaffAction,
+  withdrawProposalStaffAction,
   saveItineraryNotesAction,
   saveRequirementsAction,
   setBookingStatusAction,
@@ -58,6 +67,8 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
         requirements: true,
         conversations: { orderBy: { occurredAt: "desc" }, include: { createdBy: { select: { name: true } } } },
         itinerary: { select: { adminNotes: true, clientNotes: true, report: { select: { status: true } } } },
+        agency: { select: { name: true } },
+        proposals: { orderBy: { sentAt: "desc" }, take: 5, select: { id: true, status: true, sentAt: true, viewedAt: true, quote: { select: { version: true } } } },
       },
     }),
     loadBuilderTrip(id, { kind: "staff" }),
@@ -146,6 +157,62 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
         </section>
 
         <aside className="space-y-6">
+          <Card id="proposal">
+            <CardHeader
+              title="Proposal"
+              description={
+                trip.agency
+                  ? `${trip.agency.name} shares and approves this traveller's proposal.`
+                  : "A page with the plan and the price, shared by a link you send. The client confirms there; you approve."
+              }
+            />
+            <div className="space-y-3 p-5 text-sm">
+              {trip.proposals.length === 0 && <p className="text-ink-500">None shared yet.</p>}
+              {trip.proposals.map((p) => (
+                <div key={p.id} className="flex flex-wrap items-center justify-between gap-2">
+                  <span>
+                    v{p.quote.version} · {PROPOSAL_STATUS_LABELS[p.status]}
+                    <span className="text-ink-500"> · {formatRelative(p.sentAt)}</span>
+                  </span>
+                  {!trip.agency && (
+                    <span className="flex gap-2">
+                      {p.status === "CONFIRMED" && (
+                        <ActionButton
+                          action={approveProposalStaffAction.bind(null, p.id, trip.id)}
+                          fields={{}}
+                          variant="primary"
+                          confirm="Approve? The itinerary locks and the trip moves to payment."
+                        >
+                          Approve
+                        </ActionButton>
+                      )}
+                      {(p.status === "SENT" || p.status === "CONFIRMED") && (
+                        <ActionButton action={withdrawProposalStaffAction.bind(null, p.id, trip.id)} fields={{}} variant="ghost">
+                          Withdraw
+                        </ActionButton>
+                      )}
+                    </span>
+                  )}
+                </div>
+              ))}
+              {builder.editable && (
+                <ActionForm
+                  action={placeHealthDaysStaffAction.bind(null, trip.id)}
+                  submitLabel={trip.healthStartDate ? "Move health days" : "Place health days"}
+                  variant="secondary"
+                  size="sm"
+                  className="flex flex-wrap items-end gap-3 border-t border-sand-200 pt-3"
+                >
+                  <Field label="Health day 1" htmlFor="healthStart" hint="Never arrival day; the scheduler checks the flight.">
+                    <Input id="healthStart" name="healthStart" type="date" defaultValue={toDateInputValue(trip.healthStartDate)} required />
+                  </Field>
+                </ActionForm>
+              )}
+              {!trip.agency && builder.editable && (
+                <ShareProposal action={shareProposalStaffAction.bind(null, trip.id)} label="Share proposal" />
+              )}
+            </div>
+          </Card>
           <Card id="requirements">
             <CardHeader
               title="Requirements"

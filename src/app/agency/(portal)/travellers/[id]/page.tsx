@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { AppLink as Link, Card, CardHeader, DescriptionList, EmptyState, PageHeader } from "@/components/ui/primitives";
+import { AppLink as Link, ButtonLink, Card, CardHeader, DescriptionList, EmptyState, PageHeader } from "@/components/ui/primitives";
 import { formatDateRange } from "@/domain/shared/dates";
 import { requireAgencyPage } from "@/lib/auth/guards";
 import { AppError } from "@/lib/errors";
@@ -22,6 +22,7 @@ export default async function TravellerPage({ params }: { params: Promise<{ id: 
       <PageHeader
         eyebrow={<Link href="/agency/travellers" className="hover:underline">Travellers</Link>}
         title={client.name}
+        actions={<ButtonLink href={`/agency/trips/new?traveller=${client.id}`}>Plan a trip</ButtonLink>}
       />
       <Card className="p-5">
         <DescriptionList
@@ -40,7 +41,9 @@ export default async function TravellerPage({ params }: { params: Promise<{ id: 
           <ul className="divide-y divide-sand-200">
             {client.trips.map((t) => (
               <li key={t.id} className="flex flex-wrap justify-between gap-2 px-5 py-3 text-sm">
-                <span className="font-medium text-ink-900">{t.name}</span>
+                <Link href={`/agency/trips/${t.id}`} className="font-medium text-ink-900 hover:underline">
+                  {t.name}
+                </Link>
                 <span className="tabular-nums text-ink-600">{formatDateRange(t.startDate, t.endDate)}</span>
               </li>
             ))}

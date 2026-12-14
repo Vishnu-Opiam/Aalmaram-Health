@@ -10,7 +10,7 @@ import { confirmItinerary } from "@/lib/services/itinerary-blocks";
 import { currentFxRates, feeInForce, healthDaysOf, loadPackage } from "@/lib/services/health-check-package";
 import { sendProposalConfirmedNotice } from "@/lib/services/notifications";
 import { planHealthDays } from "@/domain/health-check/schedule";
-import { priceInForce } from "@/domain/health-check/pricing";
+import { isPublishable, priceInForce } from "@/domain/health-check/pricing";
 import { computeQuote, defaultVariants, type Quote } from "@/domain/quotes/quote";
 import { PROPOSAL_TERMS_VERSION, PROPOSAL_TTL_HOURS, proposalMayMove } from "@/domain/quotes/proposal";
 import { assertItineraryEditable } from "@/domain/trips/status";
@@ -272,7 +272,10 @@ export async function setAgencyPrice(tripId: string, input: { sellPriceGbp: numb
  * The live price of a trip, computed from today's package prices, fee and
  * exchange rates. Agency and staff only: never sent to a traveller page.
  */
-export async function liveQuote(tripId: string, actor: TripActor): Promise<Quote & { variants: PackageVariant[] }> {
+export async function liveQuote(
+  tripId: string,
+  actor: TripActor,
+): Promise<Quote & { variants: PackageVariant[]; assumed: boolean; direct: boolean }> {
   const trip = await loadTrip(tripId, actor);
   const [pkg, fee, fx, items, lines, price] = await Promise.all([
     loadPackage(),
@@ -285,9 +288,12 @@ export async function liveQuote(tripId: string, actor: TripActor): Promise<Quote
 
   const variants = defaultVariants(trip.travellers, trip.client.sex, trip.packageVariants);
   const partnerCostGbp: Partial<Record<PackageVariant, Prisma.Decimal>> = {};
+  let assumed = fee ? !isPublishable(fee.status) : false;
   for (const v of ["CORE", "MALE", "FEMALE"] as const) {
     const row = pkg ? priceInForce(pkg.prices, v) : null;
-    if (row) partnerCostGbp[v] = row.partnerCostGbp;
+    if (!row) continue;
+    partnerCostGbp[v] = row.partnerCostGbp;
+    if (variants.includes(v) && !isPublishable(row.status)) assumed = true;
   }
   const quote = computeQuote({
     variants,
@@ -299,7 +305,7 @@ export async function liveQuote(tripId: string, actor: TripActor): Promise<Quote
     sellPriceGbp: price?.sellPriceGbp ?? null,
   });
   if (!fee) quote.problems.push("Aal Care's fee is not set yet. Please contact Aal Care.");
-  return { ...quote, variants };
+  return { ...quote, variants, assumed, direct: trip.agencyId === null };
 }
 
 // ------------------------------------------------------------------ proposals
@@ -313,14 +319,19 @@ export type SharedProposal = { proposalId: string; link: string };
  */
 export async function shareProposal(tripId: string, actor: TripActor): Promise<SharedProposal> {
   const trip = await loadEditableTrip(tripId, actor);
-  const [healthBlocks, quote, price] = await Promise.all([
+  const [healthBlocks, suggestions, quote, price] = await Promise.all([
     prisma.itineraryItem.count({ where: { itineraryId: trip.itinerary.id, source: "PACKAGE" } }),
+    prisma.itineraryItem.count({ where: { itineraryId: trip.itinerary.id, addedBy: "AI" } }),
     liveQuote(trip.id, actor),
     prisma.agencyPrice.findUnique({ where: { tripId: trip.id }, select: { sellPriceGbp: true } }),
   ]);
   if (healthBlocks === 0) throw conflict("Place the health days before sharing the proposal.");
+  // AI output is a draft: a person keeps or removes every suggestion first.
+  if (suggestions > 0) throw conflict("Keep or remove the suggested items before sharing the proposal.");
   if (quote.problems.length > 0) throw conflict(quote.problems[0]);
   if (trip.agencyId && !price) throw conflict("Set your selling price before sharing the proposal.");
+  // A direct traveller's proposal shows our price, so it must be a confirmed one.
+  if (!trip.agencyId && quote.assumed) throw conflict("The package price or fee is still a planning figure. Confirm it before sharing a proposal.");
 
   const fx = await currentFxRates();
   const { token, hash, expiresAt } = newAccessToken(PROPOSAL_TTL_HOURS);
@@ -379,6 +390,14 @@ async function findOpenProposal(token: string) {
   });
   if (!proposal || proposal.status === "WITHDRAWN" || proposal.expiresAt < new Date()) return null;
   return proposal;
+}
+
+/** The agency behind an open proposal link, so its logo can be shown there. */
+export async function proposalAgencyId(token: string): Promise<string | null> {
+  const proposal = await findOpenProposal(token);
+  if (!proposal) return null;
+  const trip = await prisma.trip.findUnique({ where: { id: proposal.tripId }, select: { agencyId: true } });
+  return trip?.agencyId ?? null;
 }
 
 /**

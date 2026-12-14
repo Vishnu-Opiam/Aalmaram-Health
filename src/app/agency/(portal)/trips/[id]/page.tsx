@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Sparkles } from "lucide-react";
 import { ActionButton } from "@/components/admin/action-button";
 import { ShareProposal } from "@/components/agency/share-proposal";
 import { ItineraryBuilder } from "@/components/builder/itinerary-builder";
@@ -37,6 +38,8 @@ import {
   agencyMoveBlockAction,
   agencyRemoveBlockAction,
   approveProposalAction,
+  draftWeekAction,
+  keepSuggestionsAction,
   placeHealthDaysAction,
   removeSupplierLineAction,
   setAgencyPriceAction,
@@ -90,6 +93,7 @@ export default async function AgencyTripPage({ params }: { params: Promise<{ id:
     : null;
   const open = trip.proposals.find((p) => p.status === "SENT" || p.status === "CONFIRMED") ?? null;
   const stage = agencyTripStage(trip.status, open?.status ?? null, trip.healthStartDate !== null);
+  const suggested = builder.days.reduce((n, d) => n + d.blocks.filter((b) => b.addedBy === "AI").length, 0);
   const tripDays = Array.from({ length: builder.days.length }, (_, i) => toDateInputValue(addDays(trip.startDate, i)));
 
   return (
@@ -168,11 +172,44 @@ export default async function AgencyTripPage({ params }: { params: Promise<{ id:
       </Card>
 
       <section id="itinerary" className="scroll-mt-6 space-y-3">
-        <h2 className="text-base font-semibold text-ink-900">The plan</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-base font-semibold text-ink-900">The plan</h2>
+          {editable && trip.healthStartDate && (
+            <span className="flex flex-wrap gap-2">
+              {suggested > 0 && (
+                <ActionButton action={keepSuggestionsAction.bind(null, trip.id)} fields={{}} variant="primary">
+                  Keep all {suggested} suggestions
+                </ActionButton>
+              )}
+              <ActionButton
+                action={draftWeekAction.bind(null, trip.id)}
+                fields={{}}
+                pendingLabel="Drafting…"
+                confirm={suggested > 0 ? "Replace the current suggestions with a new draft?" : undefined}
+              >
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Draft the free days (AI)
+              </ActionButton>
+            </span>
+          )}
+        </div>
+        {suggested > 0 && (
+          <p className="text-xs text-ink-500">
+            Items marked Suggested are a draft: remove the ones you do not want, then keep the rest.
+          </p>
+        )}
         <ItineraryBuilder
           trip={builder}
           library={library}
           variant="staff"
+          hint="Press + to add from the vetted catalogue, drag a block to another day, or use “Change time”. The health days stay where the package placed them."
+          totalNote={
+            <p key="total" className="text-sm text-ink-700">
+              Trip costs you <strong className="tabular-nums">{formatGbp(quote.allInCostGbp, { pence: true })}</strong>.{" "}
+              <a href="#pricing" className="underline">
+                See pricing
+              </a>
+            </p>
+          }
           actions={{ add: agencyAddBlockAction, move: agencyMoveBlockAction, remove: agencyRemoveBlockAction }}
         />
       </section>
@@ -246,6 +283,12 @@ export default async function AgencyTripPage({ params }: { params: Promise<{ id:
       <Card id="pricing" className="scroll-mt-6">
         <CardHeader title="Pricing" description="Only your agency sees this. The traveller sees your selling price, or none." />
         <div className="space-y-5 p-5">
+          {quote.assumed && (
+            <Alert tone="info">
+              Clinic prices are planning figures until the clinic confirms its international price. Your proposal shows only
+              your own selling price.
+            </Alert>
+          )}
           {quote.problems.length > 0 && (
             <Alert tone="warning">
               <ul className="list-disc space-y-0.5 pl-4">

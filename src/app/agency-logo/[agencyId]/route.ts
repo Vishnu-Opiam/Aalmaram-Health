@@ -1,15 +1,18 @@
 import { prisma } from "@/lib/db";
 import { getCurrentAgencyUser, getCurrentClient, getCurrentUser } from "@/lib/auth/guards";
 import { getObject } from "@/lib/storage";
+import { proposalAgencyId } from "@/lib/services/agency-trips";
 
 /**
  * An agency's logo, from the private store. Shown to Aal Care staff, the
- * agency's own users and its travellers; anyone else gets a 404, so the route
+ * agency's own users, its travellers and anyone holding an open proposal link
+ * of that agency (`?proposal=<token>`); anyone else gets a 404, so the route
  * does not reveal which agencies work with us.
  */
-export async function GET(_request: Request, { params }: { params: Promise<{ agencyId: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ agencyId: string }> }) {
   const { agencyId } = await params;
-  const allowed = await mayView(agencyId);
+  const token = new URL(request.url).searchParams.get("proposal");
+  const allowed = (token !== null && (await proposalAgencyId(token)) === agencyId) || (await mayView(agencyId));
   const agency = allowed ? await prisma.agency.findUnique({ where: { id: agencyId }, select: { logoKey: true } }) : null;
   const file = agency?.logoKey ? await getObject(agency.logoKey) : null;
   if (!file) return new Response("Not found", { status: 404 });

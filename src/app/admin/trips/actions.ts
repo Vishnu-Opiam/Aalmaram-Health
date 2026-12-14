@@ -38,6 +38,8 @@ import {
 } from "@/lib/services/itinerary-blocks";
 import { refreshUrl } from "@/lib/refresh-url";
 import { setBookingStatus } from "@/lib/services/bookings";
+import { approveProposal, placeHealthDays, shareProposal, withdrawProposal } from "@/lib/services/agency-trips";
+import { healthStartSchema } from "@/lib/validation/schemas";
 import { draftItinerary, extractRequirements, suggestionsForSlot } from "@/lib/services/ai-planning";
 
 const STAFF = { kind: "staff" } as const;
@@ -502,5 +504,42 @@ export async function setBookingStatusAction(_prev: FormState, formData: FormDat
       metadata: { blockId: input.blockId, from, to: input.status },
     });
     return successState("Booking updated.", tripUrl(tripId, "#itinerary"));
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Proposals for direct travellers (AC4.7): staff share and approve
+// ---------------------------------------------------------------------------
+
+export async function shareProposalStaffAction(tripId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("trip.proposal_share", formData, async () => {
+    const user = await requireUser();
+    const { link } = await shareProposal(tripId, { kind: "staff", user });
+    return { ...successState("Proposal ready. Copy the link and send it to the client."), data: { link } };
+  });
+}
+
+export async function approveProposalStaffAction(proposalId: string, tripId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("trip.proposal_approve", formData, async () => {
+    const user = await requireUser();
+    await approveProposal(proposalId, { kind: "staff", user });
+    return successState("Approved. The itinerary is locked and the trip is awaiting payment.", tripUrl(tripId));
+  });
+}
+
+export async function withdrawProposalStaffAction(proposalId: string, tripId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("trip.proposal_withdraw", formData, async () => {
+    const user = await requireUser();
+    await withdrawProposal(proposalId, { kind: "staff", user });
+    return successState("Proposal withdrawn.", tripUrl(tripId, "#proposal"));
+  });
+}
+
+export async function placeHealthDaysStaffAction(tripId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("trip.health_days", formData, async () => {
+    const user = await requireUser();
+    const input = parseForm(healthStartSchema, formData);
+    await placeHealthDays(tripId, input.healthStart, { kind: "staff", user });
+    return successState("Health days placed.", tripUrl(tripId, "#itinerary"));
   });
 }

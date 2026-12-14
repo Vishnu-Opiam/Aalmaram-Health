@@ -348,3 +348,28 @@ export function startOnDay(input: PlannerInput, componentId: string, day: string
   const lastEnd = Math.max(DAY_START + 60, ...blocks.filter((b) => b.day === day).map((b) => b.end));
   return Math.min(Math.ceil(lastEnd / 30) * 30, 20 * 60 + 30);
 }
+
+// ---------------------------------------------------------------------------
+// Agency "Draft the week" (AC4.4)
+// ---------------------------------------------------------------------------
+
+/** Clinical services are never suggested: the health days come from the package. */
+export const isClinical = (c: Pick<PlannerComponent, "moduleName">) => /health|medical/i.test(c.moduleName);
+
+/**
+ * The planner input for an agency week: only the days that are neither
+ * arrival day nor a health day are filled, nothing clinical is offered, and
+ * the traveller's interests lead, as must-haves do.
+ */
+export function weekDraftInput(base: PlannerInput, opts: { healthDays: string[]; arrivalDay: string; interests: string[] }): PlannerInput {
+  const blocked = new Set([...opts.healthDays, opts.arrivalDay]);
+  const mustHaves = [...new Set([...base.mustHaves, ...opts.interests.map((i) => i.trim()).filter(Boolean)])];
+  return {
+    ...base,
+    days: base.days.filter((d) => !blocked.has(d)),
+    components: base.components.filter((c) => !isClinical(c)),
+    // The old module mix is retired for agency trips; balance across what is offered.
+    targetMix: [],
+    mustHaves,
+  };
+}

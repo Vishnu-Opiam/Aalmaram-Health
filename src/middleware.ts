@@ -14,17 +14,19 @@ export function middleware(request: NextRequest) {
   const response = NextResponse.next();
   const { pathname } = request.nextUrl;
 
-  if (pathname.startsWith("/admin") || pathname.startsWith("/trip") || pathname.startsWith("/agency")) {
+  if (["/admin", "/trip", "/agency", "/proposal"].some((p) => pathname.startsWith(p))) {
     response.headers.set(
       "Cache-Control",
       "no-store, no-cache, must-revalidate, private",
     );
     response.headers.set("Pragma", "no-cache");
   }
+  // A proposal link is its own key: never leak it to another site as a referrer.
+  if (pathname.startsWith("/proposal")) response.headers.set("Referrer-Policy", "no-referrer");
 
   return response;
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/trip/:path*", "/agency/:path*"],
+  matcher: ["/admin/:path*", "/trip/:path*", "/agency/:path*", "/proposal/:path*"],
 };

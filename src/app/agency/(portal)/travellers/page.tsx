@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AppLink as Link, Card, EmptyState, PageHeader, Table, Td, Th, Tr } from "@/components/ui/primitives";
+import { AppLink as Link, ButtonLink, Card, EmptyState, PageHeader, Table, Td, Th, Tr } from "@/components/ui/primitives";
 import { requireAgencyPage } from "@/lib/auth/guards";
 import { agencyScope } from "@/lib/services/agency-scope";
 
@@ -10,7 +10,9 @@ export default async function TravellersPage() {
   const clients = await agencyScope(user).clients();
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={user.agency.name} title="Travellers" description="Only your agency's travellers appear here." />
+      <PageHeader eyebrow={user.agency.name} title="Travellers" description="Only your agency's travellers appear here."
+        actions={<ButtonLink href="/agency/travellers/new">Add a traveller</ButtonLink>}
+      />
       <Card>
         {clients.length === 0 ? (
           <EmptyState title="No travellers yet" description="Travellers you add for a health check trip will appear here." />
