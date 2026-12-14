@@ -15,6 +15,7 @@ import { seedClientsAndTrips } from "./seed-trips";
 import { seedFeed } from "./seed-feed";
 import { seedPackage } from "./seed-package";
 import { seedWeekTemplates } from "./seed-weeks";
+import { seedAgencies } from "./seed-agencies";
 
 const prisma = new PrismaClient();
 
@@ -64,7 +65,7 @@ async function main() {
         email: DEMO_EMAIL,
         name: "Priya Menon (demo admin)",
         passwordHash,
-        roles: ["ADMIN", "RELATIONSHIP_MANAGER"],
+        roles: ["ADMIN", "CASE_MANAGER"],
       },
     });
   }
@@ -154,9 +155,13 @@ async function main() {
 
   // --------------------------------------------------- clients and trips
   await seedClientsAndTrips(prisma, { adminId: admin.id, adminName: admin.name, passwordHash, daysFromToday });
+  await seedAgencies(prisma, { adminId: admin.id, passwordHash, daysFromToday });
 
   console.log("\nDone.");
-  if (!CONTENT_ONLY) console.log(`Sign in at /login with ${DEMO_EMAIL} / ${DEMO_PASSWORD}`);
+  if (!CONTENT_ONLY) {
+    console.log(`Sign in at /login with ${DEMO_EMAIL} / ${DEMO_PASSWORD}`);
+    console.log(`Agency portal: /agency/sign-in with owner@harbourhill.test (same password)`);
+  }
 }
 
 main()

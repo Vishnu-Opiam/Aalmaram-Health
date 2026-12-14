@@ -142,7 +142,7 @@ function Summary({ trip, big }: { trip: BuilderTrip; big: boolean }) {
       {!trip.editable && (
         <p className={cn("mt-3 flex items-center gap-2 text-ink-600", big ? "text-[15px]" : "text-xs")}>
           <Lock className="h-4 w-4 text-brass-500" aria-hidden="true" />
-          Confirmed and locked. Changes now go through the relationship manager.
+          Confirmed and locked. Changes now go through the case manager.
         </p>
       )}
     </div>

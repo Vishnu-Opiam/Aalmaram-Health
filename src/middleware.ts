@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * Every response under /admin and /trip carries client data - intake notes,
+ * Every response under /admin, /agency and /trip carries client data - intake notes,
  * proposals, the What-to-Expect report. None of it may be written to a shared
  * or intermediary cache, and a back-button press after sign-out must not
  * redisplay it from the browser's cache.
@@ -14,7 +14,7 @@ export function middleware(request: NextRequest) {
   const response = NextResponse.next();
   const { pathname } = request.nextUrl;
 
-  if (pathname.startsWith("/admin") || pathname.startsWith("/trip")) {
+  if (pathname.startsWith("/admin") || pathname.startsWith("/trip") || pathname.startsWith("/agency")) {
     response.headers.set(
       "Cache-Control",
       "no-store, no-cache, must-revalidate, private",
@@ -26,5 +26,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/trip/:path*"],
+  matcher: ["/admin/:path*", "/trip/:path*", "/agency/:path*"],
 };

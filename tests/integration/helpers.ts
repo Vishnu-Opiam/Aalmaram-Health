@@ -17,6 +17,7 @@ export async function resetDatabase() {
     TRUNCATE TABLE
       "ActivityLog",
       "AgencyEnquiry",
+      "Agency",
       "HealthCheckPackage",
       "FeeSchedule",
       "FxRate",

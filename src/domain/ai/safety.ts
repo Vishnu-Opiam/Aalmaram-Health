@@ -37,4 +37,4 @@ export function isMedicalQuestion(text: string): boolean {
 }
 
 export const MEDICAL_DEFLECTION =
-  "I can't give medical advice or interpret results — the doctors you'll see can, and your relationship manager will make sure your questions reach them.";
+  "I can't give medical advice or interpret results — the doctors you'll see can, and your case manager will make sure your questions reach them.";

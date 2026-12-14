@@ -30,6 +30,7 @@ import { prisma } from "@/lib/db";
 import { activityLabel } from "@/lib/services/activity-log";
 import { personRequestLabels } from "@/lib/services/person-request";
 import { pluralise } from "@/lib/utils";
+import { heldByAgency, staffMaySeeContact } from "@/domain/agencies/channel";
 
 export const metadata: Metadata = { title: "Client" };
 
@@ -45,6 +46,7 @@ export default async function ClientDetailPage({
     where: { id },
     include: {
       relationshipManager: { select: { name: true } },
+      agency: { select: { id: true, name: true } },
       trips: {
         orderBy: { startDate: "asc" },
         include: { itinerary: { select: { _count: { select: { items: true } } } } },
@@ -76,7 +78,12 @@ export default async function ClientDetailPage({
   const askedAbout = await personRequestLabels(activity);
 
   const suggestedStart = addDays(new Date(), 30);
-  const address = [client.addressLine, client.city, client.postcode, client.country].filter(Boolean).join(", ");
+  // AC3.7: an agency's traveller's contact details only while a trip of theirs is upcoming or under way.
+  const showContact = staffMaySeeContact(client);
+  const held = heldByAgency(client.agency?.name);
+  const address = showContact
+    ? [client.addressLine, client.city, client.postcode, client.country].filter(Boolean).join(", ")
+    : held;
 
   return (
     <div className="space-y-6">
@@ -87,7 +94,7 @@ export default async function ClientDetailPage({
           </Link>
         }
         title={client.name}
-        description={`${client.email}${client.country ? ` · ${client.country}` : ""}`}
+        description={`${showContact ? client.email : held}${client.country ? ` · ${client.country}` : ""}`}
         actions={
           <>
             <ButtonLink
@@ -117,15 +124,25 @@ export default async function ClientDetailPage({
                     term: "Status",
                     detail: <ClientStatusBadge status={client.status} />,
                   },
-                  { term: "Email", detail: client.email },
-                  { term: "Phone", detail: client.phone ?? "—" },
+                  {
+                    term: "Owned by",
+                    detail: client.agency ? (
+                      <Link href={`/admin/agencies/${client.agency.id}`} className="hover:underline">
+                        {client.agency.name}
+                      </Link>
+                    ) : (
+                      "Aal Care (direct)"
+                    ),
+                  },
+                  { term: "Email", detail: showContact ? client.email : held },
+                  { term: "Phone", detail: showContact ? (client.phone ?? "—") : held },
                   {
                     term: "Date of birth",
                     detail: client.dateOfBirth ? formatShortDate(client.dateOfBirth) : "—",
                   },
                   { term: "Address", detail: address || "—" },
                   {
-                    term: "Relationship manager",
+                    term: "Case manager",
                     detail: client.relationshipManager?.name ?? "Not assigned",
                   },
                 ]}
@@ -216,7 +233,7 @@ export default async function ClientDetailPage({
             <div className="p-5">
               <PortalAccessPanel
                 clientId={client.id}
-                clientEmail={client.email}
+                clientEmail={showContact ? client.email : held}
                 signInUrl={`${env().APP_URL.replace(/\/$/, "")}/trip/sign-in`}
                 passwordSetAt={
                   client.passwordSetAt

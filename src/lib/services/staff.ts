@@ -9,3 +9,15 @@ export function loadStaffOptions() {
     select: { id: true, name: true },
   });
 }
+
+/**
+ * Agencies a client can belong to: any that has not ended, plus the client's
+ * current one even if it has, so saving the form never moves them silently.
+ */
+export function loadAgencyOptions(keepId: string | null = null) {
+  return prisma.agency.findMany({
+    where: { OR: [{ status: { not: "ENDED" } }, ...(keepId ? [{ id: keepId }] : [])] },
+    orderBy: { name: "asc" },
+    select: { id: true, name: true },
+  });
+}

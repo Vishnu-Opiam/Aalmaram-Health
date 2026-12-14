@@ -3,13 +3,13 @@ import { requireUserPage } from "@/lib/auth/guards";
 import { PageHeader } from "@/components/ui/primitives";
 import { ClientForm } from "../client-form";
 import { createClientAction } from "../actions";
-import { loadStaffOptions } from "@/lib/services/staff";
+import { loadAgencyOptions, loadStaffOptions } from "@/lib/services/staff";
 
 export const metadata: Metadata = { title: "New client" };
 
 export default async function NewClientPage() {
   await requireUserPage("/admin/clients/new");
-  const staff = await loadStaffOptions();
+  const [staff, agencies] = await Promise.all([loadStaffOptions(), loadAgencyOptions()]);
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <PageHeader
@@ -17,7 +17,7 @@ export default async function NewClientPage() {
         title="New client"
         description="Record who they are. Trips, requirements and conversations are added on the client's page."
       />
-      <ClientForm staff={staff} action={createClientAction} submitLabel="Create client" />
+      <ClientForm staff={staff} agencies={agencies} action={createClientAction} submitLabel="Create client" />
     </div>
   );
 }

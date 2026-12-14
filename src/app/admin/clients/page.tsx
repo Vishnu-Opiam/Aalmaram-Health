@@ -20,9 +20,17 @@ import {
 import { formatDateRange } from "@/domain/shared/dates";
 import { requireUserPage } from "@/lib/auth/guards";
 import { prisma } from "@/lib/db";
+import { heldByAgency, staffMaySeeContact } from "@/domain/agencies/channel";
+import { loadAgencyOptions } from "@/lib/services/staff";
 import { param, pluralise } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Clients" };
+
+function ownerFilter(owner: string): Prisma.ClientWhereInput {
+  if (owner === "direct") return { ownerChannel: "DIRECT" };
+  if (owner === "agency") return { ownerChannel: "AGENCY" };
+  return owner ? { agencyId: owner } : {};
+}
 
 export default async function ClientsPage({
   searchParams,
@@ -33,6 +41,8 @@ export default async function ClientsPage({
   const params = await searchParams;
   const q = param(params, "q").trim();
   const status = param(params, "status");
+  const owner = param(params, "owner");
+  const agencies = await loadAgencyOptions();
 
   const where: Prisma.ClientWhereInput = {
     ...(q
@@ -47,6 +57,7 @@ export default async function ClientsPage({
     ...(CLIENT_STATUS_OPTIONS.some((option) => option.value === status)
       ? { status: status as Prisma.ClientWhereInput["status"] }
       : {}),
+    ...ownerFilter(owner),
   };
 
   const clients = await prisma.client.findMany({
@@ -54,7 +65,9 @@ export default async function ClientsPage({
     orderBy: { createdAt: "desc" },
     include: {
       relationshipManager: { select: { name: true } },
-      trips: { orderBy: { startDate: "asc" }, select: { startDate: true, endDate: true }, take: 1 },
+      agency: { select: { name: true } },
+      // Every trip, not just the next: they decide whether an agency traveller's contact details show.
+      trips: { orderBy: { startDate: "asc" }, select: { startDate: true, endDate: true, status: true } },
       _count: { select: { trips: true } },
     },
   });
@@ -91,13 +104,24 @@ export default async function ClientsPage({
               })),
             ],
           },
+          {
+            name: "owner",
+            label: "Owned by",
+            value: owner,
+            options: [
+              { value: "", label: "Everyone" },
+              { value: "direct", label: "Aal Care (direct)" },
+              { value: "agency", label: "Any agency" },
+              ...agencies.map((a) => ({ value: a.id, label: a.name })),
+            ],
+          },
         ]}
       />
 
       {clients.length === 0 ? (
         <EmptyState
           title={
-            q || status ? "No clients match those filters" : "No clients yet"
+            q || status || owner ? "No clients match those filters" : "No clients yet"
           }
           description="Everything starts with a client record, then their trips."
           action={
@@ -113,7 +137,7 @@ export default async function ClientsPage({
               <tr>
                 <Th>Client</Th>
                 <Th>Country</Th>
-                <Th>Relationship manager</Th>
+                <Th>Case manager</Th>
                 <Th>Next trip</Th>
                 <Th className="text-right">Trips</Th>
                 <Th>Status</Th>
@@ -129,7 +153,12 @@ export default async function ClientsPage({
                     >
                       {client.name}
                     </Link>
-                    <p className="text-xs text-ink-400">{client.email}</p>
+                    <p className="text-xs text-ink-400">
+                      {staffMaySeeContact(client) ? client.email : heldByAgency(client.agency?.name)}
+                    </p>
+                    {client.agency && staffMaySeeContact(client) ? (
+                      <p className="text-xs text-ink-500">Via {client.agency.name}</p>
+                    ) : null}
                   </Td>
                   <Td className="text-ink-500">{client.country ?? "—"}</Td>
                   <Td className="text-ink-500">{client.relationshipManager?.name ?? "—"}</Td>

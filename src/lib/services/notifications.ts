@@ -103,7 +103,7 @@ async function notify(message: EmailMessage): Promise<boolean> {
 
 // --- notifications ----------------------------------------------------------
 
-/** Internal notifications go to the client's relationship manager, else the ops inbox. */
+/** Internal notifications go to the client's case manager, else the ops inbox. */
 export const OPS_INBOX = "operations@aalmaram.example";
 
 /**
@@ -141,5 +141,40 @@ export function sendStaffAgencyEnquiryNotice(input: { agencyName: string; adminU
     to: OPS_INBOX,
     subject: `Partner request: ${input.agencyName}`,
     body: [`${input.agencyName} asked to become a partner on the website.`, "", `Open the request: ${input.adminUrl}`].join("\n"),
+  });
+}
+
+/** An invitation (or a password reset) for an agency user. The link is single-use and expires. */
+export function sendAgencyInvite(input: { to: string; name: string; agencyName: string; link: string; reset: boolean; expiresHours: number }) {
+  return notify({
+    to: input.to,
+    subject: input.reset ? "Reset your Aal Care agency password" : `You're invited to Aal Care for ${input.agencyName}`,
+    body: [
+      `Hello ${input.name},`,
+      "",
+      input.reset
+        ? "Use this link to choose a new password for your Aal Care agency account:"
+        : `You have been invited to plan health check trips for ${input.agencyName} on Aal Care. Use this link to choose your password:`,
+      input.link,
+      "",
+      `The link works once and expires in ${input.expiresHours} hours.`,
+    ].join("\n"),
+  });
+}
+
+/**
+ * One of an agency's travellers contacted us directly (AC3.9). We tell the
+ * agency so the booking stays theirs. Names and a link only.
+ */
+export function sendAgencyReturnClientNotice(input: { to: string; agencyName: string; clientName: string; link: string }) {
+  return notify({
+    to: input.to,
+    subject: `${input.clientName} contacted Aal Care directly`,
+    body: [
+      `${input.clientName}, one of ${input.agencyName}'s travellers, got in touch with us directly.`,
+      "We have not quoted or sold them anything: their trip stays with you. Please contact them.",
+      "",
+      `Open the traveller: ${input.link}`,
+    ].join("\n"),
   });
 }

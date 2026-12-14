@@ -222,7 +222,7 @@ async function notifyManager(clientId: string, trip: { id: string; name: string 
 /**
  * Chat → requirements (unless the team has already written them) → AI
  * blocks around the health core. The result is a draft the client edits and
- * must still confirm; the relationship manager is told so they can review it.
+ * must still confirm; the case manager is told so they can review it.
  */
 export async function buildMyItineraryAction(_prev: FormState, formData: FormData): Promise<FormState> {
   return runAction("portal.ai.build", formData, async () => {
@@ -277,7 +277,7 @@ export async function talkToPersonAction(_prev: FormState, formData: FormData): 
     );
     const back = returnTo ? safePortalReturn(returnTo, { asked: "1" }) : null;
     return successState(
-      "We've let your relationship manager know — they will be in touch shortly.",
+      "We've let your case manager know — they will be in touch shortly.",
       refreshUrl(back ?? `/trip/chat?trip=${encodeURIComponent(trip.id)}&asked=1`),
     );
   });

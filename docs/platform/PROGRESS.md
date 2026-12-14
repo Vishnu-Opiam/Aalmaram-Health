@@ -8,8 +8,8 @@
 ## Current focus
 
 - **Aal Care pivot** (agreed 10 Dec 2026). Plan: `docs/platform/AAL-CARE-PIVOT-PLAN.md`. Sources: `inputs/aal-care/` (local only).
-- Phase: AC2 built on `feat/ac2-package` (stacked on `feat/ac1-site`): the package as data, editable in admin, read by
-  the site. Next: AC3 (agencies, tenancy, branding)
+- Phase: AC2 and AC3 built on `feat/ac2-package` (stacked on `feat/ac1-site`): the package as data; agencies as
+  tenants with their own portal at `/agency`. Next: AC4 (agency trip builder and proposals)
 - Branch: `feat/aal-care` (trunk, cut from `feat/real-vendors-11-18` at `51b7b63`); AC1 on `feat/ac1-site`; AC2 on
   `feat/ac2-package`
 - Last updated: 2026-12-14
@@ -49,7 +49,7 @@ Pre-pivot Phases 5 to 8 and the Website track below are **superseded**: their re
 - [~] AC1.24 Privacy and terms: "being prepared" holding pages; the text is a human input
 - [x] AC1.26 Retired: `your-mix`, `explore-list`, `why-chapters`, `domain/site/mix.ts`, `prices.ts`, `(site)/content.ts`
   and their tests
-- [ ] AC1.D `/talk` leads tagged `source = DIRECT`: left for AC3, where the agency/direct source field is added
+- [x] AC1.D `/talk` leads tagged DIRECT (`Client.ownerChannel`, AC3)
 - [ ] AC1 launch checks: Lighthouse (mobile), tablet and reduced-motion pass, Brief §8 launch checklist
 
 ### AC2 — The package as a product
@@ -81,8 +81,30 @@ Pre-pivot Phases 5 to 8 and the Website track below are **superseded**: their re
   from interests and sample weeks
 - [ ] AC2.11 (Optional) Port P1.5
 
-### AC3 to AC9, ACX
-- [ ] AC3 Agencies: accounts, tenancy, branding
+### AC3 — Agencies: accounts, tenancy, branding
+- [x] AC3.1 Schema and migration `agencies`: `Agency`, `AgencyUser`, `AgencyAgreement`, `Client.ownerChannel /
+  agencyId / marketingOptIn`, `Trip.agencyId`, `FeeSchedule.agency` FK; `RELATIONSHIP_MANAGER` renamed in place to
+  `CASE_MANAGER` (`ALTER TYPE … RENAME VALUE`, no data rewrite) plus `ASSISTANT`; database checks for channel ↔ agency,
+  no marketing for agency clients, and brand colour format. Seed: two demo agencies with travellers and trips
+- [x] AC3.2 Agency auth: `/agency/sign-in` (rate-limited per IP and per account, one generic error), own cookie and
+  audience, invite and reset by single-use hashed link (72 h), `getCurrentAgencyUser` / `requireAgencyUser` /
+  `requireAgencyOwner` / `requireAgencyPage`; a password reset, deactivation or a paused agency signs people out
+- [x] AC3.3 Tenancy: agency-side reads through `agency-scope.ts` (agency from the session, explicit selects, other
+  agencies' ids → not found); writes check the agency in the service. Leak suite in `tests/integration/agencies.test.ts`
+- [x] AC3.4 Onboarding: "Create agency" on a qualified request (prefill, owner invited, request CONVERTED); agreement
+  page on first sign-in activates the agency; staff pause, resume, end
+- [x] AC3.5 Team: owners invite and deactivate agents (not owners, not themselves); staff cannot remove the last owner
+- [~] AC3.6 Branding: mode, client-facing name, colour (4.5:1 contrast checked), reply-to, logo upload to private
+  storage served by `/agency-logo/[id]` to staff, the agency and its travellers only; `BrandContext` built. Its use in
+  proposals, the traveller portal and emails lands with AC4 and AC7
+- [x] AC3.7 Channel protection: marketing consent refused for agency travellers (form, action, database); staff see
+  their contact details only while a trip is upcoming or under way (list, detail, portal panel; edit page closed)
+- [x] AC3.8 Admin: `/admin/agencies` list and detail (people, travellers, trips, agreement, own fee rate, status);
+  client and trip lists filter by owner
+- [x] AC3.9 Return-booking routing: a `/talk` request from an agency's traveller stays theirs, staff are warned not to
+  sell, the agency is emailed, `client.agency_client_contacted_us` logged; new website leads are DIRECT
+
+### AC4 to AC9, ACX
 - [ ] AC4 Agency trip builder and proposals
 - [ ] AC5 Booking and operations engine
 - [ ] AC6 Money: invoices and payments (Model B)
@@ -321,12 +343,20 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 | 2026-11-03 | **Client login = email + a password staff set** (Vishnu's request), replacing the emailed token link. `accessToken*` columns dropped; `Client.passwordHash` / `passwordSetAt`; a reset rejects sessions issued before it. The password is never emailed. | The link was easy to lose and forward. Rejected: client self-service sign-up and reset (no email provider yet, and staff own the relationship). |
 | 2026-11-03 | **Explore tab** in the portal (`/trip/explore`): every active component by module, searchable, with a detail sheet (what's included, locations, provider). It links to Day by day rather than adding blocks itself. | Vishnu: a nice interactive way for clients to explore the components. One add path stays (the 23 Oct lesson that competing add paths confused older clients). |
 | 2026-11-03 | **P3.2 vendor Instagram → Feed**: daily cron + "Fetch new posts now" on /admin/feed; Haiku (`AI_MODEL_FAST`) features or hides each **new** post with a reason; hidden ones are stored so staff can flip them; stored posts are never re-judged. | Vishnu asked for Haiku to choose what to display, so featuring is automatic, a deliberate exception to the human-in-the-loop guardrail. It's bounded: the prompt hides selling and health claims and hides when unsure, and staff can overrule any post. Official Graph API, not scraping (Instagram's terms; scrapers break). The model judges captions only, not images. |
+| 2026-12-14 | **Role rename in place:** `StaffRole.RELATIONSHIP_MANAGER` → `CASE_MANAGER` with `ALTER TYPE … RENAME VALUE`; the `Client.relationshipManagerId` column keeps its name. | No data rewrite and no lock-heavy enum swap; renaming the column touches every query for no user-visible gain. |
+| 2026-12-14 | **Client email stays globally unique**, so one person cannot be a direct client and an agency's traveller at once; `/talk` with an agency traveller's email routes to the agency (AC3.9). | Simplest consistent rule with today's sign-in by email; revisit if an agency asks to share a traveller. |
+| 2026-12-14 | **Agency users are a separate table, not staff `User`s**; audit rows carry their name in `actorLabel` and their id in metadata. | Keeps staff guards and agency guards from ever overlapping; `ActivityLog.actor` is a staff FK. |
+| 2026-12-14 | **Agency travellers' contact details hidden from staff** unless a trip is upcoming or under way (applies to all staff roles); their edit page is closed meanwhile. | AC3.7 says "case managers"; applying it to every role is the stricter reading and needs no role check. Staff fix mistakes while a trip is live, or ask the agency. |
+| 2026-12-14 | **Agreement text is a holding summary** (`2026-12-holding`); accepting it activates the agency. Bumping `AGREEMENT_VERSION` asks every agency to accept again. | The lawyer's text is a human input (blocker below). |
+| 2026-12-14 | **File storage seam** `src/lib/storage.ts`: private Vercel Blob when `BLOB_STORE_ID` or `BLOB_READ_WRITE_TOKEN` is set, `.storage/` in development, uploads refused in production without a store. Images checked by their bytes (PNG, JPEG, WebP; no SVG), ≤ 512 KB, keys generated by us. | No paid service provisioned by us; a disk on serverless would lose files. |
 | 2026-10-15 | `CLAUDE.md` still describes the Sept plan (journeys, In-/Post-Journey, Vendor Profile 2.0 question bank, CURATOR / OPS roles). PLAN.md wins for *what* until CLAUDE.md is updated. **Resolved 2026-10-15**: CLAUDE.md and KICKOFF_PROMPT.md updated to match PLAN.md. | CLAUDE.md §8; updating it was outside this docs change. |
 
 ## Blockers / questions for humans
 
 | Raised | Task | Question | Answer |
 | --- | --- | --- | --- |
+| 2026-12-14 | AC3.4 | **Agency agreement text** (with a lawyer): the portal shows a holding summary as version `2026-12-holding`. When the real text exists, replace the page copy and bump `AGREEMENT_VERSION`. | |
+| 2026-12-14 | AC3.6 | **File storage in production:** connect a private Vercel Blob store to the project (sets `BLOB_STORE_ID`). Until then logo uploads are refused there with a message. | |
 | 2026-12-14 | AC2.5, AC2.9 | **Prices:** MediVision's international price per variant and our fee (direct and trade) are seeded as ASSUMED (document: ×2 Indian price; £500 fee). Mark them CONFIRMED in /admin/health-check once agreed; the site shows the two numbers only then. Also: clinical partner approval of the package wording. | |
 | 2026-12-14 | AC2.7 | **Listing consents:** which partners have agreed to be named? Until set on each vendor page, wellness, stay and transfer partners show a generic label. | |
 | 2026-12-11 | AC0, all | **Production branch for Aal Care.** CLAUDE.md said `main` deploys production; since 18 Nov the alpha deploys from `feat/portal-experience`. Which branch will production deploy from, and when does `feat/aal-care` reach it? | |
@@ -361,6 +391,17 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 ## Session log
 
 Append one short entry per working session: date, branch, tasks touched, test status, next step.
+
+- **2026-12-14 (AC3)** · `feat/ac2-package`. Agencies as tenants: migration `agencies`, agency portal (`/agency`:
+  sign-in, invite link, agreement, home, travellers, team, brand), staff `/admin/agencies`, create from a partner
+  request, channel protection, `/talk` routing, private storage seam, two demo agencies. New tests: unit
+  `agencies.test.ts`, integration `agencies.test.ts` (auth, guards, team, tenancy leak, branding, database checks,
+  routing) and `agency-clients.test.ts`; projection-leak test extended. Checked in the browser as the demo agency owner
+  and the demo admin (sign-in error, cross-agency id → 404, colour error, 375 px, masking, owner filter).
+  Typecheck, 27 files / 256 tests, build pass. e2e: new `agency-onboarding.spec.ts` passes (it caught the invite page
+  unmounting its form after use; fixed). `golden-path.spec.ts` repaired for AC2 (health core is now a package
+  health-day block) and runs to the known pre-existing failure (portal "What happens next", see AC1 results; portal
+  rebuilt in AC7). `client-chat` prompt bumped for the "case manager" wording. Next: AC4.
 
 - **2026-12-14 (AC2)** · `feat/ac2-package`. Package as data (migration `health_check_package`), domain eligibility /
   pricing / scheduler, staff editor at `/admin/health-check` (prices, fees, FX, tests and rules, health days, sample

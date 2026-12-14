@@ -14,24 +14,42 @@ import {
 import { ACTIVITY_ACTIONS, logActivity } from "@/lib/services/activity-log";
 import { hashPassword } from "@/lib/auth/password";
 import { refreshUrl } from "@/lib/refresh-url";
+import { mayHoldMarketingConsent, ownershipFor } from "@/domain/agencies/channel";
 
 type ClientInput = ReturnType<typeof parseForm<typeof clientSchema>>;
 
-/** A relationship manager must be an active staff member. */
-async function toData(input: ClientInput) {
+/**
+ * A case manager must be an active staff member; an owning agency must exist
+ * and not have ended. Agency travellers never hold marketing consent (AC3.7,
+ * also enforced by a database check).
+ */
+async function toData(input: ClientInput, currentAgencyId: string | null = null) {
+  if (input.agencyId && input.agencyId !== currentAgencyId) {
+    const agency = await prisma.agency.findUnique({ where: { id: input.agencyId }, select: { status: true } });
+    if (!agency || agency.status === "ENDED") {
+      throw validation("Please choose another agency.", { agencyId: ["That agency is not available."] });
+    }
+  }
+  const ownership = ownershipFor(input.agencyId);
+  if (input.marketingOptIn && !mayHoldMarketingConsent(ownership)) {
+    throw validation("An agency's traveller cannot be added to our marketing.", {
+      marketingOptIn: ["Their agency looks after them: we never market to them."],
+    });
+  }
   if (input.relationshipManagerId) {
     const manager = await prisma.user.findFirst({
       where: { id: input.relationshipManagerId, status: "ACTIVE" },
       select: { id: true },
     });
     if (!manager) {
-      throw validation("Please choose a relationship manager.", {
+      throw validation("Please choose a case manager.", {
         relationshipManagerId: ["That staff member is not available."],
       });
     }
   }
   return {
     ...input,
+    ...ownership,
     dateOfBirth: input.dateOfBirth ? parseDateInput(input.dateOfBirth) : null,
   };
 }
@@ -79,13 +97,17 @@ export async function updateClientAction(
 
     const existing = await prisma.client.findUnique({
       where: { id: clientId },
-      select: { id: true },
+      select: { id: true, agencyId: true },
     });
     if (!existing) throw notFound("That client");
-    const data = await toData(input);
+    const data = await toData(input, existing.agencyId);
 
     await prisma.$transaction(async (tx) => {
       await tx.client.update({ where: { id: clientId }, data });
+      // Trips follow their traveller's owner, so the agency sees them too.
+      if (existing.agencyId !== data.agencyId) {
+        await tx.trip.updateMany({ where: { clientId }, data: { agencyId: data.agencyId } });
+      }
       await logActivity(
         {
           action: ACTIVITY_ACTIONS.CLIENT_UPDATED,
@@ -93,7 +115,10 @@ export async function updateClientAction(
           entityId: clientId,
           actorUserId: user.id,
           actorLabel: user.name,
-          metadata: { status: input.status },
+          metadata: {
+            status: input.status,
+            ...(existing.agencyId !== data.agencyId ? { agencyFrom: existing.agencyId, agencyTo: data.agencyId } : {}),
+          },
         },
         tx,
       );

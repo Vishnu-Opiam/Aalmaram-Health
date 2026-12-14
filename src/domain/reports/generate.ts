@@ -166,7 +166,7 @@ export function generateReportContent(input: ReportInput): string {
         "Times shown are proposed. Aal Care confirms each appointment with the provider and shares the final schedule with you before you travel.",
         "Bring any existing reports, prescriptions or records you would like a provider to see. Aal Care does not hold your medical records.",
         "Providers may ask you to complete their own intake or consent forms on arrival.",
-        "If anything in this plan does not suit you, tell your relationship manager and we will change it.",
+        "If anything in this plan does not suit you, tell your case manager and we will change it.",
       ].join("\n"),
     ),
   );

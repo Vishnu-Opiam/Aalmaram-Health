@@ -5,6 +5,8 @@ import { Badge, Card, CardHeader, EmptyState, PageHeader } from "@/components/ui
 import { formatShortDate } from "@/domain/shared/dates";
 import { requireUserPage } from "@/lib/auth/guards";
 import { prisma } from "@/lib/db";
+import { createAgencyFromEnquiryAction } from "../agencies/actions";
+import { AppLink as Link } from "@/components/ui/primitives";
 import { setAgencyEnquiryStatusAction } from "./actions";
 
 export const metadata: Metadata = { title: "Agency requests" };
@@ -21,7 +23,7 @@ const ORDER = Object.keys(STATUS) as AgencyEnquiryStatus[];
 /** "Become a partner" requests from the For travel agencies page. AC3 turns a qualified one into an Agency. */
 export default async function AgencyEnquiriesPage() {
   await requireUserPage("/admin/agency-enquiries");
-  const enquiries = await prisma.agencyEnquiry.findMany({ orderBy: { createdAt: "desc" }, take: 200 });
+  const enquiries = await prisma.agencyEnquiry.findMany({ orderBy: { createdAt: "desc" }, take: 200, include: { agency: { select: { id: true } } } });
   const open = enquiries.filter((e) => e.status === "NEW").length;
 
   return (
@@ -65,7 +67,21 @@ export default async function AgencyEnquiriesPage() {
                   {e.message && <p className="mt-2 whitespace-pre-line text-ink-700">{e.message}</p>}
                 </div>
                 <div className="flex flex-wrap items-start gap-2">
-                  {ORDER.filter((s) => s !== e.status && s !== "NEW").map((s) => (
+                  {e.agency ? (
+                    <Link href={`/admin/agencies/${e.agency.id}`} className="text-sm font-medium text-teal-700 underline underline-offset-4">
+                      Open agency
+                    </Link>
+                  ) : e.status === "QUALIFIED" ? (
+                    <ActionButton
+                      action={createAgencyFromEnquiryAction}
+                      fields={{ enquiryId: e.id }}
+                      variant="primary"
+                      confirm={`Create ${e.agencyName} as an agency and email ${e.contactName} an invitation?`}
+                    >
+                      Create agency
+                    </ActionButton>
+                  ) : null}
+                  {!e.agency && ORDER.filter((s) => s !== e.status && s !== "NEW").map((s) => (
                     <ActionButton key={s} action={setAgencyEnquiryStatusAction} fields={{ enquiryId: e.id, status: s }} variant="quiet">
                       {STATUS[s].label}
                     </ActionButton>

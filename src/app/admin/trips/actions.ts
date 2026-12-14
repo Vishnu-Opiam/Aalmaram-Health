@@ -52,13 +52,15 @@ export async function createTripAction(_prev: FormState, formData: FormData): Pr
   return runAction("trip.create", formData, async () => {
     const user = await requireUser();
     const input = parseForm(tripCreateSchema, formData);
-    const client = await prisma.client.findUnique({ where: { id: input.clientId }, select: { id: true } });
+    const client = await prisma.client.findUnique({ where: { id: input.clientId }, select: { id: true, agencyId: true } });
     if (!client) throw notFound("That client");
 
     const trip = await prisma.$transaction(async (tx) => {
       const created = await tx.trip.create({
         data: {
           clientId: client.id,
+          // The trip belongs to whoever owns the traveller (AC3).
+          agencyId: client.agencyId,
           name: input.name,
           startDate: parseDateInput(input.startDate),
           endDate: parseDateInput(input.endDate),
@@ -124,7 +126,7 @@ export async function updateTripAction(
 }
 
 /**
- * The relationship manager reopens a confirmed (unpaid) itinerary so it can
+ * The case manager reopens a confirmed (unpaid) itinerary so it can
  * be changed — the only way to change it after the client confirms.
  */
 export async function reopenItineraryAction(_prev: FormState, formData: FormData): Promise<FormState> {

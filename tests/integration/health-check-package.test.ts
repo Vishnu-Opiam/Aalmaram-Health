@@ -71,7 +71,7 @@ describe("health check package editor (integration)", () => {
 
   it("lets an agency's own fee win over the general one", async () => {
     const { actor } = await setup();
-    const agencyId = "agency-test";
+    const { id: agencyId } = await prisma.agency.create({ data: { name: "Fee test (demo)", slug: "fee-test-demo", clientFacingName: "Fee test" } });
     await addFee({ channel: "AGENCY", amountGbp: 350, status: "CONFIRMED", effectiveFrom: new Date(0), agencyId }, actor);
     expect((await feeInForce("AGENCY", agencyId))!.amountGbp.toString()).toBe("350");
     expect((await feeInForce("AGENCY", "another-agency"))!.amountGbp.toString()).toBe("500");

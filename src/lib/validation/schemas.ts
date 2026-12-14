@@ -233,6 +233,12 @@ export const clientSchema = z.object({
     .default("LEAD"),
   relationshipManagerId: optionalText(60),
   generalPreferences: optionalText(2000),
+  // Ownership (AC3): empty means a direct client.
+  agencyId: optionalText(60),
+  marketingOptIn: z
+    .string()
+    .optional()
+    .transform((v) => v === "on"),
 });
 
 // --- public site: free conversation request ---------------------------------
@@ -606,3 +612,59 @@ export const vendorListingSchema = z.object({
   consent: checkbox,
   publicName: optionalText(120),
 });
+
+// --- agencies (AC3) ---------------------------------------------------------
+
+const requiredEmail = z.string().trim().toLowerCase().email("Enter a valid email address.").max(200);
+
+export const agencySchema = z.object({
+  enquiryId: optionalText(60),
+  name: requiredText("Agency name", 200),
+  tradingName: optionalText(200),
+  clientFacingName: optionalText(200),
+  abtaNumber: optionalText(40),
+  website: optionalUrl,
+  country: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/, "Use a two-letter country code, such as GB.").default("GB"),
+  replyToEmail: optionalEmail,
+  notes: optionalText(2000),
+});
+
+export const agencyStatusSchema = z.object({
+  agencyId: requiredText("Agency"),
+  status: z.enum(["PROSPECT", "ONBOARDING", "ACTIVE", "PAUSED", "ENDED"]),
+});
+
+export const agencyInviteSchema = z.object({
+  agencyId: requiredText("Agency"),
+  name: requiredText("Name", 120),
+  email: requiredEmail,
+  role: z.enum(["OWNER", "AGENT"]).default("AGENT"),
+});
+
+export const agencyUserStatusSchema = z.object({
+  agencyUserId: requiredText("Person"),
+  active: z.enum(["true", "false"]).transform((v) => v === "true"),
+});
+
+/** Choosing a password from an invite or reset link. */
+export const invitePasswordSchema = z
+  .object({
+    token: z.string().min(1),
+    password: z.string().min(12, "Use at least 12 characters.").max(200, "Please keep it under 200 characters."),
+    confirm: z.string(),
+  })
+  .refine((v) => v.password === v.confirm, { message: "The two passwords do not match.", path: ["confirm"] });
+
+export const brandingSchema = z.object({
+  brandingMode: z.enum(["OWN_BRAND", "CO_BRANDED"]),
+  clientFacingName: requiredText("Name your travellers see", 120),
+  brandColour: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v ? v.toUpperCase() : null))
+    .refine((v) => v === null || /^#[0-9A-F]{6}$/.test(v), "Use a colour like #1F4E5A."),
+  replyToEmail: optionalEmail,
+});
+
+export type AgencyFormInput = z.infer<typeof agencySchema>;

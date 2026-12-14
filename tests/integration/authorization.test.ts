@@ -6,6 +6,7 @@ import {
   prisma,
   resetDatabase,
 } from "./helpers";
+import { loadPortalTrips } from "@/domain/trips/portal";
 import { loadBuilderTrip, loadLibrary, loadPlace, loadPlaces } from "@/domain/trips/queries";
 import { addBlock, moveBlock, removeBlock } from "@/lib/services/itinerary-blocks";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
@@ -192,6 +193,26 @@ describe("client portal authorization (integration)", () => {
       city: "Kochi",
       photos: [{ url: "/partners/test/01.webp", alt: "A test photo", width: 2000, height: 1333, isHero: true, credit: null }],
     });
+  });
+
+  it("never exposes the traveller's owning agency, channel or marketing flag to the portal (AC3)", async () => {
+    const { client, trip } = await tripWithCore("owned@example.com");
+    const agency = await prisma.agency.create({
+      data: { name: "PRIVATE-AGENCY (demo)", slug: "private-agency-demo", clientFacingName: "Agency", notes: "PRIVATE-AGENCY-NOTE" },
+    });
+    await prisma.client.update({ where: { id: client.id }, data: { ownerChannel: "AGENCY", agencyId: agency.id } });
+    await prisma.trip.update({ where: { id: trip.id }, data: { agencyId: agency.id } });
+    const views = [
+      await loadBuilderTrip(trip.id, { kind: "client", clientId: client.id }),
+      await loadPortalTrips(client.id),
+    ];
+    for (const serialised of views.map((v) => JSON.stringify(v))) {
+      expect(serialised).not.toContain("PRIVATE-AGENCY");
+      expect(serialised).not.toContain(agency.id);
+      expect(serialised).not.toContain("ownerChannel");
+      expect(serialised).not.toContain("marketingOptIn");
+      expect(serialised).not.toContain("agencyId");
+    }
   });
 
   it("never exposes requirements or conversation transcripts to the builder view", async () => {

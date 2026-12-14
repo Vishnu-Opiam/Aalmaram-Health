@@ -6,6 +6,7 @@ import {
   Boxes,
   HeartPulse,
   Briefcase,
+  Handshake,
   Building2,
   CalendarRange,
   LayoutDashboard,
@@ -20,6 +21,7 @@ import { cn } from "@/lib/utils";
 const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { href: "/admin/clients", label: "Clients", icon: Users },
+  { href: "/admin/agencies", label: "Agencies", icon: Handshake },
   { href: "/admin/agency-enquiries", label: "Agency requests", icon: Briefcase },
   { href: "/admin/trips", label: "Trips", icon: CalendarRange },
   { href: "/admin/health-check", label: "Health check", icon: HeartPulse },

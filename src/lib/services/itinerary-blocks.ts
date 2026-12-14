@@ -132,7 +132,7 @@ async function loadBlockForMutation(blockId: string, scope: BlockScope) {
   const trip = await loadTripForMutation(block.itinerary.tripId, scope);
   assertItineraryEditable(trip.status, trip.itinerary.confirmedAt);
   if (scope.kind === "client" && block.addedBy === "TEAM") {
-    throw forbidden("Your health appointments are arranged by your relationship manager. Please ask them to change these.");
+    throw forbidden("Your health appointments are arranged by your case manager. Please ask them to change these.");
   }
   return { block, trip };
 }

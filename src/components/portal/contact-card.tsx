@@ -10,7 +10,7 @@ import { firstName } from "./ui";
 import { buttonClass } from "./kit";
 
 /**
- * The client's relationship manager, as a person: name large, what they help
+ * The client's case manager, as a person: name large, what they help
  * with, a way to ask them to get in touch, and their email. A human is always
  * one tap away (notebook §3). A night panel; `bleed` makes it a full-width
  * band (the Ask us page) instead of a box.

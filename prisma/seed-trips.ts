@@ -33,7 +33,7 @@ export async function seedClientsAndTrips(prisma: PrismaClient, ctx: Ctx) {
           email: "rm@aalmaram.test",
           name: "Arjun Nair (demo RM)",
           passwordHash: ctx.passwordHash,
-          roles: ["RELATIONSHIP_MANAGER"],
+          roles: ["CASE_MANAGER"],
         },
       })
     : { id: ctx.adminId };

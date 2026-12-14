@@ -103,15 +103,12 @@ test("golden path: trip → health core → client builds → confirm", async ({
   });
 
   await test.step("admin places the health core at a chosen branch", async () => {
-    await addFromLibrary(page, DAY_1, ["Health & Medical", "Diagnostics", "Comprehensive Blood Panel"], {
-      branch: "Fort Kochi",
+    // MediVision has one centre, so there is no branch to choose.
+    await addFromLibrary(page, DAY_1, ["Health & Medical", "Health check", "Health day 1: scans and checks"], {
       time: "08:00",
     });
-    const block = page.locator(`#day-${DAY_1} article`, { hasText: "Comprehensive Blood Panel" });
+    const block = page.locator(`#day-${DAY_1} article`, { hasText: "Health day 1: scans and checks" });
     await expect(block).toContainText("Health core");
-    await expect(block).toContainText("Fort Kochi");
-    // 185 per person × 2 travellers.
-    await expect(block).toContainText("€370.00");
   });
 
   await test.step("admin creates the client's portal login", async () => {
@@ -139,7 +136,7 @@ test("golden path: trip → health core → client builds → confirm", async ({
     await expect(client.getByRole("link", { name: "My trip", exact: true })).toHaveAttribute("aria-current", "page");
     await expect(client.getByRole("heading", { name: TRIP_NAME })).toBeVisible();
     await expect(client.getByRole("region", { name: "What happens next" })).toContainText("Plan your days");
-    await expect(client.getByRole("region", { name: "Arranged for you" })).toContainText("Comprehensive Blood Panel");
+    await expect(client.getByRole("region", { name: "Arranged for you" })).toContainText("Health day 1: scans and checks");
     await expect(client.getByRole("region", { name: "Your personal contact" })).toBeVisible();
     await expect(client.getByText(/Kathakali performance/).first()).toBeVisible();
     await client.getByRole("link", { name: /Plan my days/ }).click();
@@ -151,10 +148,10 @@ test("golden path: trip → health core → client builds → confirm", async ({
     await client.getByRole("link", { name: "Explore", exact: true }).click();
     await expect(client).toHaveURL(/\/trip\/explore/);
     await client.getByRole("button", { name: "Heritage & Culture" }).click();
-    await expect(client.getByRole("button", { name: /Comprehensive Blood Panel/ })).toHaveCount(0);
+    await expect(client.getByRole("button", { name: /Health day 1: scans and checks/ })).toHaveCount(0);
     await client.getByRole("button", { name: "Everything" }).click();
     await client.getByLabel("Search experiences").fill("blood");
-    await client.getByRole("button", { name: /^Comprehensive Blood Panel\. Open details/ }).click();
+    await client.getByRole("button", { name: /^Health day 1: scans and checks\. Open details/ }).click();
     const sheet = client.getByRole("dialog");
     await expect(sheet).toContainText("About Backwater Diagnostics Centre (demo)");
     await client.goBack();
@@ -168,7 +165,7 @@ test("golden path: trip → health core → client builds → confirm", async ({
     client.locator(`#day-${day}`).getByRole("button", { name: new RegExp(`${title}.*Open details`) });
 
   await test.step("the health core is fixed for the client; Back closes the details", async () => {
-    await card(DAY_1, "Comprehensive Blood Panel").click();
+    await card(DAY_1, "Health day 1: scans and checks").click();
     const sheet = client.getByRole("dialog");
     await expect(sheet).toContainText("Your team arranged this");
     await expect(sheet.getByRole("button", { name: /Remove from my trip/ })).toHaveCount(0);
@@ -176,7 +173,7 @@ test("golden path: trip → health core → client builds → confirm", async ({
     await client.goBack();
     await expect(client.getByRole("dialog")).toHaveCount(0);
     await expect(client).toHaveURL(/\/trip\/itinerary/);
-    await expect(card(DAY_1, "Comprehensive Blood Panel")).toHaveAccessibleName(/arranged for you/);
+    await expect(card(DAY_1, "Health day 1: scans and checks")).toHaveAccessibleName(/arranged for you/);
   });
 
   await test.step("client adds a dinner and sees the total update", async () => {
@@ -193,7 +190,7 @@ test("golden path: trip → health core → client builds → confirm", async ({
     await card(DAY_2, "Dinner at Malabar Spice Table").click();
     await expect(client.getByRole("dialog")).toContainText("€35.00");
     await client.getByRole("dialog").getByRole("button", { name: "Close" }).click();
-    await expect(client.getByRole("region", { name: "Trip total" })).toContainText("€405.00");
+    await expect(client.getByRole("region", { name: "Trip total" })).toContainText("€35.00");
   });
 
   await test.step("client moves the dinner to another day, no dragging", async () => {
@@ -231,7 +228,7 @@ test("golden path: trip → health core → client builds → confirm", async ({
     await expect(client).toHaveURL(/\/trip\/itinerary/);
     await expect(client.getByRole("button", { name: /, a suggestion\./ }).first()).toBeVisible();
     // The health core and the client's own choices survive the AI draft.
-    await expect(card(DAY_1, "Comprehensive Blood Panel")).toBeVisible();
+    await expect(card(DAY_1, "Health day 1: scans and checks")).toBeVisible();
     await expect(card(DAY_3, "Dinner at Malabar Spice Table")).toBeVisible();
   });
 
@@ -244,7 +241,7 @@ test("golden path: trip → health core → client builds → confirm", async ({
     await expect(client).toHaveURL(/\/trip\?/);
     await expect(client.getByRole("region", { name: "What happens next" })).toContainText("Thank you for confirming");
     await client.getByRole("link", { name: "Day by day", exact: true }).click();
-    await expect(card(DAY_1, "Comprehensive Blood Panel")).toHaveAccessibleName(/Confirmed — we are booking it/);
+    await expect(card(DAY_1, "Health day 1: scans and checks")).toHaveAccessibleName(/Confirmed — we are booking it/);
     await expect(client.getByRole("button", { name: /^Add something/ })).toHaveCount(0);
   });
 
@@ -255,11 +252,11 @@ test("golden path: trip → health core → client builds → confirm", async ({
   });
 
   await test.step("staff record a booking and the client sees the green tick", async () => {
-    const block = page.locator(`#day-${DAY_1} article`, { hasText: "Comprehensive Blood Panel" });
+    const block = page.locator(`#day-${DAY_1} article`, { hasText: "Health day 1: scans and checks" });
     await block.getByLabel("Booking").selectOption("CONFIRMED");
     await clickAndSettle(page, block.getByRole("button", { name: "Save" }));
     await client.reload();
-    await expect(card(DAY_1, "Comprehensive Blood Panel")).toHaveAccessibleName(/Booked and ready/);
+    await expect(card(DAY_1, "Health day 1: scans and checks")).toHaveAccessibleName(/Booked and ready/);
     await expect(client.getByRole("region", { name: "Trip total" })).toContainText("1 of");
   });
 });

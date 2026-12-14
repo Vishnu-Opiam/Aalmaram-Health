@@ -12,16 +12,20 @@ import { env, isProduction } from "@/lib/env";
  */
 export const ADMIN_COOKIE = "aal_admin_session";
 export const CLIENT_COOKIE = "aal_client_session";
+export const AGENCY_COOKIE = "aal_agency_session";
 
 const ISSUER = "aalmaram-health";
 const ADMIN_AUDIENCE = "admin";
 const CLIENT_AUDIENCE = "client-portal";
+const AGENCY_AUDIENCE = "agency-portal";
 
 const ADMIN_TTL_SECONDS = 60 * 60 * 8; // 8 hours
 const CLIENT_TTL_SECONDS = 60 * 60 * 24 * 14; // 14 days
+const AGENCY_TTL_SECONDS = 60 * 60 * 12; // 12 hours: a working day
 
 export type AdminSession = { userId: string };
 export type ClientSession = { clientId: string; issuedAt: number };
+export type AgencySession = { agencyUserId: string; issuedAt: number };
 
 function secret() {
   return new TextEncoder().encode(env().SESSION_SECRET);
@@ -105,4 +109,22 @@ export function clientSessionIsCurrent(issuedAt: number, passwordSetAt: Date | n
 
 export async function destroyClientSession() {
   (await cookies()).delete(CLIENT_COOKIE);
+}
+
+// --- agency portal -----------------------------------------------------------
+
+export async function createAgencySession(agencyUserId: string) {
+  const token = await sign({ agencyUserId }, AGENCY_AUDIENCE, AGENCY_TTL_SECONDS);
+  (await cookies()).set(AGENCY_COOKIE, token, cookieOptions(AGENCY_TTL_SECONDS));
+}
+
+export async function readAgencySession(): Promise<AgencySession | null> {
+  const token = (await cookies()).get(AGENCY_COOKIE)?.value;
+  if (!token) return null;
+  const payload = await verify<{ agencyUserId?: string; iat?: number }>(token, AGENCY_AUDIENCE);
+  return payload?.agencyUserId && payload.iat ? { agencyUserId: payload.agencyUserId, issuedAt: payload.iat } : null;
+}
+
+export async function destroyAgencySession() {
+  (await cookies()).delete(AGENCY_COOKIE);
 }

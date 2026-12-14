@@ -19,7 +19,7 @@ import {
 
 export const metadata: Metadata = { title: "Ask us" };
 
-/** A person first (the relationship manager), then the assistant. */
+/** A person first (the case manager), then the assistant. */
 export default async function AskUsPage({
   searchParams,
 }: {

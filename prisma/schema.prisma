@@ -27,9 +27,31 @@ datasource db {
 // Enums
 // ---------------------------------------------------------------------------
 
+// CASE_MANAGER was RELATIONSHIP_MANAGER (renamed in place, AC3.1); the Client
+// column keeps its old name, relationshipManagerId, to avoid a churn rename.
 enum StaffRole {
   ADMIN
-  RELATIONSHIP_MANAGER
+  CASE_MANAGER
+  ASSISTANT
+}
+
+enum AgencyStatus {
+  PROSPECT
+  ONBOARDING
+  ACTIVE
+  PAUSED
+  ENDED
+}
+
+// OWN_BRAND: travellers see only the agency. CO_BRANDED: "Agency, with Aal Care".
+enum BrandingMode {
+  OWN_BRAND
+  CO_BRANDED
+}
+
+enum AgencyRole {
+  OWNER
+  AGENT
 }
 
 enum RecordStatus {
@@ -217,6 +239,7 @@ model User {
 
   activityLogs   ActivityLog[]
   managedClients Client[]       @relation("RelationshipManager")
+  agencyInvites  AgencyUser[]   @relation("AgencyUserInvitedBy")
   conversations  Conversation[]
 }
 
@@ -231,38 +254,38 @@ model User {
 // `moduleId` is the place's primary module: real partners are listed before
 // they have any components to derive it from.
 model Vendor {
-  id              String       @id @default(cuid())
-  name            String       @unique
-  slug            String       @unique
-  moduleId        String?
-  placeType       String?
-  highlights      String[]     @default([])
-  description     String?
-  contactName     String?
-  email           String?
-  phone           String?
-  hqLine          String?
-  hqCity          String?
-  hqPostcode      String?
-  hqCountry       String?
-  website         String?
-  socialLinks     String[]     @default([])
-  accreditations  String[]     @default([])
-  languages       String[]     @default([])
-  yearEstablished Int?
-  staffCount      Int?
-  equipment       String[]     @default([])
-  owners          String[]     @default([])
-  status          RecordStatus @default(ACTIVE)
-  notes           String?
+  id               String       @id @default(cuid())
+  name             String       @unique
+  slug             String       @unique
+  moduleId         String?
+  placeType        String?
+  highlights       String[]     @default([])
+  description      String?
+  contactName      String?
+  email            String?
+  phone            String?
+  hqLine           String?
+  hqCity           String?
+  hqPostcode       String?
+  hqCountry        String?
+  website          String?
+  socialLinks      String[]     @default([])
+  accreditations   String[]     @default([])
+  languages        String[]     @default([])
+  yearEstablished  Int?
+  staffCount       Int?
+  equipment        String[]     @default([])
+  owners           String[]     @default([])
+  status           RecordStatus @default(ACTIVE)
+  notes            String?
   // Outside admin, a health or wellness vendor is named only once it has agreed
   // to be listed; until then `publicName` (a generic label) stands in.
   listingConsentAt DateTime?
   publicName       String?
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
 
-  module        Module?        @relation(fields: [moduleId], references: [id], onDelete: Restrict)
+  module        Module?              @relation(fields: [moduleId], references: [id], onDelete: Restrict)
   components    Component[]
   branches      Branch[]
   practitioners Practitioner[]
@@ -384,28 +407,28 @@ model Catalogue {
 }
 
 model Component {
-  id                      String       @id @default(cuid())
+  id                      String                 @id @default(cuid())
   vendorId                String
   catalogueId             String
   name                    String
   // There is deliberately no PROCEDURE kind: consultations only (pivot rule).
-  kind                    ComponentKind @default(EXPERIENCE)
+  kind                    ComponentKind          @default(EXPERIENCE)
   specialty               ConsultationSpecialty?
-  tags                    String[]     @default([])
-  price                   Decimal      @db.Decimal(10, 2)
-  currency                String       @default("EUR")
-  priceUnit               PriceUnit    @default(PER_PERSON)
+  tags                    String[]               @default([])
+  price                   Decimal                @db.Decimal(10, 2)
+  currency                String                 @default("EUR")
+  priceUnit               PriceUnit              @default(PER_PERSON)
   durationMinutes         Int
   recoveryTimeMinutes     Int?
-  costStatus              CostStatus   @default(ESTIMATED)
+  costStatus              CostStatus             @default(ESTIMATED)
   clientFacingDescription String
   whatsIncluded           String?
   clientDeliverable       String?
   source                  String?
   sourceDate              DateTime?
-  status                  RecordStatus @default(ACTIVE)
-  createdAt               DateTime     @default(now())
-  updatedAt               DateTime     @updatedAt
+  status                  RecordStatus           @default(ACTIVE)
+  createdAt               DateTime               @default(now())
+  updatedAt               DateTime               @updatedAt
 
   vendor         Vendor                  @relation(fields: [vendorId], references: [id], onDelete: Restrict)
   catalogue      Catalogue               @relation(fields: [catalogueId], references: [id], onDelete: Restrict)
@@ -442,6 +465,12 @@ model Client {
 
   relationshipManagerId String?
 
+  // Who brought the client (AC3). An AGENCY client always has agencyId and
+  // never receives our marketing: the database refuses marketingOptIn for them.
+  ownerChannel   SalesChannel @default(DIRECT)
+  agencyId       String?
+  marketingOptIn Boolean      @default(false)
+
   // Portal login: staff set the password and share it with the client.
   // Sessions issued before passwordSetAt are rejected, so resetting the
   // password signs the client out everywhere.
@@ -453,12 +482,14 @@ model Client {
   updatedAt DateTime @updatedAt
 
   relationshipManager User?          @relation("RelationshipManager", fields: [relationshipManagerId], references: [id], onDelete: SetNull)
+  agency              Agency?        @relation(fields: [agencyId], references: [id], onDelete: Restrict)
   trips               Trip[]
   conversations       Conversation[]
 
   @@index([status])
   @@index([name])
   @@index([relationshipManagerId])
+  @@index([agencyId, status])
 }
 
 // ---------------------------------------------------------------------------
@@ -473,16 +504,20 @@ model Trip {
   endDate    DateTime   @db.Date
   travellers Int        @default(1)
   status     TripStatus @default(PLANNING)
+  // Copied from the client (never set from input) so agency lists scope and index on it.
+  agencyId   String?
   createdAt  DateTime   @default(now())
   updatedAt  DateTime   @updatedAt
 
   client        Client            @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  agency        Agency?           @relation(fields: [agencyId], references: [id], onDelete: Restrict)
   itinerary     Itinerary?
   requirements  TripRequirements?
   conversations Conversation[]
 
   @@index([clientId])
   @@index([status])
+  @@index([agencyId, status])
 }
 
 /// What the client wants for THIS trip (lasting preferences live on the client).
@@ -739,8 +774,90 @@ model AgencyEnquiry {
   createdAt    DateTime            @default(now())
   updatedAt    DateTime            @updatedAt
 
+  agency Agency?
+
   @@index([status, createdAt])
   @@index([email])
+}
+
+// ---------------------------------------------------------------------------
+// Agencies (AC3): a travel agency is a tenant. Its users see only its own
+// clients and trips; everything agency-side is scoped by agencyId from the
+// session (src/lib/services/agency-scope.ts), never from the browser.
+// ---------------------------------------------------------------------------
+
+model Agency {
+  id               String       @id @default(cuid())
+  name             String
+  tradingName      String?
+  slug             String       @unique
+  abtaNumber       String?
+  website          String?
+  country          String       @default("GB")
+  status           AgencyStatus @default(ONBOARDING)
+  brandingMode     BrandingMode @default(CO_BRANDED)
+  // Storage key of the logo (private store, served through a signed route).
+  logoKey          String?
+  // #RRGGBB, checked for contrast before use.
+  brandColour      String?
+  clientFacingName String
+  replyToEmail     String?
+  enquiryId        String?      @unique
+  notes            String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  enquiry    AgencyEnquiry?    @relation(fields: [enquiryId], references: [id], onDelete: SetNull)
+  users      AgencyUser[]
+  agreements AgencyAgreement[]
+  clients    Client[]
+  trips      Trip[]
+  fees       FeeSchedule[]
+
+  @@index([status])
+}
+
+model AgencyUser {
+  id              String       @id @default(cuid())
+  agencyId        String
+  name            String
+  email           String       @unique
+  // Null until the invite is accepted and a password set.
+  passwordHash    String?
+  passwordSetAt   DateTime?
+  role            AgencyRole   @default(AGENT)
+  status          RecordStatus @default(ACTIVE)
+  // SHA-256 of the one-time invite or reset token; the token itself is never stored.
+  inviteTokenHash String?      @unique
+  inviteExpiresAt DateTime?
+  invitedById     String?
+  lastLoginAt     DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  agency    Agency            @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  invitedBy User?             @relation("AgencyUserInvitedBy", fields: [invitedById], references: [id], onDelete: SetNull)
+  accepted  AgencyAgreement[]
+
+  @@index([agencyId, status])
+  @@index([invitedById])
+}
+
+/// A version of the agency agreement accepted by one of its users. The text
+/// itself comes from the lawyer; until then the version names a holding text.
+model AgencyAgreement {
+  id                     String   @id @default(cuid())
+  agencyId               String
+  version                String
+  acceptedByAgencyUserId String
+  acceptedAt             DateTime @default(now())
+  documentKey            String?
+
+  agency     Agency     @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  acceptedBy AgencyUser @relation(fields: [acceptedByAgencyUserId], references: [id], onDelete: Restrict)
+
+  @@unique([agencyId, version])
+  @@index([acceptedByAgencyUserId])
 }
 
 // --- Aal Care: the health check package (AC2) -------------------------------
@@ -856,6 +973,8 @@ model FeeSchedule {
   agencyId      String?
   createdById   String?
   createdAt     DateTime     @default(now())
+
+  agency Agency? @relation(fields: [agencyId], references: [id], onDelete: Cascade)
 
   @@index([channel, effectiveFrom])
   @@index([agencyId])

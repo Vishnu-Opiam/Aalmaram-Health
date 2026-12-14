@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import {
   AppLink as Link,
   buttonClasses,
@@ -32,6 +32,8 @@ export type ClientFormValues = {
   status: string;
   relationshipManagerId: string;
   generalPreferences: string;
+  agencyId: string;
+  marketingOptIn: string;
 };
 
 /**
@@ -41,11 +43,13 @@ export type ClientFormValues = {
 export function ClientForm({
   values,
   staff,
+  agencies,
   action,
   submitLabel,
 }: {
   values?: Partial<ClientFormValues>;
   staff: { id: string; name: string }[];
+  agencies: { id: string; name: string }[];
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   submitLabel: string;
 }) {
@@ -53,6 +57,8 @@ export function ClientForm({
   useActionRedirect(state);
   const initial = (field: keyof ClientFormValues, fallback = "") =>
     state.values?.[field] ?? values?.[field] ?? fallback;
+  // An agency's traveller can never be added to our marketing (AC3.7).
+  const [agencyId, setAgencyId] = useState(initial("agencyId"));
 
   const text = (field: keyof ClientFormValues & string, label: string, opts: { type?: string; required?: boolean; hint?: string } = {}) => (
     <Field label={label} htmlFor={field} required={opts.required} hint={opts.hint} errors={state.fieldErrors[field]}>
@@ -88,7 +94,7 @@ export function ClientForm({
       <Card>
         <CardHeader title="Relationship" description="Who looks after this client, and where they are in the process." />
         <div className="grid gap-5 p-5 sm:grid-cols-2">
-          <Field label="Relationship manager" htmlFor="relationshipManagerId" errors={state.fieldErrors.relationshipManagerId}>
+          <Field label="Case manager" htmlFor="relationshipManagerId" errors={state.fieldErrors.relationshipManagerId}>
             <Select id="relationshipManagerId" name="relationshipManagerId" defaultValue={initial("relationshipManagerId")}>
               <option value="">Not assigned</option>
               {staff.map((person) => (
@@ -106,6 +112,35 @@ export function ClientForm({
                 </option>
               ))}
             </Select>
+          </Field>
+          <Field
+            label="Owned by"
+            htmlFor="agencyId"
+            hint="An agency's traveller stays theirs: we never market to them."
+            errors={state.fieldErrors.agencyId}
+          >
+            <Select id="agencyId" name="agencyId" value={agencyId} onChange={(e) => setAgencyId(e.target.value)}>
+              <option value="">Aal Care (direct)</option>
+              {agencies.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Marketing" htmlFor="marketingOptIn" errors={state.fieldErrors.marketingOptIn}>
+            <label className="flex items-center gap-2 pt-2 text-sm text-ink-700">
+              <input
+                key={agencyId ? "agency" : "direct"}
+                id="marketingOptIn"
+                type="checkbox"
+                name="marketingOptIn"
+                className="h-4 w-4 rounded border-sand-300 disabled:opacity-50"
+                disabled={Boolean(agencyId)}
+                defaultChecked={!agencyId && initial("marketingOptIn") === "on"}
+              />
+              {agencyId ? "Not available for an agency's traveller" : "Agreed to hear from us"}
+            </label>
           </Field>
           <Field
             label="Lasting preferences"
