@@ -1,0 +1,19 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { timingSafeEqual } from "node:crypto";
+import { env } from "@/lib/env";
+import { flagOverdueBookings } from "@/lib/services/operations";
+
+/**
+ * Daily ops run (vercel.json "crons", AC5.5): flags overdue bookings and opens
+ * follow-up tasks. It never contacts a vendor or a client. Same bearer check
+ * as /api/cron/feed: no secret configured, no run.
+ */
+export async function GET(request: NextRequest) {
+  const secret = env().CRON_SECRET;
+  const given = Buffer.from(request.headers.get("authorization") ?? "");
+  const expected = Buffer.from(`Bearer ${secret}`);
+  if (!secret || given.length !== expected.length || !timingSafeEqual(given, expected)) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+  return NextResponse.json(await flagOverdueBookings());
+}

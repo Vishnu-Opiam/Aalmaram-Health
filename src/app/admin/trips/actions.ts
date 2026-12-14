@@ -37,7 +37,7 @@ import {
   repriceItinerary,
 } from "@/lib/services/itinerary-blocks";
 import { refreshUrl } from "@/lib/refresh-url";
-import { setBookingStatus } from "@/lib/services/bookings";
+import { setBookingStatusForItem } from "@/lib/services/operations";
 import { approveProposal, placeHealthDays, shareProposal, withdrawProposal } from "@/lib/services/agency-trips";
 import { healthStartSchema } from "@/lib/validation/schemas";
 import { draftItinerary, extractRequirements, suggestionsForSlot } from "@/lib/services/ai-planning";
@@ -494,16 +494,8 @@ export async function setBookingStatusAction(_prev: FormState, formData: FormDat
   return runAction("booking.status", formData, async () => {
     const user = await requireUser();
     const input = parseForm(bookingStatusSchema, formData);
-    const { tripId, from } = await setBookingStatus(input.blockId, input.status);
-    await logActivity({
-      action: ACTIVITY_ACTIONS.BOOKING_STATUS_CHANGED,
-      entityType: "Trip",
-      entityId: tripId,
-      actorUserId: user.id,
-      actorLabel: user.name,
-      metadata: { blockId: input.blockId, from, to: input.status },
-    });
-    return successState("Booking updated.", tripUrl(tripId, "#itinerary"));
+    const { tripId, ready } = await setBookingStatusForItem(input.blockId, input.status, user);
+    return successState(ready ? "Booking updated. Everything is booked: the trip is ready." : "Booking updated.", tripUrl(tripId, "#itinerary"));
   });
 }
 

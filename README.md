@@ -23,6 +23,11 @@ A public homepage and two interfaces over one data model:
 - **Admin** (`/admin`) — for the team: what we offer (modules → catalogues →
   vendors with branches and practitioners → components), clients, trips,
   requirements, conversations, the health-core builder, the Feed and AI runs.
+  **Operations** (`/admin/ops`, AC5): live trips by stage, overdue bookings,
+  open tasks per person and today's health-day appointments. On a trip,
+  *Booking and operations* assigns the case manager, starts booking (one
+  booking per item), drafts each vendor request with AI for a person to send,
+  records replies and confirmation files, and records in-trip milestones.
 - **Client portal** (`/trip`) — designed for 50+ clients (reasoning and stress
   test in [`docs/platform/portal-ux.md`](docs/platform/portal-ux.md)). Clients
   sign in with their email and a password staff set for them. Five labelled
@@ -36,8 +41,9 @@ A public homepage and two interfaces over one data model:
   AI, Kerala Tourism and good news). Booking status in words with Vishnu's
   ticks: ✓✓ "Being booked", green ✓ "Booked".
 
-Payment, the booking agent and in-trip features come next (PLAN.md Phases 5–8);
-staff record booking outcomes by hand for now.
+Agencies (`/agency`) see each trip's booking progress, their Aal Care contact
+and a timeline, refreshed every minute. Payment (AC6) comes next: until then
+staff confirm payment by hand when they start booking.
 
 ---
 
@@ -273,9 +279,10 @@ items become timed blocks, intake text becomes the trip's requirements.
 
 ## Known limitations
 
-- Payment, the booking agent and in-trip features are not built (PLAN.md
-  Phases 5–8). Staff record each booking's outcome by hand, and recording is
-  not yet gated on payment.
+- Payment is not recorded yet (AC6): "Payment received: start booking" is a
+  person's word. Vendor emails use `EMAIL_TRANSPORT=log` until a provider is
+  chosen (ACX.1), so requests are written to `.mail.log`, not sent. The daily
+  `/api/cron/ops` run only flags overdue bookings; it never contacts anyone.
 - Vendors' Instagram reaches the Feed only once `INSTAGRAM_ACCESS_TOKEN` and
   `INSTAGRAM_BUSINESS_ACCOUNT_ID` are set, and only for vendors on business or
   creator accounts. The AI judges captions, not the images. Instagram image

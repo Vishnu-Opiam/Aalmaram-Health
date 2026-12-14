@@ -143,6 +143,8 @@ describe("client portal authorization (integration)", () => {
         phone: "+91 SECRET",
         notes: "SECRET-VENDOR-NOTE",
         website: "https://SECRET-WEBSITE.example",
+        bookingEmail: "secret-bookings@vendor.demo",
+        cancellationTerms: "SECRET-CANCELLATION-TERMS",
       },
     });
     await prisma.vendorPhoto.create({
@@ -162,8 +164,19 @@ describe("client portal authorization (integration)", () => {
       data: { internalNotes: "INTERNAL-ITEM-NOTE", clientFacingNotes: "Visible to the client." },
     });
     await prisma.itinerary.update({ where: { tripId: trip.id }, data: { confirmedAt: new Date() } });
+    await prisma.trip.update({ where: { id: trip.id }, data: { questionnaireCompletedAt: new Date() } });
     await prisma.booking.create({
-      data: { itineraryItemId: core.id, status: "DECLINED", vendorReference: "SECRET-VENDOR-REF" },
+      data: {
+        itineraryItemId: core.id,
+        status: "DECLINED",
+        vendorReference: "SECRET-VENDOR-REF",
+        requestSubject: "SECRET-REQUEST-SUBJECT",
+        requestBody: "SECRET-REQUEST-BODY",
+        dueBy: new Date(),
+        cancellationTermsSnapshot: { terms: "SECRET-SNAPSHOT" },
+        events: { create: { type: "NOTE", note: "SECRET-BOOKING-NOTE" } },
+        tasks: { create: { kind: "REPLACE_ITEM", dueAt: new Date(), note: "SECRET-TASK-NOTE" } },
+      },
     });
 
     const serialised = JSON.stringify(await loadBuilderTrip(trip.id, { kind: "client", clientId: client.id }));
@@ -181,6 +194,14 @@ describe("client portal authorization (integration)", () => {
       "SECRET-WEBSITE",
       "SECRET-PHOTO-SOURCE",
       "sourceUrl",
+      "secret-bookings@vendor.demo",
+      "SECRET-CANCELLATION-TERMS",
+      "SECRET-REQUEST",
+      "SECRET-SNAPSHOT",
+      "SECRET-BOOKING-NOTE",
+      "SECRET-TASK-NOTE",
+      "dueBy",
+      "questionnaireCompletedAt",
     ]) {
       expect(serialised).not.toContain(secret);
     }
@@ -262,7 +283,14 @@ describe("client portal authorization (integration)", () => {
     const { componentA } = await createInventory();
     await prisma.vendor.update({
       where: { id: componentA.vendorId },
-      data: { email: "PRIVATE@vendor.example", phone: "PRIVATE-PHONE", contactName: "PRIVATE-CONTACT", notes: "PRIVATE-NOTES" },
+      data: {
+        email: "PRIVATE@vendor.example",
+        phone: "PRIVATE-PHONE",
+        contactName: "PRIVATE-CONTACT",
+        notes: "PRIVATE-NOTES",
+        bookingEmail: "PRIVATE-BOOKINGS@vendor.example",
+        cancellationTerms: "PRIVATE-TERMS",
+      },
     });
     await prisma.component.update({ where: { id: componentA.id }, data: { source: "PRIVATE-SOURCE" } });
     await prisma.vendorPhoto.create({
@@ -287,6 +315,8 @@ describe("client portal authorization (integration)", () => {
       staffCount: 987654,
       hqLine: "PRIVATE-STREET",
       hqPostcode: "PRIVATE-POSTCODE",
+      bookingEmail: "PRIVATE-BOOKINGS@vendor.example",
+      cancellationTerms: "PRIVATE-TERMS",
     };
     await prisma.vendor.update({
       where: { id: vendor.id },

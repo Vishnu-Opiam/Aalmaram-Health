@@ -1,0 +1,103 @@
+"use server";
+
+import { requireUser } from "@/lib/auth/guards";
+import { validation } from "@/lib/errors";
+import { refreshUrl } from "@/lib/refresh-url";
+import { storeFile } from "@/lib/services/files";
+import {
+  assignCaseManager,
+  completeTask,
+  draftBookingRequest,
+  recordBookingOutcome,
+  recordMilestone,
+  sendBookingRequest,
+  setQuestionnaireComplete,
+  startBooking,
+} from "@/lib/services/operations";
+import { parseForm, runAction, successState, type FormState } from "@/lib/validation/form";
+import { bookingReplySchema, bookingRequestSendSchema, caseManagerSchema, milestoneSchema } from "@/lib/validation/schemas";
+
+/**
+ * Booking and operations actions (AC5), staff only. Ids are bound on the
+ * server page; the services re-load and check every one.
+ */
+
+const opsUrl = (tripId: string) => refreshUrl(`/admin/trips/${tripId}#operations`);
+
+export async function assignCaseManagerAction(tripId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("trip.case_manager", formData, async () => {
+    const user = await requireUser();
+    const parsed = caseManagerSchema.safeParse({
+      caseManagerId: formData.get("caseManagerId") ?? "",
+      assistantIds: formData.getAll("assistantIds").map(String),
+    });
+    if (!parsed.success) throw validation("Choose a case manager.");
+    await assignCaseManager(tripId, parsed.data, user);
+    return successState("Team saved.", opsUrl(tripId));
+  });
+}
+
+export async function startBookingAction(tripId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("trip.start_booking", formData, async () => {
+    const user = await requireUser();
+    const { created } = await startBooking(tripId, user);
+    return successState(`Booking started: ${created} booking${created === 1 ? "" : "s"} to request.`, opsUrl(tripId));
+  });
+}
+
+export async function draftRequestAction(bookingId: string, tripId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("booking.draft", formData, async () => {
+    const user = await requireUser();
+    await draftBookingRequest(bookingId, user);
+    return successState("Request drafted. Review it, then send.", opsUrl(tripId));
+  });
+}
+
+export async function sendRequestAction(bookingId: string, tripId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("booking.send", formData, async () => {
+    const user = await requireUser();
+    const input = parseForm(bookingRequestSendSchema, formData);
+    await sendBookingRequest(bookingId, input, user);
+    return successState("Request sent.", opsUrl(tripId));
+  });
+}
+
+export async function recordReplyAction(bookingId: string, tripId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("booking.reply", formData, async () => {
+    const user = await requireUser();
+    const input = parseForm(bookingReplySchema, formData);
+    const file = formData.get("file");
+    // The file is stored first, so a rejected file leaves the booking unchanged.
+    if (file instanceof File && file.size > 0) {
+      await storeFile({ owner: { type: "Booking", id: bookingId }, purpose: "VENDOR_CONFIRMATION", file, actor: user });
+    }
+    const { ready } = await recordBookingOutcome(bookingId, input, user);
+    return successState(ready ? "Recorded. Everything is booked: the trip is ready." : "Recorded.", opsUrl(tripId));
+  });
+}
+
+export async function setQuestionnaireAction(tripId: string, done: boolean, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("trip.questionnaire", formData, async () => {
+    const user = await requireUser();
+    await setQuestionnaireComplete(tripId, done, user);
+    return successState(done ? "Questionnaire marked complete." : "Questionnaire marked not done.", opsUrl(tripId));
+  });
+}
+
+export async function recordMilestoneAction(tripId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("trip.milestone", formData, async () => {
+    const user = await requireUser();
+    const input = parseForm(milestoneSchema, formData);
+    await recordMilestone(tripId, input.milestone, input.healthDay ?? null, user);
+    return successState("Recorded on the timeline.", opsUrl(tripId));
+  });
+}
+
+export async function completeTaskAction(taskId: string, back: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("task.done", formData, async () => {
+    const user = await requireUser();
+    await completeTask(taskId, user);
+    // `back` is bound by our own pages; only local paths are followed.
+    return successState("Task done.", refreshUrl(back.startsWith("/admin/") ? back : "/admin/ops"));
+  });
+}

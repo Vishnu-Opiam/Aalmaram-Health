@@ -192,3 +192,39 @@ export function sendProposalConfirmedNotice(input: { to: string | null; clientNa
     ].join("\n"),
   });
 }
+
+/**
+ * A booking request a person reviewed and sent to a provider (AC5.3). The
+ * text is what staff approved; it never carries health details.
+ */
+export function sendVendorBookingRequest(input: { to: string; subject: string; body: string }) {
+  return notify({ to: input.to, subject: input.subject, body: input.body });
+}
+
+/** Everything is booked (AC5.8): to the agency, or to a direct traveller. */
+export function sendTripReadyNotice(input: { to: string; tripName: string; link: string }) {
+  return notify({
+    to: input.to,
+    subject: `Everything is booked: ${input.tripName}`,
+    body: [
+      `Every booking for "${input.tripName}" is confirmed.`,
+      "Your case manager will be in touch before arrival.",
+      "",
+      `Open the trip: ${input.link}`,
+    ].join("\n"),
+  });
+}
+
+/** A provider declined; we are finding an alternative (AC5.4). Names only. */
+export function sendItemReplacingNotice(input: { to: string; tripName: string; itemTitle: string; link: string }) {
+  return notify({
+    to: input.to,
+    subject: `Finding an alternative: ${input.itemTitle}`,
+    body: [
+      `The provider for "${input.itemTitle}" (trip "${input.tripName}") cannot take the booking.`,
+      "Your case manager is arranging an alternative and will confirm it with you.",
+      "",
+      `Open the trip: ${input.link}`,
+    ].join("\n"),
+  });
+}

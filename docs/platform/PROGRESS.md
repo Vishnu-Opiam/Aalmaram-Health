@@ -8,8 +8,9 @@
 ## Current focus
 
 - **Aal Care pivot** (agreed 10 Dec 2026). Plan: `docs/platform/AAL-CARE-PIVOT-PLAN.md`. Sources: `inputs/aal-care/` (local only).
-- Phase: AC2, AC3 and AC4 built on `feat/ac2-package` (stacked on `feat/ac1-site`): the package as data; agencies as
-  tenants with their own portal at `/agency`; agency trips, pricing and proposals. Next: AC5 (booking and operations)
+- Phase: AC2 to AC5 built on `feat/ac2-package` (stacked on `feat/ac1-site`): the package as data; agencies as
+  tenants with their own portal at `/agency`; agency trips, pricing and proposals; booking and operations. Next: AC6
+  (invoices and payments)
 - Branch: `feat/aal-care` (trunk, cut from `feat/real-vendors-11-18` at `51b7b63`); AC1 on `feat/ac1-site`; AC2 on
   `feat/ac2-package`
 - Last updated: 2026-12-14
@@ -122,8 +123,27 @@ Pre-pivot Phases 5 to 8 and the Website track below are **superseded**: their re
   trip moves to awaiting payment. Direct travellers: staff place health days, share and approve on the admin trip page
 - [x] AC4.8 Builder screenshot with demo data: `docs/platform/screenshots/agency-builder-demo.png`
 
-### AC5 to AC9, ACX
-- [ ] AC5 Booking and operations engine
+### AC5 — Booking and operations engine
+- [x] AC5.1 File storage: `StoredFile` (purposes AGENCY_LOGO, TRAVEL_DOCUMENT, VENDOR_CONFIRMATION, INVOICE_PDF; none
+  medical) over the AC3 storage seam; PDF or image by first bytes, ≤ 5 MB, our own keys; staff-only download route
+  `/admin/files/<id>` (always an attachment)
+- [x] AC5.2 Booking creation: "Payment received: start booking" moves AWAITING_PAYMENT → BOOKING and creates one
+  booking per item with a due date and the vendor's cancellation terms copied; agency supplier lines are never booked
+  and show as "Booked by your agency"; health-day items become MediVision bookings
+- [x] AC5.3 Vendor requests: AI drafts (prompt `booking-request-2026-12-14.1`, fake provider, `AiRun` with lengths
+  only); the model never sees the guest's name (`{{guest}}` filled in at send); a person edits and sends to the
+  vendor's booking email (`EMAIL_TRANSPORT=log`); medical wording refused; nothing is sent automatically
+- [x] AC5.4 Vendor replies: confirmed (reference, optional file), declined (task to the case manager, agency emailed),
+  cancelled, or an internal note; each a `BookingEvent`
+- [x] AC5.5 Ops board `/admin/ops` and daily `/api/cron/ops` (flags overdue bookings once, opens a follow-up task,
+  sends nothing)
+- [x] AC5.6 Case manager (required before booking) and assistants; shown to the agency as its contact
+- [x] AC5.7 Agency timeline: `TripEvent` titles written by code from fixed wording; agency page polls every minute
+  while booking or travelling
+- [x] AC5.8 READY when every live booking is confirmed; agency (or a direct traveller) emailed
+- [x] AC5.9 Questionnaire: `Trip.questionnaireCompletedAt` only; link from `MEDIVISION_QUESTIONNAIRE_URL`
+
+### AC6 to AC9, ACX
 - [ ] AC6 Money: invoices and payments (Model B)
 - [ ] AC7 Traveller portal rework
 - [ ] AC8 During and after the trip
@@ -370,6 +390,11 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 | 2026-12-14 | **Approval re-prices the trip and refuses if the total, supplier cost or selling price changed since sharing.** A swap between items of equal cost is not detected. | Keeps the traveller's confirmation honest without blocking edits while a proposal is open; an itinerary fingerprint can be added if that gap matters. |
 | 2026-12-14 | **Planning-figure (ASSUMED) prices:** agencies see them, labelled, and their proposal shows only their own price; a direct traveller's proposal is refused until the package price and fee are CONFIRMED. | AC2 rule "assumed figures never on a proposal". |
 | 2026-12-14 | **Proposal terms are holding text** (`PROPOSAL_TERMS_VERSION = 2026-12-holding`, `src/domain/quotes/terms.ts`). | Lawyer's text is a human input (blocker below). |
+| 2026-12-14 | **Booking starts by hand until AC6**: staff press "Payment received: start booking"; AC6 will run the same `startBooking` when the required payment is recorded. Booking statuses on a block can be changed only after booking starts. | AC5 and AC6 run in parallel; this keeps one entry point. |
+| 2026-12-14 | **Timeline titles are code-written** (`tripEventTitle`), never staff text, so nothing internal or medical can reach an agency. Milestones (arrived, health day n done, consultation done, left) are recorded by staff; ARRIVED moves READY → IN_PROGRESS and DEPARTED moves IN_PROGRESS → COMPLETED. | AC5.7 asks for no internal notes or health content; fixed wording guarantees it. |
+| 2026-12-14 | **A ready trip's agency traveller is not emailed by us yet**; the agency is. Direct travellers are. | Branded traveller emails belong to AC7; an Aal Care email to an agency's traveller would break AC3 channel rules. |
+| 2026-12-14 | **Booking due dates**: three days, or two days before the item, never under twelve hours. Overdue flags happen once per booking. | Simple and testable; tune with the first real vendors. |
+| 2026-12-14 | **`StoredFile` is polymorphic** (`ownerType`, `ownerId`) and deleted with its owner by the service; agency logos stay on `Agency.logoKey`. Refines the PLAN.md sketch. | One table for every purpose without a nullable FK per owner. |
 | 2026-10-15 | `CLAUDE.md` still describes the Sept plan (journeys, In-/Post-Journey, Vendor Profile 2.0 question bank, CURATOR / OPS roles). PLAN.md wins for *what* until CLAUDE.md is updated. **Resolved 2026-10-15**: CLAUDE.md and KICKOFF_PROMPT.md updated to match PLAN.md. | CLAUDE.md §8; updating it was outside this docs change. |
 
 ## Blockers / questions for humans
@@ -378,6 +403,8 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 | --- | --- | --- | --- |
 | 2026-12-14 | AC3.4 | **Agency agreement text** (with a lawyer): the portal shows a holding summary as version `2026-12-holding`. When the real text exists, replace the page copy and bump `AGREEMENT_VERSION`. | |
 | 2026-12-14 | AC4.7 | **Proposal terms text** (with a lawyer): travellers accept a holding version `2026-12-holding`. Replace `PROPOSAL_TERMS` and bump the version when the real text exists. | |
+| 2026-12-14 | AC5.3 | **Vendor email delivery:** booking requests go through `EMAIL_TRANSPORT=log` until an email provider is chosen and connected (ACX.1). Also needed: MediVision's real booking address. | |
+| 2026-12-14 | AC5.9 | **MediVision questionnaire link:** set `MEDIVISION_QUESTIONNAIRE_URL` when MediVision provides it. | |
 | 2026-12-14 | AC3.6 | **File storage in production:** connect a private Vercel Blob store to the project (sets `BLOB_STORE_ID`). Until then logo uploads are refused there with a message. | |
 | 2026-12-14 | AC2.5, AC2.9 | **Prices:** MediVision's international price per variant and our fee (direct and trade) are seeded as ASSUMED (document: ×2 Indian price; £500 fee). Mark them CONFIRMED in /admin/health-check once agreed; the site shows the two numbers only then. Also: clinical partner approval of the package wording. | |
 | 2026-12-14 | AC2.7 | **Listing consents:** which partners have agreed to be named? Until set on each vendor page, wellness, stay and transfer partners show a generic label. | |
@@ -413,6 +440,19 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 ## Session log
 
 Append one short entry per working session: date, branch, tasks touched, test status, next step.
+
+- **2026-12-14 (AC5)** · `feat/ac2-package`. Booking and operations: migrations `bookings_ops` (booking events,
+  timeline, tasks, stored files, case manager and assistants, questionnaire flag, vendor booking email and terms,
+  booking due/overdue/request fields; size and length checks) and `booking_request_task`; `operations.ts` and
+  `files.ts` services; booking rules in `src/domain/bookings/ops.ts`; admin trip "Booking and operations" panel,
+  `/admin/ops`, `/admin/files/<id>`, `/api/cron/ops` (+ `vercel.json`); agency trip "Booking and progress"; seed: a
+  Harbour & Hill trip being booked (one overdue). `formatRelative` now reads future times ("in 3 d"). Tests: unit
+  `booking-ops.test.ts`, integration `operations.test.ts` (case manager gate, one booking per item, request drafting
+  without the name, send, decline task and agency notice, READY, overdue flags, milestones, agency projection, files,
+  questionnaire field), projection-leak test extended; e2e `operations.spec.ts`; golden-path and inventory specs
+  updated. Results: typecheck clean, 31 files / 291 tests passed, seed ok; e2e 11/12 passed (production build ok),
+  the failure is the known pre-existing `golden-path.spec.ts` portal step (AC7). Browser: ops board, trip panel
+  (draft, validation error), vendor form, agency progress at 375 px (no overflow, no console errors). Next: AC6.
 
 - **2026-12-14 (AC4)** · `feat/ac2-package`. Agency trips: migration `agency_builder` (supplier lines, quotes,
   agency price, proposals, flight times, package variants, sex and age band, money and time checks), quote calculator

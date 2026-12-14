@@ -118,6 +118,8 @@ export const vendorSchema = z.object({
   owners: lineList(10, 200),
   status: recordStatus.default("ACTIVE"),
   notes: optionalText(2000),
+  bookingEmail: optionalEmail,
+  cancellationTerms: optionalText(2000),
 });
 
 // --- branch / practitioner ---------------------------------------------------
@@ -740,4 +742,27 @@ export const agencyPriceSchema = z.object({
 
 export const proposalConfirmSchema = z.object({
   acceptTerms: checkbox.refine((v) => v, "Please read and accept the terms to confirm."),
+});
+
+// --- AC5: booking and operations ---------------------------------------------
+
+export const caseManagerSchema = z.object({
+  caseManagerId: requiredText("Case manager"),
+  assistantIds: z.array(z.string().min(1)).max(10).default([]),
+});
+
+export const bookingRequestSendSchema = z.object({
+  subject: z.string().trim().min(5, "Write a subject.").max(200),
+  body: z.string().trim().min(20, "Write the request.").max(4000),
+});
+
+export const bookingReplySchema = z.object({
+  outcome: z.enum(["CONFIRMED", "DECLINED", "CANCELLED", "NOTE"]),
+  reference: z.string().trim().max(100).optional().transform((v) => v || null),
+  note: z.string().trim().max(1000, "Keep the note under 1,000 characters.").optional().transform((v) => v || null),
+});
+
+export const milestoneSchema = z.object({
+  milestone: z.enum(["ARRIVED", "HEALTH_DAY_DONE", "CONSULTATION_DONE", "DEPARTED"]),
+  healthDay: z.coerce.number().int().min(1).max(3).optional(),
 });

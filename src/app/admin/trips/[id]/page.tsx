@@ -13,6 +13,9 @@ import { ActionButton } from "@/components/admin/action-button";
 import { TripStatusBadge } from "@/components/admin/status-badges";
 import { ItineraryBuilder } from "@/components/builder/itinerary-builder";
 import { ShareProposal } from "@/components/agency/share-proposal";
+import { TripOperations } from "@/components/admin/trip-operations";
+import { loadStaffTripOps } from "@/lib/services/operations";
+import { env } from "@/lib/env";
 import { PROPOSAL_STATUS_LABELS } from "@/domain/quotes/labels";
 import { ActionForm } from "@/components/ui/action-form";
 import { Field, Input } from "@/components/ui/primitives";
@@ -59,7 +62,7 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
   await requireUserPage("/admin/trips");
   const { id } = await params;
 
-  const [trip, builder, library] = await Promise.all([
+  const [trip, builder, library, ops] = await Promise.all([
     prisma.trip.findUnique({
       where: { id },
       include: {
@@ -73,8 +76,9 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
     }),
     loadBuilderTrip(id, { kind: "staff" }),
     loadLibrary(),
+    loadStaffTripOps(id),
   ]);
-  if (!trip || !builder) nextNotFound();
+  if (!trip || !builder || !ops) nextNotFound();
 
   const requirements = trip.requirements;
   const now = new Date();
@@ -105,9 +109,9 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
         <Alert tone="warning" title="The client confirmed this itinerary">
           <p>
             Blocks and prices are locked{builder.confirmedAt ? ` since ${formatShortDate(new Date(builder.confirmedAt))}` : ""}.
-            Payment is collected before any booking (not yet in the app). Record each provider&rsquo;s answer under
-            &ldquo;Booking&rdquo; on its block: the client sees a green tick when it is confirmed. If the client asks for a
-            change, reopen it.
+            Payment is collected before any booking. When it arrives, assign the case manager and start booking under
+            <a href="#operations" className="underline">Booking and operations</a>. If the client asks for a change
+            first, reopen it.
           </p>
           <ActionButton
             action={reopenItineraryAction}
@@ -328,6 +332,8 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
           </Card>
         </aside>
       </div>
+
+      <TripOperations tripId={trip.id} ops={ops} questionnaireUrl={env().MEDIVISION_QUESTIONNAIRE_URL ?? null} />
     </div>
   );
 }

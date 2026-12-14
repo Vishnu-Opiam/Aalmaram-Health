@@ -25,12 +25,14 @@ import {
 import { formatGbp } from "@/domain/health-check/pricing";
 import { healthStartWindow } from "@/domain/health-check/schedule";
 import { agencyTripStage, PROPOSAL_STATUS_LABELS, VARIANT_LABELS } from "@/domain/quotes/labels";
-import { addDays, formatDateRange, formatLongDate, formatRelative, toDateInputValue } from "@/domain/shared/dates";
+import { addDays, formatDateRange, formatLongDate, formatRelative, parseDateInput, toDateInputValue } from "@/domain/shared/dates";
 import { isItineraryEditable } from "@/domain/trips/status";
 import { loadBuilderTrip, loadLibrary } from "@/domain/trips/queries";
 import { requireAgencyPage } from "@/lib/auth/guards";
 import { prisma } from "@/lib/db";
 import { liveQuote } from "@/lib/services/agency-trips";
+import { loadAgencyTripOps } from "@/lib/services/operations";
+import { AutoRefresh } from "@/components/agency/auto-refresh";
 import { healthDaysOf, loadPackage } from "@/lib/services/health-check-package";
 import {
   addSupplierLineAction,
@@ -78,14 +80,16 @@ export default async function AgencyTripPage({ params }: { params: Promise<{ id:
   });
   if (!trip || !trip.itinerary) notFound();
 
-  const [builder, library, quote, pkg] = await Promise.all([
+  const [builder, library, quote, pkg, ops] = await Promise.all([
     loadBuilderTrip(trip.id, { kind: "agency", agencyId }),
     // Health-day blocks come from the package, never from the catalogue.
     loadLibrary({ excludeKinds: ["HEALTH_CHECK"] }),
     liveQuote(trip.id, { kind: "agency", user }),
     loadPackage(),
+    loadAgencyTripOps(trip.id, agencyId),
   ]);
-  if (!builder) notFound();
+  if (!builder || !ops) notFound();
+  const live = trip.status !== "PLANNING" && trip.status !== "CANCELLED";
 
   const editable = isItineraryEditable(trip.status, trip.itinerary.confirmedAt);
   const window = pkg
@@ -126,6 +130,83 @@ export default async function AgencyTripPage({ params }: { params: Promise<{ id:
           ]}
         />
       </Card>
+
+      {live && (
+        <Card id="operations" className="scroll-mt-6">
+          {(trip.status === "BOOKING" || trip.status === "READY" || trip.status === "IN_PROGRESS") && <AutoRefresh />}
+          <CardHeader title="Booking and progress" description="Updated as we go. This page refreshes itself every minute." />
+          <div className="grid gap-6 p-5 text-sm md:grid-cols-2">
+            <div className="space-y-4">
+              <div>
+                <h3 className="font-medium text-ink-900">Your contact at Aal Care</h3>
+                {ops.contact ? (
+                  <p className="mt-1">
+                    {ops.contact.name} ·{" "}
+                    <a href={`mailto:${ops.contact.email}`} className="underline">
+                      {ops.contact.email}
+                    </a>
+                  </p>
+                ) : (
+                  <p className="mt-1 text-ink-500">We are assigning a case manager.</p>
+                )}
+              </div>
+              <div>
+                <h3 className="font-medium text-ink-900">Health questionnaire</h3>
+                <p className="mt-1">
+                  {ops.questionnaireCompletedAt ? (
+                    <Badge tone="success">Complete</Badge>
+                  ) : (
+                    <>
+                      <Badge tone="warning">Not done yet</Badge>{" "}
+                      {ops.questionnaireUrl && (
+                        <a href={ops.questionnaireUrl} target="_blank" rel="noreferrer" className="underline">
+                          MediVision&rsquo;s questionnaire
+                        </a>
+                      )}
+                    </>
+                  )}
+                </p>
+                <p className="mt-1 text-xs text-ink-500">The traveller fills it in with the clinic. We only see whether it is done.</p>
+              </div>
+              {(ops.bookings.length > 0 || trip.supplierLines.length > 0) && (
+                <div>
+                  <h3 className="font-medium text-ink-900">Bookings</h3>
+                  <ul className="mt-1 divide-y divide-sand-200">
+                    {ops.bookings.map((b) => (
+                      <li key={b.id} className="flex items-center justify-between gap-3 py-1.5">
+                        <span>
+                          {b.title} <span className="text-ink-500">· {formatLongDate(parseDateInput(b.day))}</span>
+                        </span>
+                        <Badge tone={b.progress === "Booked" ? "success" : b.progress === "Finding an alternative" ? "warning" : "neutral"}>{b.progress}</Badge>
+                      </li>
+                    ))}
+                    {trip.supplierLines.map((l) => (
+                      <li key={l.id} className="flex items-center justify-between gap-3 py-1.5">
+                        <span>{l.name}</span>
+                        <Badge tone="neutral">Booked by your agency</Badge>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+            <div>
+              <h3 className="font-medium text-ink-900">Timeline</h3>
+              {ops.timeline.length === 0 ? (
+                <p className="mt-1 text-ink-500">Nothing yet. Booking starts once payment arrives.</p>
+              ) : (
+                <ol className="mt-1 space-y-1.5" aria-label="Trip timeline">
+                  {ops.timeline.map((e) => (
+                    <li key={e.id}>
+                      {e.title} <span className="text-ink-500">· {formatRelative(e.at)}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          </div>
+        </Card>
+      )}
 
       <Card id="health" className="scroll-mt-6">
         <CardHeader

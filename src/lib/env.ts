@@ -27,6 +27,9 @@ const schema = z.object({
   INSTAGRAM_BUSINESS_ACCOUNT_ID: z.string().optional(),
   // Vercel Cron sends it as a bearer token; the cron route refuses without it.
   CRON_SECRET: z.string().min(16).optional(),
+  // MediVision's online health questionnaire (AC5.9). We link to it and record
+  // only that it is done; answers stay with the clinic. Unset: no link shown.
+  MEDIVISION_QUESTIONNAIRE_URL: z.url().optional(),
 });
 
 let cached: z.infer<typeof schema> | null = null;

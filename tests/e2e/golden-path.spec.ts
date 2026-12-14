@@ -251,6 +251,14 @@ test("golden path: trip → health core → client builds → confirm", async ({
     await expect(page.getByText("Awaiting payment").first()).toBeVisible();
   });
 
+  await test.step("staff assign a case manager and start booking", async () => {
+    await page.getByLabel("Case manager").selectOption({ label: "Priya Menon (demo admin)" });
+    await clickAndSettle(page, page.getByRole("button", { name: "Save team" }));
+    page.once("dialog", (d) => d.accept());
+    await clickAndSettle(page, page.getByRole("button", { name: "Payment received: start booking" }));
+    await expect(page.getByText(/Booking started\. 0 of \d+ confirmed/)).toBeVisible();
+  });
+
   await test.step("staff record a booking and the client sees the green tick", async () => {
     const block = page.locator(`#day-${DAY_1} article`, { hasText: "Health day 1: scans and checks" });
     await block.getByLabel("Booking").selectOption("CONFIRMED");

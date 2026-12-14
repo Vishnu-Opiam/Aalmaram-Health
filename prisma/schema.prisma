@@ -102,6 +102,48 @@ enum BookingStatus {
   CANCELLED
 }
 
+enum BookingEventType {
+  CREATED
+  DRAFTED
+  SENT
+  VENDOR_REPLIED
+  CONFIRMED
+  DECLINED
+  CHANGED
+  CANCELLED
+  NOTE
+  OVERDUE
+}
+
+// The live timeline. Titles are written by code from fixed wording, never typed
+// by staff, so nothing internal or medical can reach an agency or traveller.
+enum TripEventType {
+  CASE_MANAGER_ASSIGNED
+  BOOKING_STARTED
+  ITEM_CONFIRMED
+  ITEM_REPLACING
+  TRIP_READY
+  QUESTIONNAIRE_COMPLETE
+  ARRIVED
+  HEALTH_DAY_DONE
+  CONSULTATION_DONE
+  DEPARTED
+}
+
+enum TaskKind {
+  FOLLOW_UP_BOOKING
+  REPLACE_ITEM
+  OTHER
+}
+
+// No medical purpose exists, on purpose: results and reports stay with the clinic.
+enum FilePurpose {
+  AGENCY_LOGO
+  TRAVEL_DOCUMENT
+  VENDOR_CONFIRMATION
+  INVOICE_PDF
+}
+
 enum Pace {
   RELAXED
   BALANCED
@@ -160,6 +202,7 @@ enum AiTask {
   ITINERARY_DRAFT
   CLIENT_CHAT
   FEED_CURATION
+  BOOKING_REQUEST
 }
 
 enum AiRunStatus {
@@ -262,6 +305,9 @@ model User {
 
   activityLogs   ActivityLog[]
   managedClients Client[]       @relation("RelationshipManager")
+  managedTrips   Trip[]         @relation("TripCaseManager")
+  assistedTrips  Trip[]         @relation("TripAssistants")
+  tasks          Task[]
   agencyInvites  AgencyUser[]   @relation("AgencyUserInvitedBy")
   conversations  Conversation[]
 }
@@ -299,6 +345,10 @@ model Vendor {
   staffCount       Int?
   equipment        String[]     @default([])
   owners           String[]     @default([])
+  // INTERNAL: where booking requests go (falls back to `email`), and the terms
+  // copied onto each booking when it is created.
+  bookingEmail      String?
+  cancellationTerms String?
   status           RecordStatus @default(ACTIVE)
   notes            String?
   // Outside admin, a health or wellness vendor is named only once it has agreed
@@ -541,10 +591,18 @@ model Trip {
   // One package variant per traveller (CORE, MALE, FEMALE).
   packageVariants PackageVariant[] @default([])
   stayNotes       String?
+  // The agency's (or direct client's) single contact at Aal Care; required before booking.
+  caseManagerId   String?
+  // MediVision's questionnaire: only whether it is done. No field can hold answers.
+  questionnaireCompletedAt DateTime?
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 
   client        Client               @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  caseManager   User?                @relation("TripCaseManager", fields: [caseManagerId], references: [id], onDelete: Restrict)
+  assistants    User[]               @relation("TripAssistants")
+  events        TripEvent[]
+  tasks         Task[]
   agency        Agency?              @relation(fields: [agencyId], references: [id], onDelete: Restrict)
   itinerary     Itinerary?
   requirements  TripRequirements?
@@ -557,6 +615,7 @@ model Trip {
   @@index([clientId])
   @@index([status])
   @@index([agencyId, status])
+  @@index([caseManagerId, status])
 }
 
 /// What the client wants for THIS trip (lasting preferences live on the client).
@@ -664,20 +723,101 @@ model ItineraryItem {
 }
 
 /// One booking per block (class diagram v1). The client sees only the status
-/// (green tick on CONFIRMED); vendorReference is INTERNAL. Created when staff
-/// first record an outcome; cascades with its block.
+/// (green tick on CONFIRMED); everything else here is INTERNAL. Created for every
+/// block when booking starts (AC5.2); cascades with its block.
 model Booking {
-  id              String        @id @default(cuid())
-  itineraryItemId String        @unique
-  status          BookingStatus @default(PENDING)
-  confirmedTime   DateTime?
-  vendorReference String?
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  id                        String        @id @default(cuid())
+  itineraryItemId           String        @unique
+  status                    BookingStatus @default(PENDING)
+  confirmedTime             DateTime?
+  vendorReference           String?
+  // When the vendor should have confirmed by; the daily ops run flags it after.
+  dueBy                     DateTime?
+  overdueFlaggedAt          DateTime?
+  // The request a person reviewed and sent (AI-drafted, edited by staff).
+  requestSubject            String?
+  requestBody               String?
+  sentAt                    DateTime?
+  bookedByUserId            String?
+  // The vendor's cancellation terms when the booking was made: later edits to the vendor don't rewrite history.
+  cancellationTermsSnapshot Json?
+  createdAt                 DateTime      @default(now())
+  updatedAt                 DateTime      @updatedAt
 
-  itineraryItem ItineraryItem @relation(fields: [itineraryItemId], references: [id], onDelete: Cascade)
+  itineraryItem ItineraryItem  @relation(fields: [itineraryItemId], references: [id], onDelete: Cascade)
+  events        BookingEvent[]
+  tasks         Task[]
 
-  @@index([status])
+  @@index([status, dueBy])
+}
+
+/// What happened to a booking, in order. `note` is INTERNAL (staff only).
+model BookingEvent {
+  id          String           @id @default(cuid())
+  bookingId   String
+  type        BookingEventType
+  actorUserId String?
+  note        String?
+  at          DateTime         @default(now())
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([bookingId, at])
+}
+
+/// The trip's live timeline (AC5.7). See TripEventType for why titles are code-written.
+model TripEvent {
+  id                 String        @id @default(cuid())
+  tripId             String
+  type               TripEventType
+  title              String
+  visibleToAgency    Boolean       @default(true)
+  visibleToTraveller Boolean       @default(false)
+  actorUserId        String?
+  at                 DateTime      @default(now())
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, at])
+}
+
+/// Staff work items. INTERNAL.
+model Task {
+  id         String    @id @default(cuid())
+  tripId     String?
+  bookingId  String?
+  assigneeId String?
+  kind       TaskKind
+  dueAt      DateTime
+  doneAt     DateTime?
+  note       String?
+  createdAt  DateTime  @default(now())
+
+  trip     Trip?    @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  booking  Booking? @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  assignee User?    @relation(fields: [assigneeId], references: [id], onDelete: SetNull)
+
+  @@index([assigneeId, doneAt])
+  @@index([tripId])
+  @@index([bookingId])
+}
+
+/// A file in private storage (src/lib/storage.ts). Owner is polymorphic
+/// (`Booking`, `Trip`, …) so files outlive no table by accident: services delete
+/// them with their owner. Agency logos predate this table (`Agency.logoKey`).
+model StoredFile {
+  id               String      @id @default(cuid())
+  ownerType        String
+  ownerId          String
+  key              String      @unique
+  fileName         String
+  contentType      String
+  size             Int
+  purpose          FilePurpose
+  uploadedByUserId String?
+  createdAt        DateTime    @default(now())
+
+  @@index([ownerType, ownerId])
 }
 
 model Report {

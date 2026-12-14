@@ -12,6 +12,7 @@ const TASK_LABELS = {
   ITINERARY_DRAFT: "Itinerary draft",
   CLIENT_CHAT: "Client chat reply",
   FEED_CURATION: "Feed: Instagram post picks",
+  BOOKING_REQUEST: "Booking request email",
 } as const;
 
 /** Every model call, for debugging and cost. Holds ids and counts only — no prompts or client text. */

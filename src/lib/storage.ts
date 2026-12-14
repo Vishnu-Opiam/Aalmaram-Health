@@ -93,3 +93,9 @@ export function sniffImage(data: Buffer): { ext: string; contentType: string } |
   if (data.length >= 12 && data.subarray(0, 4).toString("ascii") === "RIFF" && data.subarray(8, 12).toString("ascii") === "WEBP") return { ext: "webp", contentType: "image/webp" };
   return null;
 }
+
+/** Documents we accept (vendor confirmations, travel documents, invoices): PDF or an image, by first bytes. */
+export function sniffDocument(data: Buffer): { ext: string; contentType: string } | null {
+  if (data.length >= 5 && data.subarray(0, 5).toString("ascii") === "%PDF-") return { ext: "pdf", contentType: "application/pdf" };
+  return sniffImage(data);
+}
