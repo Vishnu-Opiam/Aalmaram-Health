@@ -113,9 +113,11 @@ export function ItemSheet({ ctx, block, startMoving, onClose }: { ctx: DaysCtx; 
             )}
             {mode === "place" && <PlaceForm ctx={ctx} block={block} onCancel={() => setMode("view")} />}
           </Fact>
-          <Fact label="Price">
-            {euros(block.price, block.currency)} {forParty(trip.travellers)}
-          </Fact>
+          {block.price !== null && (
+            <Fact label="Price">
+              {euros(block.price, block.currency)} {forParty(trip.travellers)}
+            </Fact>
+          )}
           {block.practitioners.length > 0 && (
             <Fact label="Who you'll see">
               {block.practitioners.map((p) => (

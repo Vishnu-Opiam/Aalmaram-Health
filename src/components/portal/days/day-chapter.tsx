@@ -255,7 +255,8 @@ export function ItemCard({ ctx, block }: { ctx: DaysCtx; block: BuilderBlock }) 
           {[block.place.city ?? block.branchLabel, block.place.name].filter(Boolean).join(" · ")}
         </span>
         <span className="mt-1.5 block text-[17px] text-mist-muted">
-          {formatDuration(block.durationMinutes)} · {euros(block.price, block.currency)} {forParty(trip.travellers)}
+          {formatDuration(block.durationMinutes)}
+          {block.price !== null && ` · ${euros(block.price, block.currency)} ${forParty(trip.travellers)}`}
         </span>
         {!pass && <StatusMark progress={block.progress} addedBy={block.addedBy} className="mt-3" />}
         {just && (

@@ -134,7 +134,9 @@ export async function loadBuilderTrip(
   if (!trip || !trip.itinerary) return null;
 
   const items = trip.itinerary.items;
-  const editable = isItineraryEditable(trip.status, trip.itinerary.confirmedAt);
+  // An agency's traveller sees no prices and changes nothing: the agency owns both (AC7.4, AC7.5).
+  const agencyTraveller = viewer.kind === "client" && trip.agencyId !== null;
+  const editable = isItineraryEditable(trip.status, trip.itinerary.confirmedAt) && !agencyTraveller;
   const overlapping = new Set(
     findOverlaps(
       items.map((i) => ({ id: i.id, startsAt: i.startsAt, durationMinutes: i.component.durationMinutes })),
@@ -158,7 +160,7 @@ export async function loadBuilderTrip(
       canEdit:
         editable &&
         (viewer.kind === "staff" || (viewer.kind === "agency" ? item.source !== "PACKAGE" : item.addedBy !== "TEAM")),
-      price: item.price.toString(),
+      price: agencyTraveller ? null : item.price.toString(),
       currency: item.currency,
       priceUnitLabel: PRICE_UNIT_LABELS[c.priceUnit],
       moduleName: c.catalogue.module.name,
@@ -191,8 +193,9 @@ export async function loadBuilderTrip(
     travellers: trip.travellers,
     status: trip.status,
     editable,
+    byAgency: trip.agencyId !== null,
     confirmedAt: trip.itinerary.confirmedAt?.toISOString() ?? null,
-    total: total.toString(),
+    total: agencyTraveller ? null : total.toString(),
     currency,
     mixedCurrencies,
     blockCount: blocks.length,

@@ -1,16 +1,21 @@
 import { Suspense } from "react";
 import { requireClientPage } from "@/lib/auth/guards";
+import { loadPortalBrand } from "@/domain/trips/portal";
 import { RevealObserver } from "@/components/portal/kit/reveal";
 import { signOutClientAction } from "../actions";
 import { PortalHeader, PortalTabBar } from "./portal-nav";
 
 /**
- * The client's five places: My trip (home), Day by day, Explore, Ask us and
- * Kerala. A night header on wide screens, a night tab bar on phones, paper in
- * between. Large targets and plain words — most clients are 55+.
+ * The traveller's places: My trip (home), Day by day, Health days, Explore
+ * (direct travellers only) and Ask us. A night header on wide screens, a night
+ * tab bar on phones, paper in between. Large targets and plain words — most
+ * travellers are 55+. Branded per traveller (AC7.1): an agency's own brand
+ * names Aal Care only in the footer line.
  */
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
-  await requireClientPage();
+  const client = await requireClientPage();
+  const brand = await loadPortalBrand(client.id);
+  const direct = brand.kind === "DIRECT";
   const signOut = (
     <form action={signOutClientAction}>
       <button
@@ -25,7 +30,7 @@ export default async function PortalLayout({ children }: { children: React.React
   return (
     <>
       <Suspense fallback={null}>
-        <PortalHeader signOut={signOut} />
+        <PortalHeader signOut={signOut} brand={{ name: brand.displayName, endorsement: brand.endorsement, logoUrl: brand.logoUrl, direct }} />
       </Suspense>
       <main id="trip-content" className="flex-1">
         {children}
@@ -33,15 +38,19 @@ export default async function PortalLayout({ children }: { children: React.React
       {/* The standing disclaimer, quiet. Room below it on phones for the tab bar. */}
       <footer className="mt-16 border-t border-paper-line pb-[calc(64px+env(safe-area-inset-bottom)+24px)] md:mt-28 md:pb-0">
         <div className="pk-frame py-8">
+          {/* shortcut: holding wording for the line naming Aal Care under an agency's brand; replace once the lawyer confirms it. */}
           <p className="max-w-[68ch] text-[16px] leading-relaxed text-mist-muted">
-            This page is personal to you. Aal Care coordinates your trip with independent providers in Kerala;
-            it does not provide medical advice, diagnosis or treatment. Clinical decisions rest with the providers who
+            This page is personal to you.{" "}
+            {direct
+              ? "Aal Care coordinates your trip with independent providers in Kerala"
+              : `${brand.displayName} arranges your trip, and Aal Care coordinates it with independent providers in Kerala`}
+            ; it does not provide medical advice, diagnosis or treatment. Clinical decisions rest with the providers who
             care for you.
           </p>
         </div>
       </footer>
       <Suspense fallback={null}>
-        <PortalTabBar />
+        <PortalTabBar direct={direct} />
       </Suspense>
       <RevealObserver />
     </>

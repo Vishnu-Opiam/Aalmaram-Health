@@ -466,6 +466,13 @@ export const reportSaveSchema = z.object({
 
 // --- client portal ---------------------------------------------------------
 
+/** An agency's traveller asks their agency for a change (AC7.4). Sent, never stored. */
+export const agencyChangeRequestSchema = z.object({
+  tripId: requiredText("Trip"),
+  message: z.string().trim().min(3, "Please say what you would like to change.").max(1000, "Please keep it under 1000 characters."),
+  returnTo: portalReturnTo,
+});
+
 export const chatMessageSchema = z.object({
   tripId: requiredText("Trip"),
   text: z

@@ -111,6 +111,8 @@ export function nextStep(input: {
   tripId: string;
   todayKey: string | null;
   contact: string;
+  /** False for an agency's traveller: they never shape or confirm the plan themselves (AC7.4). */
+  editable?: boolean;
 }): { primary: Action; secondary: Action | null } {
   const q = `trip=${encodeURIComponent(input.tripId)}`;
   const days = `/trip/itinerary?${q}`;
@@ -120,6 +122,7 @@ export function nextStep(input: {
   if (input.phase === "after" || input.status === "COMPLETED") return { primary: { label: "Look back at your days", href: days }, secondary: null };
   switch (input.status) {
     case "PLANNING":
+      if (input.editable === false) return { primary: { label: "See your days", href: days }, secondary: { label: "Your health days", href: `/trip/health?${q}` } };
       return {
         primary: { label: "Shape your days", href: days },
         secondary: input.blockCount > 0 ? { label: "Review and confirm", href: `/trip/itinerary/confirm?${q}` } : null,
@@ -138,8 +141,11 @@ export function whereWeAre(
   status: TripStatus,
   counts: { activities: number },
   contact: string,
+  agency: string | null = null,
 ): { step: number; title: string; text: string } | null {
   const Contact = capitalise(contact);
+  if (status === "PLANNING" && agency)
+    return { step: 0, title: "Your trip is being prepared", text: `${agency} and ${contact} are arranging your days. To change anything, send ${agency} a note from Day by day.` };
   switch (status) {
     case "PLANNING":
       return counts.activities === 0

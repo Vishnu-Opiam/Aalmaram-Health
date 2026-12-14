@@ -243,15 +243,20 @@ export async function issueInvoice(tripId: string, actor: Staff, now = new Date(
     ...audit(actor),
     metadata: { tripId, number: invoice.number, lines: built.lines.length },
   });
-  await notifyBilling(trip.agencyId, { id: invoice.id, number: invoice.number, kind: "INVOICE" }, trip.name);
+  await notifyBilling({ agencyId: trip.agencyId, clientId: trip.client.id }, { id: invoice.id, number: invoice.number, kind: "INVOICE" }, trip.name);
   return invoice;
 }
 
-async function notifyBilling(agencyId: string | null, invoice: { id: string; number: string; kind: InvoiceKind }, tripName: string) {
-  // shortcut: a direct traveller's invoice is shared by their case manager until the portal shows it (AC7).
-  if (!agencyId) return;
-  const to = await agencyInbox(agencyId);
-  if (to) await sendInvoiceIssuedNotice({ to, number: invoice.number, tripName, kind: invoice.kind, link: `${env().APP_URL}/agency/billing/${invoice.id}` });
+/** The agency's inbox, or a direct traveller's own email with a link into their portal (AC7.5). */
+async function notifyBilling(billed: { agencyId: string | null; clientId: string }, invoice: { id: string; number: string; kind: InvoiceKind }, tripName: string) {
+  const base = env().APP_URL.replace(/\/$/, "");
+  if (billed.agencyId) {
+    const to = await agencyInbox(billed.agencyId);
+    if (to) await sendInvoiceIssuedNotice({ to, number: invoice.number, tripName, kind: invoice.kind, link: `${base}/agency/billing/${invoice.id}` });
+    return;
+  }
+  const client = await prisma.client.findUnique({ where: { id: billed.clientId }, select: { email: true } });
+  if (client?.email) await sendInvoiceIssuedNotice({ to: client.email, number: invoice.number, tripName, kind: invoice.kind, link: `${base}/trip/invoices/${invoice.id}` });
 }
 
 export async function voidInvoice(invoiceId: string, actor: Staff) {
@@ -486,7 +491,7 @@ export async function decideCancellation(quoteId: string, approve: boolean, acto
   await logActivity({ action: ACTIVITY_ACTIONS.TRIP_STATUS_CHANGED, entityType: "Trip", entityId: quote.tripId, ...audit(actor), metadata: { from: quote.trip.status, to: "CANCELLED" } });
   if (creditNote) {
     await logActivity({ action: ACTIVITY_ACTIONS.CREDIT_NOTE_ISSUED, entityType: "Invoice", entityId: creditNote.id, ...audit(actor), metadata: { number: creditNote.number, credits: quote.invoice.id } });
-    await notifyBilling(quote.trip.agencyId, { id: creditNote.id, number: creditNote.number, kind: "CREDIT_NOTE" }, quote.trip.name);
+    await notifyBilling({ agencyId: quote.trip.agencyId, clientId: quote.invoice.clientId }, { id: creditNote.id, number: creditNote.number, kind: "CREDIT_NOTE" }, quote.trip.name);
   }
   if (quote.trip.agencyId) {
     const to = await agencyInbox(quote.trip.agencyId);
@@ -579,9 +584,15 @@ async function creditsFor(ids: string[]) {
 }
 
 /** An agency's invoices and credit notes, newest first. Scoped by agency id, always. */
-export async function listInvoices(scope: { agencyId: string } | { all: true }) {
+type InvoiceScope = { agencyId: string } | { clientId: string } | { staff: true };
+
+// A traveller sees only invoices billed to them (a direct trip), never their agency's.
+const scopeWhere = (scope: InvoiceScope): Prisma.InvoiceWhereInput =>
+  "agencyId" in scope ? { agencyId: scope.agencyId } : "clientId" in scope ? { clientId: scope.clientId, billTo: "CLIENT" } : {};
+
+export async function listInvoices(scope: InvoiceScope | { all: true }) {
   const rows = await prisma.invoice.findMany({
-    where: "agencyId" in scope ? { agencyId: scope.agencyId } : {},
+    where: "all" in scope ? {} : scopeWhere(scope),
     orderBy: { issuedAt: "desc" },
     take: 200,
     select: invoiceListSelect,
@@ -590,10 +601,10 @@ export async function listInvoices(scope: { agencyId: string } | { all: true }) 
   return rows.map((r) => withMoney(r, credits.get(r.id) ?? ZERO));
 }
 
-/** One invoice as printed. Null when it is not the agency's. */
-export async function loadInvoice(id: string, scope: { agencyId: string } | { staff: true }) {
+/** One invoice as printed. Null when it is outside the scope (another agency, or not billed to this traveller). */
+export async function loadInvoice(id: string, scope: InvoiceScope) {
   const invoice = await prisma.invoice.findFirst({
-    where: { id, ...("agencyId" in scope ? { agencyId: scope.agencyId } : {}) },
+    where: { id, ...scopeWhere(scope) },
     select: {
       ...invoiceListSelect,
       billTo: true,

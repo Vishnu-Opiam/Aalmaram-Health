@@ -138,7 +138,7 @@ function Summary({ trip, big, totalNote }: { trip: BuilderTrip; big: boolean; to
                 className={cn("font-semibold tabular-nums text-ink-900", big ? "text-3xl" : "text-2xl")}
                 aria-live="polite"
               >
-                {formatMoney(trip.total, trip.currency)}
+                {formatMoney(trip.total ?? 0, trip.currency)}
               </p>
             </>
           )}
@@ -322,7 +322,7 @@ function BlockCard({
             </h4>
             <span className={cn("tabular-nums text-ink-800", big ? "text-[16px]" : "text-sm")}>
               {/* Package health days carry no price of their own: it is the package's. */}
-              {Number(block.price) === 0 ? "Included" : formatMoney(block.price, block.currency)}
+              {Number(block.price ?? 0) === 0 ? "Included" : formatMoney(block.price ?? 0, block.currency)}
             </span>
           </div>
           <p className={cn("mt-0.5 text-ink-500", big ? "text-[14px]" : "text-xs")}>

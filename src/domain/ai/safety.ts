@@ -27,14 +27,19 @@ export function safeText(text: string, fallback: string): string {
   return findMedicalClaims(text).length === 0 ? text : fallback;
 }
 
-/** Did the client ask for something only a clinician can answer? */
+/**
+ * Did the client ask for something only a clinician can answer, or for a
+ * clinical service (an extra test, a specialist)? The doctor confirms the
+ * final list of tests (AC7.7), so those go to them too.
+ */
 export function isMedicalQuestion(text: string): boolean {
   return (
     /\b(should i (take|stop|start)|is it safe|diagnos|dosage|medication|medicine|symptom|prescri)/i.test(text) ||
+    /\b(specialist|cardiolog\w*|oncolog\w*|(extra|more|another|additional) (tests?|scans?)|add (a |an )?(tests?|scans?)|do i need (a |an |the )?(tests?|scans?))\b/i.test(text) ||
     /\b(results?|reports?|scans?|levels?|tests?|readings?)\b.{0,40}\b(mean|show|say|normal|high|low|worrying|bad|good)\b/i.test(text) ||
     /\b(cholesterol|blood pressure|blood sugar|diabetes|cancer|tumou?r|pain)\b/i.test(text)
   );
 }
 
 export const MEDICAL_DEFLECTION =
-  "I can't give medical advice or interpret results — the doctors you'll see can, and your case manager will make sure your questions reach them.";
+  "I can't answer health questions or explain tests and results. Please ask your MediVision doctor: you'll meet them at your consultation, and your case manager can pass a question on before then.";

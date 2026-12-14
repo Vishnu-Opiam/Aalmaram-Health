@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowUpRight, ChevronLeft } from "lucide-react";
+import { redirect } from "next/navigation";
 import { requireClientPage } from "@/lib/auth/guards";
+import { loadPortalBrand } from "@/domain/trips/portal";
 import { AppLink } from "@/components/ui/primitives";
 import { ModuleDot, Photo, buttonClass } from "@/components/portal/kit";
 import { AskForm } from "@/components/portal/explore/ask";
@@ -34,6 +36,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  */
 export default async function PlacePage({ params, searchParams }: Props) {
   const client = await requireClientPage();
+  // Explore is for adding to your own plan; an agency's traveller asks their agency instead (AC7.4).
+  if ((await loadPortalBrand(client.id)).kind !== "DIRECT") redirect("/trip/itinerary");
   const [{ place: slug }, search] = await Promise.all([params, searchParams]);
   const [place, { context, added }, all] = await Promise.all([
     loadPlace(slug),

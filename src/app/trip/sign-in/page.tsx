@@ -54,7 +54,7 @@ export default async function TripSignInPage({
         <div className="my-auto w-full max-w-md md:py-10">
           <h1 className="pk-h2">Sign in to your trip</h1>
           <p className="mt-4 text-[18px] leading-relaxed text-night-muted">
-            Use your email address and the password your Aal Care coordinator gave you.
+            Use your email address and the password your coordinator or travel agency gave you.
           </p>
 
           {message && (

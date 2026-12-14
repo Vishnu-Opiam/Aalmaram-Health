@@ -20,7 +20,8 @@ async function clickAndSettle(page: Page, target: Locator) {
 test("staff chase a late booking, send the last request and the trip becomes ready", async ({ page, browser }) => {
   page.on("dialog", (dialog) => dialog.accept());
   await page.goto("/login");
-  await page.getByLabel("Email").fill("admin@aalmaram.test");
+  // The seeded case manager, not the admin: six specs signing in as one account inside five minutes trip its login limit.
+  await page.getByLabel("Email").fill("rm@aalmaram.test");
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/admin$/);

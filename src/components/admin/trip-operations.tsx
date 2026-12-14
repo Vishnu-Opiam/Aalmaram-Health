@@ -13,9 +13,11 @@ import {
   draftRequestAction,
   recordMilestoneAction,
   recordReplyAction,
+  removeTravelDocumentAction,
   sendRequestAction,
   setQuestionnaireAction,
   startBookingAction,
+  uploadTravelDocumentAction,
 } from "@/app/admin/ops/actions";
 
 type Ops = NonNullable<Awaited<ReturnType<typeof loadStaffTripOps>>>;
@@ -100,6 +102,34 @@ export function TripOperations({ tripId, ops, questionnaireUrl }: { tripId: stri
             <ActionButton action={setQuestionnaireAction.bind(null, tripId, !ops.questionnaireCompletedAt)} fields={{}}>
               {ops.questionnaireCompletedAt ? "Mark not done" : "Mark complete"}
             </ActionButton>
+          </div>
+        </Card>
+
+        <Card>
+          <CardHeader title="Traveller documents" description="Vouchers, tickets and travel papers the traveller downloads from their Documents page. Never medical reports: MediVision gives those directly." />
+          <div className="space-y-3 p-5 text-sm">
+            {ops.documents.length > 0 ? (
+              <ul className="space-y-2">
+                {ops.documents.map((d) => (
+                  <li key={d.id} className="flex flex-wrap items-center gap-3">
+                    <a href={`/admin/files/${d.id}`} className="inline-flex items-center gap-1 underline">
+                      <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
+                      {d.fileName}
+                    </a>
+                    <ActionButton action={removeTravelDocumentAction.bind(null, d.id, tripId)} fields={{}} confirm={`Remove ${d.fileName}? The traveller will no longer see it.`}>
+                      Remove
+                    </ActionButton>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-ink-500">None yet.</p>
+            )}
+            <ActionForm action={uploadTravelDocumentAction.bind(null, tripId)} submitLabel="Upload" size="sm" className="space-y-3">
+              <Field label="Document" htmlFor="travel-document" hint="PDF or image, up to 5 MB.">
+                <Input id="travel-document" name="file" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" required />
+              </Field>
+            </ActionForm>
           </div>
         </Card>
 

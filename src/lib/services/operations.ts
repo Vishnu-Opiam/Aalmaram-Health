@@ -25,6 +25,7 @@ import { formatLongDate, keralaDay, toDateInputValue } from "@/domain/shared/dat
 import { ACTIVITY_ACTIONS, logActivity } from "@/lib/services/activity-log";
 import { depositState } from "@/lib/services/billing";
 import { sendItemReplacingNotice, sendTripReadyNotice, sendVendorBookingRequest } from "@/lib/services/notifications";
+import { listTravelDocuments } from "./files";
 
 /**
  * Booking and operations (AC5): from an approved, paid trip to every vendor
@@ -649,6 +650,7 @@ export async function loadStaffTripOps(tripId: string) {
     })),
     events,
     tasks,
+    documents: await listTravelDocuments(tripId),
   };
 }
 

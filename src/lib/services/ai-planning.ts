@@ -23,12 +23,12 @@ import {
 } from "@/domain/ai/planner";
 import { appendToTranscript, chatReplySchema, parseTranscript, scriptedReply, type ChatMessage } from "@/domain/ai/chat";
 import { minimisePii } from "@/domain/ai/pii";
-import { MEDICAL_DEFLECTION, safeText } from "@/domain/ai/safety";
+import { isMedicalQuestion, MEDICAL_DEFLECTION, safeText } from "@/domain/ai/safety";
 import { normaliseMix } from "@/domain/trips/module-mix";
 import { blockDay, blockPrice, toBlockStart } from "@/domain/trips/blocks";
 import { assertItineraryEditable } from "@/domain/trips/status";
 import { addDays, daysBetweenInclusive, formatDateRange, toDateInputValue } from "@/domain/shared/dates";
-import { addBlock, loadTripForMutation, type BlockScope } from "./itinerary-blocks";
+import { addBlock, assertTravellerMayEdit, loadTripForMutation, type BlockScope } from "./itinerary-blocks";
 
 /**
  * The AI layer on top of the model (class diagram: "the agent is not an
@@ -201,6 +201,7 @@ export async function extractRequirements(tripId: string, actor: Actor, opts: { 
 
 export async function draftItinerary(tripId: string, actor: Actor) {
   const ctx = await loadPlanningContext(tripId, actor.scope);
+  assertTravellerMayEdit(ctx.trip, actor.scope);
   assertItineraryEditable(ctx.trip.status, ctx.trip.itinerary.confirmedAt);
   const input = plannerInput(ctx, { excludeAi: true });
   const proposal = draftPlan(input).map((p) => ({ componentId: p.componentId, day: p.day, time: minutesToTime(p.start), reason: p.reason }));
@@ -324,6 +325,7 @@ export async function keepAgencySuggestions(tripId: string, agencyId: string) {
 
 export async function suggestionsForSlot(tripId: string, scope: BlockScope, day: string, time: string): Promise<SlotSuggestion[]> {
   const ctx = await loadPlanningContext(tripId, scope);
+  assertTravellerMayEdit(ctx.trip, scope);
   const m = /^(\d{2}):(\d{2})$/.exec(time);
   if (!m) return [];
   return suggestForSlot(plannerInput(ctx, { excludeAi: false }), day, Number(m[1]) * 60 + Number(m[2]));
@@ -378,28 +380,34 @@ export async function sendChatMessage(tripId: string, clientId: string, text: st
   const transcript = appendToTranscript(existing?.transcript ?? "", { role: "client", text });
   const messages = parseTranscript(transcript);
 
-  // What the assistant may offer: experiences not yet in the trip, never health.
+  // What the assistant may offer: experiences not yet in the trip, never health;
+  // nothing for an agency's traveller, whose agency owns the plan (AC7.4).
   const input = plannerInput(ctx, { excludeAi: false });
   const inTrip = new Set(input.existing.map((b) => b.componentId));
-  const offered = input.components.filter((c) => !inTrip.has(c.id) && !/health|medical/i.test(c.moduleName));
+  const offered = trip.agencyId
+    ? []
+    : input.components.filter((c) => !inTrip.has(c.id) && !/health|medical/i.test(c.moduleName));
   const matches = interestMatches([text], offered);
 
-  const { data } = await generateStructured({
-    task: "CLIENT_CHAT",
-    schema: chatReplySchema,
-    system: chatPrompt.SYSTEM,
-    prompt: chatPrompt.buildPrompt({
-      tripName: trip.name,
-      dates: formatDateRange(trip.startDate, trip.endDate),
-      transcript: minimisePii(transcript, [ctx.details.client.name]),
-      experiences: offered.map((c) => ({ id: c.id, name: c.name, tags: c.tags })),
-    }),
-    promptVersion: chatPrompt.PROMPT_VERSION,
-    model: "fast",
-    fake: () => scriptedReply(messages, matches.map((m) => m.componentId)),
-    logOutput: (d) => ({ readyToBuild: d.readyToBuild, suggestions: d.suggestions, turn: messages.length }),
-    entity: { type: "Trip", id: trip.id },
-  });
+  // A health question never reaches the model: the answer is always "ask your MediVision doctor" (AC7.7).
+  const { data } = isMedicalQuestion(text)
+    ? { data: { reply: MEDICAL_DEFLECTION, readyToBuild: false, suggestions: [] as string[] } }
+    : await generateStructured({
+        task: "CLIENT_CHAT",
+        schema: chatReplySchema,
+        system: chatPrompt.SYSTEM,
+        prompt: chatPrompt.buildPrompt({
+          tripName: trip.name,
+          dates: formatDateRange(trip.startDate, trip.endDate),
+          transcript: minimisePii(transcript, [ctx.details.client.name]),
+          experiences: offered.map((c) => ({ id: c.id, name: c.name, tags: c.tags })),
+        }),
+        promptVersion: chatPrompt.PROMPT_VERSION,
+        model: "fast",
+        fake: () => scriptedReply(messages, matches.map((m) => m.componentId)),
+        logOutput: (d) => ({ readyToBuild: d.readyToBuild, suggestions: d.suggestions, turn: messages.length }),
+        entity: { type: "Trip", id: trip.id },
+      });
 
   const reply = safeText(data.reply, MEDICAL_DEFLECTION);
   const updated = appendToTranscript(transcript, { role: "assistant", text: reply });

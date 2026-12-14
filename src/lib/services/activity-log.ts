@@ -38,6 +38,7 @@ export const ACTIVITY_ACTIONS = {
   AI_REQUIREMENTS_DRAFTED: "ai.requirements_drafted",
   AI_ITINERARY_DRAFTED: "ai.itinerary_drafted",
   CLIENT_ASKED_FOR_PERSON: "client.asked_for_person",
+  TRAVELLER_CHANGE_REQUESTED: "trip.change_requested",
   MODULE_CREATED: "module.created",
   MODULE_UPDATED: "module.updated",
   CATALOGUE_CREATED: "catalogue.created",

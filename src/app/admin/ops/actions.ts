@@ -1,9 +1,10 @@
 "use server";
 
+import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth/guards";
 import { validation } from "@/lib/errors";
 import { refreshUrl } from "@/lib/refresh-url";
-import { storeFile } from "@/lib/services/files";
+import { removeTravelDocument, storeFile } from "@/lib/services/files";
 import {
   assignCaseManager,
   completeTask,
@@ -99,5 +100,25 @@ export async function completeTaskAction(taskId: string, back: string, _prev: Fo
     await completeTask(taskId, user);
     // `back` is bound by our own pages; only local paths are followed.
     return successState("Task done.", refreshUrl(back.startsWith("/admin/") ? back : "/admin/ops"));
+  });
+}
+
+/** A voucher or travel document for the traveller's Documents page (AC7.6). Never medical. */
+export async function uploadTravelDocumentAction(tripId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("trip.document.upload", formData, async () => {
+    const user = await requireUser();
+    const file = formData.get("file");
+    if (!(file instanceof File) || file.size === 0) throw validation("Choose a file.", { file: ["Choose a PDF or image."] });
+    if (!(await prisma.trip.count({ where: { id: tripId } }))) throw validation("That trip no longer exists.");
+    await storeFile({ owner: { type: "Trip", id: tripId }, purpose: "TRAVEL_DOCUMENT", file, actor: user });
+    return successState("Uploaded. The traveller sees it under Documents.", opsUrl(tripId));
+  });
+}
+
+export async function removeTravelDocumentAction(fileId: string, tripId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("trip.document.remove", formData, async () => {
+    const user = await requireUser();
+    await removeTravelDocument(fileId, tripId, user);
+    return successState("Removed.", opsUrl(tripId));
   });
 }

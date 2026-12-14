@@ -28,18 +28,22 @@ A public homepage and two interfaces over one data model:
   *Booking and operations* assigns the case manager, starts booking (one
   booking per item), drafts each vendor request with AI for a person to send,
   records replies and confirmation files, and records in-trip milestones.
-- **Client portal** (`/trip`) — designed for 50+ clients (reasoning and stress
-  test in [`docs/platform/portal-ux.md`](docs/platform/portal-ux.md)). Clients
-  sign in with their email and a password staff set for them. Five labelled
-  tabs: **My trip** (what happens next, the health appointments, the
-  relationship manager, a note from them, the travel guide, a taste of
-  Kerala), **Day by day** (the plan read like a printed itinerary; tap for
-  details; "Add something" guides through ideas → kind → when; nothing needs a
-  drag), **Explore** (every experience we offer, by area or search, each with
-  its provider), **Ask us** (the relationship manager first, then the
-  assistant) and **Kerala** (the Feed: vendors' Instagram posts picked by the
-  AI, Kerala Tourism and good news). Booking status in words with Vishnu's
-  ticks: ✓✓ "Being booked", green ✓ "Booked".
+- **Traveller portal** (`/trip`) — designed for older travellers (reasoning and
+  stress test in [`docs/platform/portal-ux.md`](docs/platform/portal-ux.md)).
+  Travellers sign in with their email and a password staff set for them. The
+  portal wears the traveller's brand: Aal Care for a direct traveller, the
+  agency's name (and logo) for an agency's traveller, "with Aal Care" when
+  co-branded. Tabs: **My trip** (where things stand, the days, the case
+  manager, a taste of Kerala), **Day by day** (the plan read like a printed
+  itinerary; a direct traveller adds and moves things until they confirm; an
+  agency's traveller sends their agency a change request and sees no prices),
+  **Health days** (times, places, fasting, the indicative tests their
+  MediVision doctor confirms, the questionnaire, what they take home),
+  **Explore** (direct travellers only) and **Ask us** (the case manager first,
+  then an assistant that answers trip logistics only and sends health questions
+  to the MediVision doctor). **Documents** (`/trip/documents`) holds the
+  itinerary PDF, vouchers staff upload and a direct traveller's invoices;
+  medical reports come from MediVision, never through us.
 
 Agencies (`/agency`) see each trip's booking progress, their Aal Care contact
 and a timeline, refreshed every minute. Payment (AC6) comes next: until then
@@ -127,7 +131,7 @@ Single Next.js App Router application. Server Components read, Server Actions wr
 src/
   app/(site)/              public homepage (copy in content.ts)
   app/admin/…              admin screens; one actions.ts per area (trips, vendors, feed…)
-  app/trip/(portal)/…      client portal: My trip, Day by day (+ /confirm), Explore, Ask us, Kerala (/calendar redirects)
+  app/trip/(portal)/…      traveller portal: My trip, Day by day (+ /confirm), Health days, Explore, Ask us, Documents, invoices, Kerala
   app/trip/sign-in         client email + password sign-in
   app/api/cron/feed        daily vendor Instagram → Feed run (vercel.json)
   components/builder/      the staff itinerary builder (and the add panel the portal reuses)
@@ -288,8 +292,8 @@ items become timed blocks, intake text becomes the trip's requirements.
 - Payments are recorded by staff (bank transfer, `PAYMENT_PROVIDER=manual`);
   no card provider is connected. Invoice wording, company and bank details and
   the deposit terms are planning figures until the accountant has advised.
-  Cancellation is whole-trip only. A direct traveller's invoice is not emailed
-  or shown on `/trip` yet (AC7). Vendor emails use `EMAIL_TRANSPORT=log` until a provider is
+  Cancellation is whole-trip only. A direct traveller sees their invoice on
+  `/trip/documents`; an agency's traveller is invoiced by their agency. Vendor emails use `EMAIL_TRANSPORT=log` until a provider is
   chosen (ACX.1), so requests are written to `.mail.log`, not sent. The daily
   `/api/cron/ops` run only flags overdue bookings; it never contacts anyone.
 - Vendors' Instagram reaches the Feed only once `INSTAGRAM_ACCESS_TOKEN` and

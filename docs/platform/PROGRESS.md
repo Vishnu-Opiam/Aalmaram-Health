@@ -10,10 +10,10 @@
 - **Aal Care pivot** (agreed 10 Dec 2026). Plan: `docs/platform/AAL-CARE-PIVOT-PLAN.md`. Sources: `inputs/aal-care/` (local only).
 - Phase: AC2 to AC6 built on `feat/ac2-package` (stacked on `feat/ac1-site`): the package as data; agencies as
   tenants with their own portal at `/agency`; agency trips, pricing and proposals; booking and operations; invoices
-  and payments. Next: AC7 (traveller portal rework)
+  and payments; the traveller portal rework (AC7). Next: AC8 (during and after the trip)
 - Branch: `feat/aal-care` (trunk, cut from `feat/real-vendors-11-18` at `51b7b63`); AC1 on `feat/ac1-site`; AC2 on
   `feat/ac2-package`
-- Last updated: 2026-12-14
+- Last updated: 2026-12-15
 
 ## Aal Care pivot (phases AC0 to AC9, ACX; tasks and acceptance criteria in `AAL-CARE-PIVOT-PLAN.md`)
 
@@ -163,8 +163,31 @@ Pre-pivot Phases 5 to 8 and the Website track below are **superseded**: their re
 - [x] AC6.8 Fees stay in `FeeSchedule` (channel + agency override, ASSUMED); issued invoices copy their amounts and
   never change (tested)
 
-### AC7 to AC9, ACX
-- [ ] AC7 Traveller portal rework
+### AC7 Traveller portal rework
+- [x] AC7.1 Brand-aware shell: header name (and logo), "with Aal Care" when co-branded, page titles and the footer
+  line from the traveller's agency; Aal Care is named only in the footer line under an own brand
+- [x] AC7.2 My trip: the trip's case manager first (else the relationship manager); "Where we are" and the next step
+  never offer shaping or confirming to an agency's traveller; links to Health days and Documents
+- [x] AC7.3 Health days page `/trip/health`: each day's times and places (hotel collection, centre address), fasting,
+  indicative tests for the traveller's sex and age band labelled "Your MediVision doctor confirms your final list",
+  preparation, questionnaire status and link, take-home items, the approved holding line for a closer look
+- [x] AC7.4 Day by day: health-day items stay locked; an agency's traveller cannot add, move, remove, confirm or
+  draft (refused in the services, tested) and sends their agency a change request instead; direct travellers keep
+  shaping until they confirm
+- [x] AC7.5 Prices: none for an agency's traveller (projection nulls `price` and `total`; no catalogue sent to the
+  page); a direct traveller sees the total and their own invoices (`/trip/invoices/<id>`, PDF), never vendor costs
+- [x] AC7.6 Documents `/trip/documents`: itinerary PDF (no prices), travel documents staff upload on the trip
+  (`StoredFile` purpose `TRAVEL_DOCUMENT`, downloads scoped to the trip's traveller), direct invoices, and "Your
+  medical reports come directly from MediVision."
+- [x] AC7.7 Ask us: case manager first; health questions (now also specialists, extra tests and scans) get "ask your
+  MediVision doctor" before any model call; prompt `client-chat-2026-12-14.2` is logistics only, names no company,
+  suggests nothing for agency travellers. No eval harness on this branch: the cases are a fixture table in
+  `tests/unit/traveller-portal.test.ts`
+- [x] AC7.8 Kerala feed kept, staff-curated; Instagram ingestion stays off (Decisions)
+- [x] AC7.9 Accessibility: 18 px body, 48 px targets on new controls, labelled forms and regions; axe (WCAG 2 A/AA)
+  on the portal pages in `tests/e2e/portal.spec.ts`
+
+### AC8, AC9, ACX
 - [ ] AC8 During and after the trip
 - [ ] AC9 Standards and vetting surfaces
 - [ ] ACX Hardening (scheduled into the phases above)
@@ -422,12 +445,19 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 | 2026-12-14 | **A ready trip's agency traveller is not emailed by us yet**; the agency is. Direct travellers are. | Branded traveller emails belong to AC7; an Aal Care email to an agency's traveller would break AC3 channel rules. |
 | 2026-12-14 | **Booking due dates**: three days, or two days before the item, never under twelve hours. Overdue flags happen once per booking. | Simple and testable; tune with the first real vendors. |
 | 2026-12-14 | **`StoredFile` is polymorphic** (`ownerType`, `ownerId`) and deleted with its owner by the service; agency logos stay on `Agency.logoKey`. Refines the PLAN.md sketch. | One table for every purpose without a nullable FK per owner. |
+| 2026-12-15 | **An agency's traveller changes nothing themselves**: no add, move, remove, confirm or AI draft; a change request emails the agency inbox (ids and message length logged, never the text). | AC7.4: the agency owns the plan and its price. Refused in the services, so no page can bypass it. |
+| 2026-12-15 | **Portal nav**: My trip, Day by day, Health days, Explore (direct only), Ask us. Kerala moves off the nav and stays one tap away on My trip. | Five tabs fit a phone; Health days is what AC7 adds. |
+| 2026-12-15 | **Kerala feed kept, staff-curated; Instagram ingestion stays off** until the Meta app and tokens exist. Staff hide posts on `/admin/feed`. | AC7.8. |
+| 2026-12-15 | **Age bands**: the agency form stores labels ("50–59"); eligibility keys are "50_64". `ageRangeOf` reads both for the indicative test list. | Avoids a data migration; the list is indicative either way. |
+| 2026-12-15 | **The sign-in page stays Aal Care** for everyone: the brand is known only after sign-in. | A per-agency sign-in link is a later step if agencies ask. |
 | 2026-10-15 | `CLAUDE.md` still describes the Sept plan (journeys, In-/Post-Journey, Vendor Profile 2.0 question bank, CURATOR / OPS roles). PLAN.md wins for *what* until CLAUDE.md is updated. **Resolved 2026-10-15**: CLAUDE.md and KICKOFF_PROMPT.md updated to match PLAN.md. | CLAUDE.md §8; updating it was outside this docs change. |
 
 ## Blockers / questions for humans
 
 | Raised | Task | Question | Answer |
 | --- | --- | --- | --- |
+| 2026-12-15 | AC7.1 | **Footer line under an agency's brand** (with a lawyer): holding wording "{agency} arranges your trip, and Aal Care coordinates it with independent providers in Kerala; it does not provide medical advice…". | |
+| 2026-12-15 | AC7.2 | **Staff phone and photo** on My trip and Ask us (the 2026-10-23 question still stands): the case manager shows name and email only. | |
 | 2026-12-14 | AC6 | **Accountant's advice before the first real invoice:** may vendor costs be invoiced as disbursements (pure agent) with only our fee as income; required invoice wording; GST/LUT on the fee; how we receive GBP. Invoice wording and layout are holding versions until then. | |
 | 2026-12-14 | AC6.2, AC6.3 | **Billing settings:** real company name, address, accounts email and bank details; deposit % and balance timing (seeded 30% and 6 weeks as planning figures, `ASSUMED`). Set them in `/admin/billing`. | |
 | 2026-12-14 | AC6.4 | **Card payments:** which provider (Stripe, Wise, a bank's gateway)? Only the seam exists (`PAYMENT_PROVIDER=manual`); nothing provisioned. | |
@@ -471,6 +501,29 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 ## Session log
 
 Append one short entry per working session: date, branch, tasks touched, test status, next step.
+
+- **2026-12-15 (AC7 built)** · `feat/ac2-package`. No schema change. Projection: an agency's traveller gets no
+  prices, no catalogue and no edits (services refuse them; tested); change requests go to the agency inbox. Brand
+  from the traveller's agency in header, titles and footer. New pages: Health days, Documents (itinerary PDF,
+  travel documents staff upload on the trip, direct invoices), invoice page and PDF. Ask us deflects health
+  questions before any model call. Fixed on the way: the agency form's age bands ("50–59") never matched the
+  eligibility keys (`ageRangeOf` reads both). Seed: Maya, Sam and Fiona (agency travellers) can sign in to `/trip`.
+  The golden path's traveller steps were stale since the portal redesign; rewritten against the current portal.
+  `operations.spec` signs in as the seeded case manager (six admin sign-ins in five minutes hit the login limit).
+  Results: typecheck clean; vitest 35 files / 344 tests; e2e 16/16 on a production build, axe (WCAG 2 A/AA, reduced
+  motion) clean on My trip, Health days, Day by day, Documents and Ask us; browser check of the co-branded traveller
+  at 375 px (no overflow; change request reaches `.mail.log`). `npm audit --omit=dev` lists pre-existing advisories
+  (next, cross-spawn, postcss and others): left for ACX. `npm run lint` is not configured on this branch. Next: AC8.
+- **2026-12-14 (AC7, plan)** · `feat/ac2-package`. No schema change expected. (1) Client projection: an agency
+  trip's traveller gets no prices (`price`/`total` null) and cannot edit (`editable` false); block services refuse
+  traveller edits on agency trips; Explore and AI suggestions hidden for them; a "Ask for a change" note goes to the
+  agency inbox. (2) Brand from the traveller's agency (`brandContext`) in the portal header, title and footer.
+  (3) My trip: case manager (trip's, else relationship manager), health days summary, links to new Health days and
+  Documents pages. (4) Health days page: indicative tests by sex and age band, preparation, questionnaire status,
+  take-home and serious-findings claims. (5) Documents: itinerary PDF, staff-uploaded travel documents
+  (TRAVEL_DOCUMENT, new staff upload), a direct traveller's invoice (page, PDF, email). (6) Ask us: medical
+  questions answered without the model ("ask your MediVision doctor"); prompt v2 logistics only. (7) Kerala feed kept,
+  decision recorded. (8) Axe checks in e2e; golden-path portal steps brought up to date.
 
 - **2026-12-14 (AC6)** · `feat/ac2-package`. Invoices and payments: migration `invoices_payments`; rules in
   `src/domain/billing/` (lines, schedule, status, cancellation refunds, PDF layout); `billing.ts` service; payment

@@ -135,29 +135,25 @@ test("golden path: trip → health core → client builds → confirm", async ({
     await expect(client).toHaveURL(/\/trip$/, { timeout: 30_000 });
     await expect(client.getByRole("link", { name: "My trip", exact: true })).toHaveAttribute("aria-current", "page");
     await expect(client.getByRole("heading", { name: TRIP_NAME })).toBeVisible();
-    await expect(client.getByRole("region", { name: "What happens next" })).toContainText("Plan your days");
-    await expect(client.getByRole("region", { name: "Arranged for you" })).toContainText("Health day 1: scans and checks");
-    await expect(client.getByRole("region", { name: "Your personal contact" })).toBeVisible();
-    await expect(client.getByText(/Kathakali performance/).first()).toBeVisible();
-    await client.getByRole("link", { name: /Plan my days/ }).click();
+    // The My trip home as rebuilt for the pivot (AC7.2): where things stand, the days, the coordinator.
+    await expect(client.getByRole("region", { name: "Where we are" })).toBeVisible();
+    await expect(client.getByRole("region", { name: "Your days" })).toBeVisible();
+    await expect(client.getByRole("region", { name: "Your coordinator" })).toBeVisible();
+    await client.getByRole("link", { name: "Shape your days" }).first().click();
     await expect(client).toHaveURL(/\/trip\/itinerary/);
     await expect(client.getByRole("heading", { name: TRIP_NAME })).toBeVisible();
   });
 
   await test.step("client explores what is on offer and reads about a provider", async () => {
-    await client.getByRole("link", { name: "Explore", exact: true }).click();
+    await client.getByRole("link", { name: "Explore", exact: true }).first().click();
     await expect(client).toHaveURL(/\/trip\/explore/);
-    await client.getByRole("button", { name: "Heritage & Culture" }).click();
-    await expect(client.getByRole("button", { name: /Health day 1: scans and checks/ })).toHaveCount(0);
-    await client.getByRole("button", { name: "Everything" }).click();
-    await client.getByLabel("Search experiences").fill("blood");
-    await client.getByRole("button", { name: /^Health day 1: scans and checks\. Open details/ }).click();
-    const sheet = client.getByRole("dialog");
-    await expect(sheet).toContainText("About Backwater Diagnostics Centre (demo)");
+    await client.getByLabel("Search experiences and places").fill("Kathakali");
+    await client.getByRole("button", { name: /^Kathakali Performance.*\. Open details/ }).first().click();
+    await expect(client.getByRole("dialog")).toContainText("Kathakali");
     await client.goBack();
     await expect(client.getByRole("dialog")).toHaveCount(0);
     await expect(client).toHaveURL(/\/trip\/explore/);
-    await client.getByRole("link", { name: "Day by day", exact: true }).click();
+    await client.getByRole("link", { name: "Day by day", exact: true }).first().click();
     await expect(client).toHaveURL(/\/trip\/itinerary/);
   });
 
@@ -176,36 +172,46 @@ test("golden path: trip → health core → client builds → confirm", async ({
     await expect(card(DAY_1, "Health day 1: scans and checks")).toHaveAccessibleName(/arranged for you/);
   });
 
+  // Day by day shows one day at a time; the day lives in the URL.
+  const goToDay = async (day: string) => {
+    await client.goto(`/trip/itinerary?day=${day}`);
+    await expect(client.locator(`#day-${day}`)).toBeVisible();
+  };
+
   await test.step("client adds a dinner and sees the total update", async () => {
-    await client.locator(`#day-${DAY_2}`).getByRole("button", { name: /^Add something to Day/ }).click();
+    await goToDay(DAY_2);
+    await client.locator(`#day-${DAY_2}`).getByRole("button", { name: /^Add something to Day 2/ }).first().click();
     const panel = client.getByRole("region", { name: "Add to this day" });
-    await panel.getByRole("button", { name: /^Culture & sights/ }).click();
-    await panel.getByRole("button", { name: "Restaurants", exact: true }).click();
-    await panel.getByRole("button", { name: /^Dinner at Malabar Spice Table/ }).click();
-    await panel.getByLabel("Or a time of your choice").fill("19:30");
-    await clickAndSettle(client, panel.getByRole("button", { name: "Add to my trip" }));
-    await expect(card(DAY_2, "Dinner at Malabar Spice Table")).toContainText("19:30");
-    await expect(card(DAY_2, "Dinner at Malabar Spice Table")).toContainText("Just added");
+    await panel.getByLabel("Search what we can arrange").fill("Malabar");
+    await panel.getByRole("button", { name: /Dinner at Malabar Spice Table/ }).first().click();
+    await client.getByLabel("Or a time of your choice").fill("19:30");
+    await clickAndSettle(client, client.locator("#add-submit").getByRole("button", { name: /^Add to / }));
+    await goToDay(DAY_2);
+    await expect(card(DAY_2, "Dinner at Malabar Spice Table")).toHaveAccessibleName(/^19:30, Dinner/);
     // Priced for two: one table for the two travellers.
     await card(DAY_2, "Dinner at Malabar Spice Table").click();
-    await expect(client.getByRole("dialog")).toContainText("€35.00");
-    await client.getByRole("dialog").getByRole("button", { name: "Close" }).click();
-    await expect(client.getByRole("region", { name: "Trip total" })).toContainText("€35.00");
+    await expect(client.getByRole("dialog")).toContainText("€35 for 2 travellers");
+    await client.goBack();
+    // "€35" next to "2 activities": the health core is part of the package, so only the dinner is priced here.
+    await expect(client.getByRole("region", { name: "Trip total" })).toContainText(/so far\s*€35\s*2 activities/);
   });
 
   await test.step("client moves the dinner to another day, no dragging", async () => {
     await card(DAY_2, "Dinner at Malabar Spice Table").click();
     const sheet = client.getByRole("dialog");
     await sheet.getByRole("button", { name: "Change day or time" }).click();
-    await sheet.getByRole("radio", { name: /^Day 3\b/ }).check({ force: true });
+    // The radio itself is visually hidden behind its card; tap the card like a person would.
+    await sheet.getByText(/^Day 3 ·/).click();
+    await expect(sheet.getByRole("radio", { name: /^Day 3\b/ })).toBeChecked();
     await clickAndSettle(client, sheet.getByRole("button", { name: "Save the change" }));
-    await expect(card(DAY_3, "Dinner at Malabar Spice Table")).toContainText("19:30");
-    await expect(card(DAY_3, "Dinner at Malabar Spice Table")).toContainText("Moved here");
-    await expect(client.locator(`#day-${DAY_2}`).getByRole("button", { name: /Open details/ })).toHaveCount(0);
+    await goToDay(DAY_3);
+    await expect(card(DAY_3, "Dinner at Malabar Spice Table")).toHaveAccessibleName(/^19:30, Dinner/);
+    await goToDay(DAY_2);
+    await expect(card(DAY_2, "Dinner at Malabar Spice Table")).toHaveCount(0);
   });
 
   await test.step("client tells the assistant what they love and adds its idea", async () => {
-    await client.getByRole("link", { name: "Ask us", exact: true }).click();
+    await client.getByRole("link", { name: "Ask us", exact: true }).first().click();
     await expect(client).toHaveURL(/\/trip\/chat/);
     await client.getByLabel("Your message").fill("I love this art. Can I see Kathakali?");
     await client.getByRole("button", { name: "Send" }).click();
@@ -214,33 +220,34 @@ test("golden path: trip → health core → client builds → confirm", async ({
     await ideas.getByRole("button", { name: "Add to my trip" }).first().click();
     await clickAndSettle(client, ideas.getByRole("button", { name: "Day 4" }));
     await expect(client).toHaveURL(/\/trip\/itinerary/);
-    await expect(card(isoDay(63), "Kathakali Performance")).toContainText("18:30");
+    await goToDay(isoDay(63));
+    await expect(card(isoDay(63), "Kathakali Performance")).toBeVisible();
   });
 
   await test.step("client asks the assistant to suggest things for the free days", async () => {
-    await client.getByRole("link", { name: "Ask us", exact: true }).click();
-    for (const text of ["I'd like a check-up while I'm there.", "Slowly please, with free afternoons.", "Some yoga would be nice."]) {
+    await client.getByRole("link", { name: "Ask us", exact: true }).first().click();
+    for (const text of ["Slowly please, with free afternoons.", "Some yoga would be nice.", "Nothing too early."]) {
       await client.getByLabel("Your message").fill(text);
       await client.getByRole("button", { name: "Send" }).click();
       await expect(client.getByText(text)).toBeVisible();
     }
     await clickAndSettle(client, client.getByRole("button", { name: "Suggest things for my free days" }));
     await expect(client).toHaveURL(/\/trip\/itinerary/);
+    // The whole trip at once: a suggestion, and the health core and the client's own choice survive the AI draft.
+    await client.goto("/trip/itinerary?view=all");
     await expect(client.getByRole("button", { name: /, a suggestion\./ }).first()).toBeVisible();
-    // The health core and the client's own choices survive the AI draft.
-    await expect(card(DAY_1, "Health day 1: scans and checks")).toBeVisible();
-    await expect(card(DAY_3, "Dinner at Malabar Spice Table")).toBeVisible();
+    await expect(client.getByRole("button", { name: /Health day 1: scans and checks.*Open details/ })).toBeVisible();
+    await expect(client.getByRole("button", { name: /Dinner at Malabar Spice Table.*Open details/ })).toBeVisible();
   });
 
   await test.step("client reviews the whole trip and confirms", async () => {
     await client.getByRole("link", { name: /Review and confirm/ }).first().click();
     await expect(client).toHaveURL(/\/trip\/itinerary\/confirm/);
-    await expect(client.getByRole("heading", { name: "Review your trip" })).toBeVisible();
+    await expect(client.getByRole("heading", { name: /days, in full/ })).toBeVisible();
     await expect(client.getByRole("region", { name: "Everything in your trip" })).toContainText("Dinner at Malabar Spice Table");
     await clickAndSettle(client, client.getByRole("button", { name: "Yes, confirm my trip" }));
-    await expect(client).toHaveURL(/\/trip\?/);
-    await expect(client.getByRole("region", { name: "What happens next" })).toContainText("Thank you for confirming");
-    await client.getByRole("link", { name: "Day by day", exact: true }).click();
+    await expect(client).toHaveURL(/\/trip(\?|$)/);
+    await goToDay(DAY_1);
     await expect(card(DAY_1, "Health day 1: scans and checks")).toHaveAccessibleName(/Confirmed — we are booking it/);
     await expect(client.getByRole("button", { name: /^Add something/ })).toHaveCount(0);
   });
@@ -266,7 +273,7 @@ test("golden path: trip → health core → client builds → confirm", async ({
     const block = page.locator(`#day-${DAY_1} article`, { hasText: "Health day 1: scans and checks" });
     await block.getByLabel("Booking").selectOption("CONFIRMED");
     await clickAndSettle(page, block.getByRole("button", { name: "Save" }));
-    await client.reload();
+    await goToDay(DAY_1);
     await expect(card(DAY_1, "Health day 1: scans and checks")).toHaveAccessibleName(/Booked and ready/);
     await expect(client.getByRole("region", { name: "Trip total" })).toContainText("1 of");
   });

@@ -116,7 +116,7 @@ export function WholeTrip({ ctx, onDay }: { ctx: DaysCtx; onDay: (key: string) =
                         <span className="col-start-2 md:col-start-auto">
                           <StatusMark progress={b.progress} addedBy={b.addedBy} />
                         </span>
-                        <span className="col-start-2 text-[17px] text-mist-muted md:col-start-auto md:text-right">{euros(b.price, b.currency)}</span>
+                        <span className="col-start-2 text-[17px] text-mist-muted md:col-start-auto md:text-right">{b.price !== null && euros(b.price, b.currency)}</span>
                       </button>
                     </li>
                   ))}

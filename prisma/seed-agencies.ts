@@ -94,18 +94,21 @@ export async function seedAgencies(prisma: PrismaClient, ctx: Ctx) {
   });
   const sam = await prisma.client.upsert({
     where: { email: "sam.okafor@example.com" },
-    update: {},
-    create: { name: "Sam Okafor (demo traveller)", email: "sam.okafor@example.com", country: "United Kingdom", status: "CONFIRMED", sex: "MALE", ageBand: "50–59", ...agencyClient(harbour.id) },
+    // Portal sign-in with the demo password, so an agency's traveller can be seen in /trip (AC7).
+    update: { ...login },
+    create: { name: "Sam Okafor (demo traveller)", email: "sam.okafor@example.com", country: "United Kingdom", status: "CONFIRMED", sex: "MALE", ageBand: "50–59", ...login, ...agencyClient(harbour.id) },
   });
   const maya = await prisma.client.upsert({
     where: { email: "maya.brooks@example.com" },
-    update: {},
-    create: { name: "Maya Brooks (demo traveller)", email: "maya.brooks@example.com", country: "United Kingdom", status: "CONFIRMED", sex: "FEMALE", ageBand: "40–49", ...agencyClient(harbour.id) },
+    // Portal sign-in with the demo password, so an agency's traveller can be seen in /trip (AC7).
+    update: { ...login },
+    create: { name: "Maya Brooks (demo traveller)", email: "maya.brooks@example.com", country: "United Kingdom", status: "CONFIRMED", sex: "FEMALE", ageBand: "40–49", ...login, ...agencyClient(harbour.id) },
   });
   await prisma.client.upsert({
     where: { email: "fiona.grant@example.com" },
-    update: {},
-    create: { name: "Fiona Grant (demo traveller)", email: "fiona.grant@example.com", country: "United Kingdom", status: "LEAD", ...agencyClient(northlight.id) },
+    // An own-brand agency's traveller with no trip yet: the portal's empty state under another brand.
+    update: { ...login },
+    create: { name: "Fiona Grant (demo traveller)", email: "fiona.grant@example.com", country: "United Kingdom", status: "LEAD", ...login, ...agencyClient(northlight.id) },
   });
 
   if (await prisma.trip.findFirst({ where: { agencyId: harbour.id }, select: { id: true } })) {

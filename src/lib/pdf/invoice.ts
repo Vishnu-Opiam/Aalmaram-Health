@@ -1,7 +1,7 @@
 import "server-only";
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { formatLongDate } from "@/domain/shared/dates";
-import { invoiceLayout, PAGE, type InvoiceForLayout } from "@/domain/billing/layout";
+import { invoiceLayout, type InvoiceForLayout } from "@/domain/billing/layout";
+import { drawPdf } from "./draw";
 import type { InvoiceView } from "@/lib/services/billing";
 
 export function layoutInput(inv: InvoiceView): InvoiceForLayout {
@@ -33,26 +33,6 @@ export function layoutInput(inv: InvoiceView): InvoiceForLayout {
   };
 }
 
-/** Draws the invoice as laid out; no clever typesetting, just the steps. */
-export async function invoicePdf(inv: InvoiceView): Promise<Uint8Array> {
-  const doc = await PDFDocument.create();
-  doc.setTitle(`${inv.kind === "INVOICE" ? "Invoice" : "Credit note"} ${inv.number}`);
-  doc.setProducer("Aal Care");
-  const regular = await doc.embedFont(StandardFonts.Helvetica);
-  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
-  for (const steps of invoiceLayout(layoutInput(inv))) {
-    const page = doc.addPage([PAGE.width, PAGE.height]);
-    for (const s of steps) {
-      if (s.op === "rule") {
-        page.drawLine({ start: { x: PAGE.margin, y: s.y }, end: { x: PAGE.width - PAGE.margin, y: s.y }, thickness: 0.5, color: rgb(0.7, 0.7, 0.7) });
-        continue;
-      }
-      const font = s.bold ? bold : regular;
-      // Standard fonts cover Latin-1 only; anything else becomes "?" rather than failing the download.
-      const text = s.text.replace(/[^\x20-\x7e -ÿ]/g, "?");
-      const x = s.right ? s.x - font.widthOfTextAtSize(text, s.size) : s.x;
-      page.drawText(text, { x, y: s.y, size: s.size, font, color: s.grey ? rgb(0.4, 0.4, 0.4) : rgb(0.1, 0.1, 0.1) });
-    }
-  }
-  return doc.save();
+export function invoicePdf(inv: InvoiceView): Promise<Uint8Array> {
+  return drawPdf(invoiceLayout(layoutInput(inv)), { title: `${inv.kind === "INVOICE" ? "Invoice" : "Credit note"} ${inv.number}`, producer: "Aal Care" });
 }

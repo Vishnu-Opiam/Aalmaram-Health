@@ -247,3 +247,15 @@ export function sendTripCancelledNotice(input: { to: string; tripName: string; l
     body: [`"${input.tripName}" has been cancelled. Any refund is shown on the credit note in your billing area.`, "", `Open billing: ${input.link}`].join("\n"),
   });
 }
+
+/**
+ * An agency's traveller asks for a change (AC7.4). The note goes to the agency
+ * only: we do not keep it, and the agency decides and updates the plan.
+ */
+export function sendTravellerChangeRequest(input: { to: string; travellerName: string; tripName: string; message: string; link: string }) {
+  return notify({
+    to: input.to,
+    subject: `Change requested: ${input.travellerName} - ${input.tripName}`,
+    body: [`${input.travellerName} asked for a change to "${input.tripName}":`, "", input.message, "", `Open the trip: ${input.link}`].join("\n"),
+  });
+}

@@ -11,6 +11,8 @@ const PORTAL_ROUTES = [
   /^\/trip\/explore\/[a-z0-9-]{1,120}$/,
   /^\/trip\/chat$/,
   /^\/trip\/kerala$/,
+  /^\/trip\/health$/,
+  /^\/trip\/documents$/,
 ];
 
 // One-shot markers a fresh redirect sets again; dropped so they never pile up.

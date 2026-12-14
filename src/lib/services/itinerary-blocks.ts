@@ -31,6 +31,7 @@ export async function loadTripForMutation(tripId: string, scope: BlockScope, db:
     select: {
       id: true,
       clientId: true,
+      agencyId: true,
       name: true,
       status: true,
       startDate: true,
@@ -44,6 +45,16 @@ export async function loadTripForMutation(tripId: string, scope: BlockScope, db:
     throw notFound("That trip");
   }
   return { ...trip, itinerary: trip.itinerary };
+}
+
+/**
+ * An agency's traveller changes nothing on their trip: the agency owns the plan
+ * and its price, so changes go to the agency as a request (AC7.4).
+ */
+export function assertTravellerMayEdit(trip: { agencyId: string | null }, scope: BlockScope) {
+  if (scope.kind === "client" && trip.agencyId !== null) {
+    throw forbidden("Your travel agency looks after changes to your trip. Send them a note from Day by day.");
+  }
 }
 
 async function resolveComponentAndBranch(componentId: string, branchId: string | null) {
@@ -113,6 +124,7 @@ export async function addBlock(input: {
   db?: Tx;
 }) {
   const trip = await loadTripForMutation(input.tripId, input.scope, input.db);
+  assertTravellerMayEdit(trip, input.scope);
   assertItineraryEditable(trip.status, trip.itinerary.confirmedAt);
   const { component, branch } = await resolveComponentAndBranch(input.componentId, input.branchId);
   // Health-day blocks come only from the package scheduler (agency-trips.ts).
@@ -143,6 +155,7 @@ async function loadBlockForMutation(blockId: string, scope: BlockScope) {
   });
   if (!block) throw notFound("That activity");
   const trip = await loadTripForMutation(block.itinerary.tripId, scope);
+  assertTravellerMayEdit(trip, scope);
   assertItineraryEditable(trip.status, trip.itinerary.confirmedAt);
   if (scope.kind === "client" && block.addedBy === "TEAM") {
     throw forbidden("Your health appointments are arranged by your case manager. Please ask them to change these.");
@@ -186,6 +199,7 @@ export async function removeBlock(input: { blockId: string; scope: BlockScope })
  */
 export async function confirmItinerary(tripId: string, scope: BlockScope) {
   const trip = await loadTripForMutation(tripId, scope);
+  assertTravellerMayEdit(trip, scope);
   assertItineraryEditable(trip.status, trip.itinerary.confirmedAt);
   assertTransition(trip.status, "AWAITING_PAYMENT");
   const blocks = await prisma.itineraryItem.count({ where: { itineraryId: trip.itinerary.id } });

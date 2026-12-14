@@ -66,7 +66,8 @@ export type BuilderBlock = {
   spanDays: number;
   addedBy: AddedBy;
   canEdit: boolean;
-  price: string;
+  /** Null for an agency's traveller: the agency owns the price (AC7.5). */
+  price: string | null;
   currency: string;
   priceUnitLabel: string;
   moduleName: string;
@@ -103,9 +104,13 @@ export type BuilderTrip = {
   endDate: string;
   travellers: number;
   status: TripStatus;
+  /** Whether this viewer may change the plan: never an agency's traveller (AC7.4). */
   editable: boolean;
+  /** Booked through a travel agency. */
+  byAgency: boolean;
   confirmedAt: string | null;
-  total: string;
+  /** Null for an agency's traveller (AC7.5). */
+  total: string | null;
   currency: string;
   mixedCurrencies: boolean;
   blockCount: number;

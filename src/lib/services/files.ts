@@ -7,8 +7,8 @@ import { deleteObject, getObject, newStorageKey, putObject, sniffDocument } from
 
 /**
  * Stored files (AC5.1) on top of the private storage seam. Only the purposes in
- * `FilePurpose` exist; none is medical. Files are served only through
- * `/admin/files/<id>`, which checks the staff session.
+ * `FilePurpose` exist; none is medical. Staff download through `/admin/files/<id>`;
+ * a traveller downloads only their own trip's travel documents (`/trip/files/<id>`).
  */
 
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -70,6 +70,32 @@ export async function openFile(id: string) {
   const object = await getObject(file.key);
   if (!object) throw notFound("That file");
   return { ...file, object };
+}
+
+/** Vouchers and travel documents staff upload for the traveller (AC7.6). */
+export function listTravelDocuments(tripId: string) {
+  return prisma.storedFile.findMany({
+    where: { ownerType: "Trip", ownerId: tripId, purpose: "TRAVEL_DOCUMENT" },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, fileName: true, size: true, createdAt: true },
+  });
+}
+
+/** A travel document of one of this traveller's trips, or null (every other file, and anyone else's). */
+export async function openTravellerFile(id: string, clientId: string) {
+  const file = await prisma.storedFile.findFirst({ where: { id, ownerType: "Trip", purpose: "TRAVEL_DOCUMENT" }, select: { ownerId: true } });
+  if (!file) return null;
+  const mine = await prisma.trip.count({ where: { id: file.ownerId, clientId } });
+  return mine ? openFile(id).catch(() => null) : null;
+}
+
+/** Staff take back a travel document uploaded by mistake. */
+export async function removeTravelDocument(id: string, tripId: string, actor: { id: string; name: string }) {
+  const file = await prisma.storedFile.findFirst({ where: { id, ownerType: "Trip", ownerId: tripId, purpose: "TRAVEL_DOCUMENT" }, select: { key: true } });
+  if (!file) throw notFound("That document");
+  await deleteObject(file.key);
+  await prisma.storedFile.delete({ where: { id } });
+  await logActivity({ action: ACTIVITY_ACTIONS.FILE_REMOVED, entityType: "StoredFile", entityId: id, actorUserId: actor.id, actorLabel: actor.name, metadata: { ownerType: "Trip", ownerId: tripId } });
 }
 
 /** Removes an owner's files from storage and the table (call when the owner goes). */

@@ -10,16 +10,17 @@ import { dayState, euros, weekday } from "@/components/portal/days/plan";
 import { firstName } from "@/components/portal/ui";
 import { AppLink } from "@/components/ui/primitives";
 import { loadBuilderTrip, loadLibrary } from "@/domain/trips/queries";
-import { loadPortalTrips, pickTrip } from "@/domain/trips/portal";
+import { loadPortalBrand, loadPortalContact, loadPortalTrips, pickTrip } from "@/domain/trips/portal";
+import { ChangeRequest } from "@/components/portal/change-request";
 import { dateRange } from "@/components/portal/my-trip/moment";
 import { keralaDay, toDateInputValue } from "@/domain/shared/dates";
-import { prisma } from "@/lib/db";
 import { cn, param, pluralise } from "@/lib/utils";
 import {
   addClientBlockAction,
   buildMyItineraryAction,
   moveClientBlockAction,
   removeClientBlockAction,
+  requestAgencyChangeAction,
   suggestForClientSlot,
   talkToPersonAction,
 } from "../../actions";
@@ -58,14 +59,16 @@ export default async function ItineraryPage({
     );
   }
 
-  const [trip, library, manager] = await Promise.all([
+  const [trip, manager, brand] = await Promise.all([
     loadBuilderTrip(current.id, { kind: "client", clientId: client.id }),
-    loadLibrary(),
-    prisma.client.findUnique({ where: { id: client.id }, select: { relationshipManager: { select: { name: true } } } }),
+    loadPortalContact(client.id, current.id),
+    loadPortalBrand(client.id),
   ]);
   if (!trip) return null;
+  // An agency's traveller gets no catalogue (it carries prices) and adds nothing (AC7.4, AC7.5).
+  const library = trip.byAgency ? { modules: [] } : await loadLibrary();
 
-  const contact = manager?.relationshipManager ? firstName(manager.relationshipManager.name) : "us";
+  const contact = manager ? firstName(manager.name) : "us";
   const blocks = new Map(trip.days.flatMap((d) => d.blocks.map((b) => [b.id, b] as const)));
   const all = [...blocks.values()];
   const booked = all.filter((b) => b.progress === "booked").length;
@@ -86,6 +89,7 @@ export default async function ItineraryPage({
 
   const toast = toastFor();
   function toastFor(): { param: string; value: string; text: string; undo?: React.ReactNode } | null {
+    if (param(params, "asked") === "agency") return { param: "asked", value: "agency", text: `Sent to ${brand.displayName}. They will be in touch.` };
     if (param(params, "asked") === "1")
       return { param: "asked", value: "1", text: contact === "us" ? "Thank you. We'll be in touch soon." : `We've let ${contact} know. ${contact} will be in touch soon.` };
     const removed = WHEREABOUTS.exec(param(params, "removed"));
@@ -167,7 +171,10 @@ export default async function ItineraryPage({
       <section aria-label="Trip total" className="flex w-full items-center justify-between gap-4 md:flex-col md:items-stretch md:gap-5">
         <div className="min-w-0">
           <p className="pk-label hidden md:block">{trip.editable ? "Your trip so far" : "Your trip"}</p>
-          <p className="pk-numeral text-[36px] md:mt-3 md:text-[56px]">{euros(trip.total, trip.currency)}</p>
+          <p className="pk-numeral text-[36px] md:mt-3 md:text-[56px]">
+            {/* An agency's traveller sees no prices: their agency owns the price. */}
+            {trip.total !== null ? euros(trip.total, trip.currency) : pluralise(trip.blockCount, "activity", "activities")}
+          </p>
           <p className="mt-1.5 text-[15px] leading-snug text-mist-muted md:mt-2 md:text-[16px]">
             {trip.editable ? (
               <>
@@ -179,7 +186,11 @@ export default async function ItineraryPage({
             )}
           </p>
         </div>
-        {trip.editable ? (
+        {trip.byAgency ? (
+          <ButtonLink href="#change" variant="secondary" className="shrink-0 px-5 md:w-full">
+            Ask for a change
+          </ButtonLink>
+        ) : trip.editable ? (
           trip.blockCount > 0 && (
             <ButtonLink href={`/trip/itinerary/confirm?trip=${trip.id}`} className="shrink-0 px-5 md:px-7">
               Review and confirm
@@ -196,7 +207,9 @@ export default async function ItineraryPage({
           </ActionButton>
         )}
         <p className="hidden text-[16px] leading-relaxed text-mist-muted md:block">
-          {trip.editable
+          {trip.byAgency
+            ? `${brand.displayName} looks after your plan. To change anything, send them a note below. Each activity turns green here once its provider confirms.`
+            : trip.editable
             ? "Nothing is booked until you confirm. Every price is for your whole party."
             : `Your plan is confirmed. To change anything, ${contact === "us" ? "ask us" : `ask ${contact}`}: each activity turns green here once its provider confirms.`}
         </p>
@@ -260,6 +273,16 @@ export default async function ItineraryPage({
           suggest: trip.editable ? suggestForClientSlot : undefined,
         }}
       />
+
+      {trip.byAgency && (
+        <ChangeRequest
+          tripId={trip.id}
+          agency={brand.displayName}
+          sent={param(params, "asked") === "agency"}
+          returnTo={`/trip/itinerary?trip=${encodeURIComponent(trip.id)}#change`}
+          action={requestAgencyChangeAction}
+        />
+      )}
 
       {toast && <Toast param={toast.param} messages={{ [toast.value]: toast.text }} undo={toast.undo ? { [toast.value]: toast.undo } : undefined} aboveBar />}
     </div>

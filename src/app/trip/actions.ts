@@ -12,6 +12,7 @@ import {
   blockAddSchema,
   blockMoveSchema,
   blockPlaceSchema,
+  agencyChangeRequestSchema,
   blockRemoveSchema,
   loginSchema,
   personRequestSchema,
@@ -41,7 +42,7 @@ import { OPS_INBOX, sendStaffTripNotice } from "@/lib/services/notifications";
 import { refreshUrl } from "@/lib/refresh-url";
 import { safePortalReturn } from "@/domain/trips/return-to";
 import { blockDay, formatTime } from "@/domain/trips/blocks";
-import { describePersonRequest, resolvePersonRequest } from "@/lib/services/person-request";
+import { describePersonRequest, requestAgencyChange, resolvePersonRequest } from "@/lib/services/person-request";
 
 /**
  * Client portal writes. The client comes from the session; every trip and
@@ -319,4 +320,16 @@ export async function clientSignInAction(_prev: FormState, formData: FormData): 
 export async function signOutClientAction() {
   await destroyClientSession();
   redirect("/trip/sign-in?error=signed_out");
+}
+
+/** An agency's traveller asks their agency for a change (AC7.4). */
+export async function requestAgencyChangeAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("portal.change_request", formData, async () => {
+    const client = await requireClient();
+    enforceRateLimit(`change:${client.id}`, 5, 60 * 60_000);
+    const { returnTo, ...input } = parseForm(agencyChangeRequestSchema, formData);
+    const trip = await requestAgencyChange(client, input.tripId, input.message);
+    const back = returnTo ? safePortalReturn(returnTo, { asked: "agency" }) : null;
+    return successState("Sent to your travel agency.", refreshUrl(back ?? `/trip/itinerary?trip=${encodeURIComponent(trip.id)}&asked=agency`));
+  });
 }

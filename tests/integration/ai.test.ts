@@ -143,7 +143,7 @@ describe("AI layer with the fake provider (integration)", () => {
     expect(first.messages.map((m) => m.role)).toEqual(["client", "assistant"]);
     await sendChatMessage(trip.id, client.id, "Is it safe to do the MRI with my medication?");
     const chat = await loadChat(trip.id, client.id);
-    expect(chat.at(-1)?.text).toMatch(/can't give medical advice/);
+    expect(chat.at(-1)?.text).toMatch(/ask your MediVision doctor/);
     expect(await prisma.conversation.count({ where: { tripId: trip.id, channel: "AI_CHAT" } })).toBe(1);
 
     const other = await createClientRecord({ email: "intruder@example.com" });
