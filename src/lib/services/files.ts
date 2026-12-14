@@ -13,7 +13,7 @@ import { deleteObject, getObject, newStorageKey, putObject, sniffDocument } from
 
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
-type Owner = { type: Extract<ActivityEntity, "Booking" | "Trip">; id: string };
+type Owner = { type: Extract<ActivityEntity, "Booking" | "Trip" | "TripFeedback">; id: string };
 
 /** Keeps a display name safe to show and to put in a download header. */
 export function cleanFileName(name: string, ext: string): string {
@@ -21,13 +21,15 @@ export function cleanFileName(name: string, ext: string): string {
   return `${base}.${ext}`;
 }
 
-export async function storeFile(input: { owner: Owner; purpose: FilePurpose; file: File; actor: { id: string; name: string } }) {
+/** `actor.id` is null when a traveller uploads (their own feedback photos). `imagesOnly` refuses PDFs. */
+export async function storeFile(input: { owner: Owner; purpose: FilePurpose; file: File; actor: { id: string | null; name: string }; imagesOnly?: boolean }) {
   const { file } = input;
   if (file.size === 0) throw conflict("That file is empty.");
   if (file.size > MAX_FILE_BYTES) throw conflict("Files can be up to 5 MB.");
   const data = Buffer.from(await file.arrayBuffer());
   const kind = sniffDocument(data);
   if (!kind) throw conflict("Upload a PDF, PNG, JPEG or WebP file.");
+  if (input.imagesOnly && !kind.contentType.startsWith("image/")) throw conflict("Upload a PNG, JPEG or WebP photo.");
 
   const key = newStorageKey(`${input.owner.type.toLowerCase()}s`, kind.ext);
   await putObject(key, data, kind.contentType);

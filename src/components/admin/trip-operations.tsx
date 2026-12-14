@@ -33,6 +33,7 @@ const TONE: Record<BookingStatus, "neutral" | "info" | "success" | "warning" | "
 export const TASK_LABELS: Record<TaskKind, string> = {
   FOLLOW_UP_BOOKING: "Chase the vendor",
   REPLACE_ITEM: "Find an alternative",
+  PLAN_NEXT_TRIP: "Plan their next trip",
   OTHER: "Task",
 };
 

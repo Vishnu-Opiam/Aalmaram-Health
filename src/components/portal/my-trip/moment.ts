@@ -118,8 +118,13 @@ export function nextStep(input: {
   const days = `/trip/itinerary?${q}`;
   if (input.status === "CANCELLED") return { primary: { label: `Ask ${input.contact}`, href: `/trip/chat?${q}` }, secondary: null };
   if ((input.phase === "during" || input.phase === "lastDay") && input.todayKey)
-    return { primary: { label: "Today's plan", href: `${days}&day=${input.todayKey}#day-${input.todayKey}` }, secondary: null };
-  if (input.phase === "after" || input.status === "COMPLETED") return { primary: { label: "Look back at your days", href: days }, secondary: null };
+    return {
+      primary: { label: "Today's plan", href: `/trip/today?${q}` },
+      // From the last day, feedback opens (AC8.5).
+      secondary: input.phase === "lastDay" ? { label: "How was your trip?", href: `/trip/feedback?${q}` } : null,
+    };
+  if (input.phase === "after" || input.status === "COMPLETED")
+    return { primary: { label: "How was your trip?", href: `/trip/feedback?${q}` }, secondary: { label: "Look back at your days", href: days } };
   switch (input.status) {
     case "PLANNING":
       if (input.editable === false) return { primary: { label: "See your days", href: days }, secondary: { label: "Your health days", href: `/trip/health?${q}` } };

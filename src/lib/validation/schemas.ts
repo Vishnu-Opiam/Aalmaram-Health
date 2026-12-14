@@ -810,3 +810,28 @@ export const billingSettingsSchema = z.object({
   bankDetails: requiredText("Bank details", 1000),
   status: z.enum(["ASSUMED", "CONFIRMED"]),
 });
+
+// --- AC8: during and after the trip ------------------------------------------
+
+export const incidentSchema = z.object({
+  kind: z.enum(["LATE_TRANSFER", "ROOM_CHANGE", "ITEM_RESCHEDULED", "ITEM_MISSED", "VENDOR_ISSUE", "LOST_PROPERTY", "TRAVEL_DISRUPTION", "REFERRED_TO_MEDIVISION", "OTHER_LOGISTICS"]),
+  occurredOn: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose the day it happened."),
+  note: optionalText(500),
+});
+
+export const incidentResolutionSchema = z.object({
+  resolution: z.enum(["RESOLVED", "REPLACED", "REFUNDED", "NO_ACTION_NEEDED", "REFERRED"]),
+});
+
+export const feedbackSchema = z.object({
+  score: z.coerce.number().int("Choose a score from 1 to 5.").min(1, "Choose a score from 1 to 5.").max(5, "Choose a score from 1 to 5."),
+  comment: optionalText(2000),
+  gpResponse: optionalText(1000),
+  quoteConsent: ticked,
+  photoConsent: ticked,
+  gpConsent: ticked,
+});
+
+export const testimonialSchema = z.object({
+  attribution: requiredText("How to credit the quote", 80),
+});

@@ -135,7 +135,17 @@ export default async function AgencyTripPage({ params }: { params: Promise<{ id:
       {live && (
         <Card id="operations" className="scroll-mt-6">
           {(trip.status === "BOOKING" || trip.status === "READY" || trip.status === "IN_PROGRESS") && <AutoRefresh />}
-          <CardHeader title="Booking and progress" description="Updated as we go. This page refreshes itself every minute." />
+          <CardHeader
+            title="Booking and progress"
+            description="Updated as we go. This page refreshes itself every minute."
+            action={
+              trip.status === "COMPLETED" ? (
+                <Link href={`/agency/trips/${trip.id}/summary`} prefetch={false} className="text-sm underline">
+                  Trip summary
+                </Link>
+              ) : undefined
+            }
+          />
           <div className="grid gap-6 p-5 text-sm md:grid-cols-2">
             <div className="space-y-4">
               <div>

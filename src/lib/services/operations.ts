@@ -476,7 +476,7 @@ export async function flagOverdueBookings(now = new Date()) {
 // ---------------------------------------------------------------------------
 
 /** `/admin/ops` (AC5.5). */
-export async function loadOpsBoard(now = new Date()) {
+export async function loadOpsBoard(now = new Date(), opts: { mine?: string } = {}) {
   const today = toDateInputValue(keralaDay(now));
   const dayStart = new Date(`${today}T00:00:00.000Z`);
   const dayEnd = new Date(dayStart.getTime() + 24 * HOUR);
@@ -529,27 +529,36 @@ export async function loadOpsBoard(now = new Date()) {
         booking: { select: { itineraryItem: { select: { customTitle: true, component: { select: { name: true } } } } } },
       },
     }),
+    // AC8.2: everything happening today across travellers (health-day appointments marked).
     prisma.itineraryItem.findMany({
       where: {
-        source: "PACKAGE",
         startsAt: { gte: dayStart, lt: dayEnd },
-        itinerary: { trip: { status: { in: ["BOOKING", "READY", "IN_PROGRESS"] } } },
+        itinerary: {
+          trip: {
+            status: { in: ["BOOKING", "READY", "IN_PROGRESS"] },
+            ...(opts.mine ? { OR: [{ caseManagerId: opts.mine }, { assistants: { some: { id: opts.mine } } }] } : {}),
+          },
+        },
       },
       orderBy: { startsAt: "asc" },
+      take: 300,
       select: {
         id: true,
         startsAt: true,
         customTitle: true,
-        component: { select: { name: true } },
+        source: true,
+        component: { select: { name: true, kind: true } },
         branch: { select: { name: true } },
         booking: { select: { status: true } },
-        itinerary: { select: { trip: { select: { id: true, client: { select: { name: true } } } } } },
+        itinerary: {
+          select: { trip: { select: { id: true, caseManager: { select: { name: true } }, client: { select: { name: true, phone: true } } } } },
+        },
       },
     }),
   ]);
 
   return {
-    today,
+    date: today,
     stages: LIVE_STAGES.map((status) => ({ status, trips: trips.filter((t) => t.status === status) })),
     overdue: openBookings.filter((b) => isOverdue(b, now)).map((b) => ({
       id: b.id,
@@ -569,11 +578,13 @@ export async function loadOpsBoard(now = new Date()) {
       trip: t.trip,
       item: t.booking ? itemTitle(t.booking.itineraryItem) : null,
     })),
-    appointments: appointments.map((a) => ({
+    today: appointments.map((a) => ({
       id: a.id,
       time: formatTime(a.startsAt),
       title: itemTitle(a),
       place: a.branch?.name ?? null,
+      health: a.source === "PACKAGE",
+      pickup: a.component.kind === "TRANSFER",
       booking: a.booking?.status ?? null,
       trip: a.itinerary.trip,
     })),

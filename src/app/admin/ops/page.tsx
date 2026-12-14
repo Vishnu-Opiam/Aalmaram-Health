@@ -8,14 +8,16 @@ import { formatDateRange, formatLongDate, formatRelative, parseDateInput } from 
 import { tripStatusLabel } from "@/domain/trips/status";
 import { requireUserPage } from "@/lib/auth/guards";
 import { loadOpsBoard } from "@/lib/services/operations";
+import { param } from "@/lib/utils";
 import { completeTaskAction } from "./actions";
 
 export const metadata: Metadata = { title: "Operations" };
 
-/** The ops board (AC5.5): today's health-day appointments, overdue bookings, tasks per person, live trips by stage. */
-export default async function OpsPage() {
-  await requireUserPage("/admin/ops");
-  const board = await loadOpsBoard();
+/** The ops board (AC5.5, AC8.2): today across travellers, overdue bookings, tasks per person, live trips by stage. */
+export default async function OpsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const user = await requireUserPage("/admin/ops");
+  const mine = param(await searchParams, "mine") === "1";
+  const board = await loadOpsBoard(new Date(), { mine: mine ? user.id : undefined });
   const byPerson = new Map<string, typeof board.tasks>();
   for (const t of board.tasks) {
     const key = t.assignee?.name ?? "Unassigned";
@@ -28,21 +30,35 @@ export default async function OpsPage() {
 
       <div className="grid gap-6 xl:grid-cols-2">
         <Card>
-          <CardHeader title="Today's health-day appointments" description={formatLongDate(parseDateInput(board.today))} />
-          {board.appointments.length === 0 ? (
-            <p className="p-5 text-sm text-ink-500">No health-day appointments today.</p>
+          <CardHeader
+            title="Today"
+            description={`${formatLongDate(parseDateInput(board.date))} · every traveller's plan, health-day appointments marked`}
+            action={
+              <Link href={mine ? "/admin/ops" : "/admin/ops?mine=1"} prefetch={false} className="text-sm underline">
+                {mine ? "Show everyone" : "Only my trips"}
+              </Link>
+            }
+          />
+          {board.today.length === 0 ? (
+            <p className="p-5 text-sm text-ink-500">{mine ? "Nothing on your trips today." : "Nothing planned today."}</p>
           ) : (
-            <ul aria-label="Today's health-day appointments" className="divide-y divide-sand-200 text-sm">
-              {board.appointments.map((a) => (
+            <ul aria-label="Today across travellers" className="divide-y divide-sand-200 text-sm">
+              {board.today.map((a) => (
                 <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
                   <span>
-                    <span className="tabular-nums font-medium">{a.time}</span> · {a.title}
+                    <span className="tabular-nums font-medium">{a.time}</span> · {a.pickup && "Pickup: "}
+                    {a.title}
                     {a.place && <span className="text-ink-500"> · {a.place}</span>} ·{" "}
                     <Link href={`/admin/trips/${a.trip.id}#operations`} prefetch={false} className="underline">
                       {a.trip.client.name}
                     </Link>
+                    {a.trip.client.phone && <span className="text-ink-500"> · {a.trip.client.phone}</span>}
+                    <span className="text-ink-500"> · {a.trip.caseManager?.name ?? "No case manager"}</span>
                   </span>
-                  <Badge tone={a.booking === "CONFIRMED" ? "success" : "warning"}>{a.booking ? bookingStatusLabel(a.booking) : "No booking"}</Badge>
+                  <span className="flex gap-1">
+                    {a.health && <Badge tone="info">Health day</Badge>}
+                    <Badge tone={a.booking === "CONFIRMED" ? "success" : "warning"}>{a.booking ? bookingStatusLabel(a.booking) : "No booking"}</Badge>
+                  </span>
                 </li>
               ))}
             </ul>

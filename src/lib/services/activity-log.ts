@@ -135,6 +135,7 @@ export type ActivityEntity =
   | "Report"
   | "ChangeRequest"
   | "HealthCheckPackage"
+  | "TripFeedback"
   | "FeeSchedule"
   | "FxRate"
   | "WeekTemplate"

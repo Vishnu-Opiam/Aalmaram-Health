@@ -14,6 +14,8 @@ import { TripStatusBadge } from "@/components/admin/status-badges";
 import { ItineraryBuilder } from "@/components/builder/itinerary-builder";
 import { ShareProposal } from "@/components/agency/share-proposal";
 import { TripOperations } from "@/components/admin/trip-operations";
+import { TripIncidents } from "@/components/admin/trip-incidents";
+import { listIncidents } from "@/lib/services/after-trip";
 import { loadStaffTripOps } from "@/lib/services/operations";
 import { TripBilling } from "@/components/admin/trip-billing";
 import { loadStaffTripBilling } from "@/lib/services/billing";
@@ -64,7 +66,7 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
   await requireUserPage("/admin/trips");
   const { id } = await params;
 
-  const [trip, builder, library, ops, billing] = await Promise.all([
+  const [trip, builder, library, ops, billing, incidents] = await Promise.all([
     prisma.trip.findUnique({
       where: { id },
       include: {
@@ -80,6 +82,7 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
     loadLibrary(),
     loadStaffTripOps(id),
     loadStaffTripBilling(id),
+    listIncidents(id),
   ]);
   if (!trip || !builder || !ops) nextNotFound();
 
@@ -338,6 +341,9 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
 
       <TripBilling tripId={trip.id} billing={billing} />
       <TripOperations tripId={trip.id} ops={ops} questionnaireUrl={env().MEDIVISION_QUESTIONNAIRE_URL ?? null} />
+      {(["READY", "IN_PROGRESS", "COMPLETED"] as const).some((s) => s === trip.status) && (
+        <TripIncidents tripId={trip.id} incidents={incidents} trip={trip} />
+      )}
     </div>
   );
 }

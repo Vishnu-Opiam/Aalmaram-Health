@@ -1,7 +1,7 @@
 /** Day by day while it loads: the night band, the strip and a chapter photo, at their real sizes (no jump). */
 export default function Loading() {
   return (
-    <div aria-busy="true" aria-label="Loading your days">
+    <div role="status" aria-busy="true" aria-label="Loading your days">
       <div className="pk-night">
         <div className="pk-frame pb-7 pt-5 md:pb-10 md:pt-9">
           <div className="h-4 w-24 bg-night-raised" />

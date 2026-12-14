@@ -10,7 +10,8 @@
 - **Aal Care pivot** (agreed 10 Dec 2026). Plan: `docs/platform/AAL-CARE-PIVOT-PLAN.md`. Sources: `inputs/aal-care/` (local only).
 - Phase: AC2 to AC6 built on `feat/ac2-package` (stacked on `feat/ac1-site`): the package as data; agencies as
   tenants with their own portal at `/agency`; agency trips, pricing and proposals; booking and operations; invoices
-  and payments; the traveller portal rework (AC7). Next: AC8 (during and after the trip)
+  and payments; the traveller portal rework (AC7); during and after the trip (AC8). Next: AC9 (standards and
+  vetting surfaces)
 - Branch: `feat/aal-care` (trunk, cut from `feat/real-vendors-11-18` at `51b7b63`); AC1 on `feat/ac1-site`; AC2 on
   `feat/ac2-package`
 - Last updated: 2026-12-15
@@ -187,8 +188,28 @@ Pre-pivot Phases 5 to 8 and the Website track below are **superseded**: their re
 - [x] AC7.9 Accessibility: 18 px body, 48 px targets on new controls, labelled forms and regions; axe (WCAG 2 A/AA)
   on the portal pages in `tests/e2e/portal.spec.ts`
 
-### AC8, AC9, ACX
-- [ ] AC8 During and after the trip
+### AC8 During and after the trip
+- [x] AC8.1 In-trip transitions: the daily ops run moves READY → IN_PROGRESS on the first day and IN_PROGRESS →
+  COMPLETED after the last (Kerala calendar, catches up if a run is missed); milestones still do it by hand. Both
+  write a fixed-wording timeline line and an `ActivityLog` row
+- [x] AC8.2 Today: `/trip/today` (the day's items, pickups first-class, first thing tomorrow, who to call; health
+  questions to MediVision); `/admin/ops` "Today" lists every traveller's items with phone, case manager, pickup and
+  health-day flags, with an "Only my trips" filter
+- [x] AC8.3 Incidents on the admin trip page: logistics kinds only, staff note refused if it carries health wording,
+  a referral to MediVision has no note (also a SQL check). The agency timeline gets one fixed line
+  ("Late transfer on day 3: being handled", "Referred to MediVision on day 4")
+- [x] AC8.4 Agency trip summary `/agency/trips/<id>/summary` and PDF once completed: what was delivered by day,
+  booking counts, incident lines, milestones, feedback score, and the line that results go to the traveller only
+- [x] AC8.5 Feedback `/trip/feedback` from the last day: score, words, the GP's response (staff only), photos (up to
+  three, images only). Three separate consents stamped with wording version `2026-12-holding`, each withdrawable;
+  a changed comment or withdrawn quote consent takes the quote off the site. Staff approve with an attribution at
+  `/admin/feedback`; the homepage shows approved, consented quotes only
+- [x] AC8.6 "Plan another trip": an agency traveller's request goes to the agency inbox; a direct traveller's makes
+  one open staff task (`PLAN_NEXT_TRIP`, deduplicated), assigned to the relationship manager or case manager
+- [x] AC8.7 `/admin/reports`: trips by channel and stage, proposal → approved, fee revenue (issued less credit
+  notes, void left out), bookings confirmed on time, health days placed and placed again
+
+### AC9, ACX
 - [ ] AC9 Standards and vetting surfaces
 - [ ] ACX Hardening (scheduled into the phases above)
 
@@ -450,12 +471,22 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 | 2026-12-15 | **Kerala feed kept, staff-curated; Instagram ingestion stays off** until the Meta app and tokens exist. Staff hide posts on `/admin/feed`. | AC7.8. |
 | 2026-12-15 | **Age bands**: the agency form stores labels ("50–59"); eligibility keys are "50_64". `ageRangeOf` reads both for the indicative test list. | Avoids a data migration; the list is indicative either way. |
 | 2026-12-15 | **The sign-in page stays Aal Care** for everyone: the brand is known only after sign-in. | A per-agency sign-in link is a later step if agencies ask. |
+| 2026-12-15 | **An agency's traveller is never asked for publicity consent** (no quote, photo or GP consent boxes; the service forces them off). | Under an own brand "your website" would mean the agency's, and the agency owns that relationship. Feedback score and words still reach us and the agency summary. |
+| 2026-12-15 | **The GP free text is staff-only**: never on the site, even with GP consent; the consent covers quoting it without a name to agencies, by staff, by hand. | It is closest to medical content; nothing automatic publishes it. |
+| 2026-12-15 | **A referral to MediVision keeps no note** (service and SQL check) and its agency line has no outcome. Other incident notes are refused if they carry health wording. | AC8.3: a medical matter is never recorded beyond the referral. |
+| 2026-12-15 | **Date-based transitions run in the daily ops cron** and catch up (a trip past its end goes straight to COMPLETED). Milestones keep working by hand. | No new cron; a missed run heals itself. |
+| 2026-12-15 | **The ops board's "Appointments" became a full "Today"** list (every item on live trips, health days and pickups marked). | AC8.2 asks for today across all travellers; health-only was a subset. |
+| 2026-12-15 | **"Health days rescheduled"** in reports = a trip with more than one `HEALTH_DAYS_PLACED` log. | No separate reschedule event exists; placing again is what a reschedule is. |
+| 2026-12-15 | **No seeded testimonial is approved**: the homepage section stays hidden until staff approve one. | An approved quote in seed data could look real on a deployed demo. |
+| 2026-12-15 | **Testimonial cache revalidation runs in `after()`** (`refreshSiteTestimonials`), not inside the action. | A `revalidateTag` inside the action makes Next re-render the page into the action response; on a freshly started production server that stream never finished and the form stuck on "Saving…" (reproduced by hand and in e2e). Our forms navigate with a full page load, so the re-render was waste. The `/admin/health-check` actions still call `revalidateTag` directly (AC2) and may show the same hang: worth the same change in ACX. |
 | 2026-10-15 | `CLAUDE.md` still describes the Sept plan (journeys, In-/Post-Journey, Vendor Profile 2.0 question bank, CURATOR / OPS roles). PLAN.md wins for *what* until CLAUDE.md is updated. **Resolved 2026-10-15**: CLAUDE.md and KICKOFF_PROMPT.md updated to match PLAN.md. | CLAUDE.md §8; updating it was outside this docs change. |
 
 ## Blockers / questions for humans
 
 | Raised | Task | Question | Answer |
 | --- | --- | --- | --- |
+| 2026-12-15 | AC8.5 | **Feedback consent wording** (with a lawyer): travellers consent under holding version `2026-12-holding` (quote with first name and town; photos next to the words; GP answer without a name to agencies). Replace the copy in `src/content/portal/feedback.ts` and bump `FEEDBACK_CONSENT_VERSION`. | |
+| 2026-12-15 | AC8.2 | **Who to call on the day**: Today shows the case manager's name and email; a phone needs `CONTACT_PHONE` or staff phones (2026-10-23 question). | |
 | 2026-12-15 | AC7.1 | **Footer line under an agency's brand** (with a lawyer): holding wording "{agency} arranges your trip, and Aal Care coordinates it with independent providers in Kerala; it does not provide medical advice…". | |
 | 2026-12-15 | AC7.2 | **Staff phone and photo** on My trip and Ask us (the 2026-10-23 question still stands): the case manager shows name and email only. | |
 | 2026-12-14 | AC6 | **Accountant's advice before the first real invoice:** may vendor costs be invoiced as disbursements (pure agent) with only our fee as income; required invoice wording; GST/LUT on the fee; how we receive GBP. Invoice wording and layout are holding versions until then. | |
@@ -501,6 +532,31 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 ## Session log
 
 Append one short entry per working session: date, branch, tasks touched, test status, next step.
+
+- **2026-12-15 (AC8 built)** · `feat/ac2-package`. All seven tasks built (checkboxes above). Seed: Hannah Lee
+  (demo traveller, direct) is on day 3 of a trip in Kerala today (Kerala dates, so "today" holds after 18:30 UTC),
+  with an earlier finished trip whose feedback has quote and GP consent but no approval; George's finished agency
+  trip has health days, an airport transfer, a resolved late transfer, a bare referral and a score. The seed now
+  logs health-day placement like the scheduler, so Reports counts seeded trips. Fixed on the way: the agency's
+  referral line read "handed to medivision" (now just "Referred to MediVision on day 4"); the Day by day loading
+  skeleton had an `aria-label` without a role (axe failed when it ran mid-load); the feedback buttons used the
+  admin submit button and failed contrast (now `KitSubmit`); testimonial revalidation moved into `after()`
+  (Decisions). Results: typecheck clean; vitest 37 files / 370 tests; e2e 18/18 on a fresh production build, with
+  `inventory.spec` passing only on re-run (a click on "Deactivate" timed out once; it passed the run before, AC8
+  does not touch it); new `after-trip.spec.ts` (Today, feedback with consent, plan another trip, incident refused
+  then logged, approval reaching the homepage, agency summary and PDF, axe on Today and Feedback). Browser checks
+  as Hannah, the admin and the Harbour & Hill owner, including the health-wording error and 375 px on Today and
+  the summary. Not done: a real photo upload in the browser (covered by integration tests). Next: AC9.
+- **2026-12-15 (AC8, plan)** · `feat/ac2-package`. Migration `in_trip_after_trip`: `Incident` (kind and resolution
+  enums, staff-only note; a referral to MediVision has no note, enforced in SQL), `TripFeedback` (score 1 to 5,
+  comment, GP free text, three consents under one wording version, approval needs quote consent, in SQL), task
+  kind `PLAN_NEXT_TRIP`, file purpose `FEEDBACK_PHOTO`, timeline types `TRIP_STARTED`, `TRIP_COMPLETED`,
+  `INCIDENT_LOGGED`, `INCIDENT_RESOLVED`. (1) The daily ops run also moves READY → IN_PROGRESS on the first day and
+  IN_PROGRESS → COMPLETED after the last (milestones still do it by hand). (2) Traveller `/trip/today`; "Today" on
+  `/admin/ops` across all travellers, "mine" filter. (3) Incidents on the admin trip page; the agency sees fixed
+  wording only. (4) `/agency/trips/<id>/summary` and its PDF once completed. (5) `/trip/feedback`, consent
+  withdrawal, admin `/admin/feedback` approval; the homepage shows approved quotes only. (6) "Plan another trip":
+  agency inbox or a staff task. (7) `/admin/reports`.
 
 - **2026-12-15 (AC7 built)** · `feat/ac2-package`. No schema change. Projection: an agency's traveller gets no
   prices, no catalogue and no edits (services refuse them; tested); change requests go to the agency inbox. Brand

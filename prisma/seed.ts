@@ -16,6 +16,7 @@ import { seedFeed } from "./seed-feed";
 import { seedPackage } from "./seed-package";
 import { seedWeekTemplates } from "./seed-weeks";
 import { seedAgencies } from "./seed-agencies";
+import { seedAfterTrip } from "./seed-after-trip";
 
 const prisma = new PrismaClient();
 
@@ -156,6 +157,7 @@ async function main() {
   // --------------------------------------------------- clients and trips
   await seedClientsAndTrips(prisma, { adminId: admin.id, adminName: admin.name, passwordHash, daysFromToday });
   await seedAgencies(prisma, { adminId: admin.id, passwordHash, daysFromToday });
+  await seedAfterTrip(prisma, { adminId: admin.id, passwordHash, daysFromToday });
 
   console.log("\nDone.");
   if (!CONTENT_ONLY) {

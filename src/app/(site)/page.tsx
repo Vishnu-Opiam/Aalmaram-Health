@@ -8,6 +8,7 @@ import { HOME } from "@/content/site/home";
 import { PHOTOS } from "@/content/site/photos";
 import { FAQ, PLACE_NAMES, RIGHT_FOR_YOU } from "@/content/site/shared";
 import { loadSitePackage } from "@/lib/services/site-package";
+import { loadSiteTestimonials } from "@/lib/services/feedback";
 import { cn } from "@/lib/utils";
 
 // The price comes from the package once confirmed (AC2.9), refreshed in the background.
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
  * home, whether it suits you, Kerala, agencies, questions and a person.
  */
 export default async function HomePage() {
-  const { prices } = await loadSitePackage();
+  const [{ prices }, testimonials] = await Promise.all([loadSitePackage(), loadSiteTestimonials()]);
   return (
     <>
       {/* Hero: the calm traveller (placeholder: the lake at dawn until our own photograph), the one line, the trust strip. */}
@@ -125,6 +126,29 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Travellers' own words (AC8.5): approved, consented quotes only; never invented. */}
+      {testimonials.length > 0 && (
+        <section aria-labelledby="travellers-title" className={cn(frame, "py-28 md:py-36")}>
+          <h2 id="travellers-title" className="site-head">{HOME.travellers.title}</h2>
+          <ul className="mt-12 grid gap-12 md:grid-cols-3 md:gap-x-6">
+            {testimonials.map((t) => (
+              <li key={t.id}>
+                <figure>
+                  {t.photoIds[0] && (
+                    // Served only while consent stands; a plain img so a withdrawn photo is never kept by the image optimiser.
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={`/testimonials/photos/${t.photoIds[0]}`} alt={`From ${t.attribution}'s trip`} loading="lazy" className="mb-6 aspect-[4/3] w-full object-cover" />
+                  )}
+                  <blockquote className="site-lead whitespace-pre-line">{t.quote}</blockquote>
+                  <figcaption className="mt-4 text-night-muted">{t.attribution}</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-10 text-sm text-night-muted">{HOME.travellers.note}</p>
+        </section>
+      )}
 
       {/* Is this right for you: an honest filter. */}
       <section aria-labelledby="fit-title" className={cn(frame, "grid gap-12 bg-mist py-28 text-mist-ink md:grid-cols-12 md:gap-x-6 md:py-36")}>

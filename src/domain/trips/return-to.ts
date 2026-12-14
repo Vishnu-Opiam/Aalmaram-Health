@@ -13,6 +13,8 @@ const PORTAL_ROUTES = [
   /^\/trip\/kerala$/,
   /^\/trip\/health$/,
   /^\/trip\/documents$/,
+  /^\/trip\/today$/,
+  /^\/trip\/feedback$/,
 ];
 
 // One-shot markers a fresh redirect sets again; dropped so they never pile up.

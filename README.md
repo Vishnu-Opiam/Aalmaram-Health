@@ -24,10 +24,16 @@ A public homepage and two interfaces over one data model:
   vendors with branches and practitioners → components), clients, trips,
   requirements, conversations, the health-core builder, the Feed and AI runs.
   **Operations** (`/admin/ops`, AC5): live trips by stage, overdue bookings,
-  open tasks per person and today's health-day appointments. On a trip,
+  open tasks per person and **Today** (every traveller's items, pickups and
+  health days marked, "Only my trips"). On a trip,
   *Booking and operations* assigns the case manager, starts booking (one
   booking per item), drafts each vendor request with AI for a person to send,
   records replies and confirmation files, and records in-trip milestones.
+  The daily run starts and completes trips by date. **Incidents** (AC8) are
+  logistics only: the agency sees one fixed line, and a referral to MediVision
+  carries no note. **Feedback** (`/admin/feedback`) approves consented quotes for
+  the homepage; **Reports** (`/admin/reports`) shows trips, conversion, fee
+  revenue and on-time bookings by channel.
 - **Traveller portal** (`/trip`) — designed for older travellers (reasoning and
   stress test in [`docs/platform/portal-ux.md`](docs/platform/portal-ux.md)).
   Travellers sign in with their email and a password staff set for them. The
@@ -43,11 +49,15 @@ A public homepage and two interfaces over one data model:
   then an assistant that answers trip logistics only and sends health questions
   to the MediVision doctor). **Documents** (`/trip/documents`) holds the
   itinerary PDF, vouchers staff upload and a direct traveller's invoices;
-  medical reports come from MediVision, never through us.
+  medical reports come from MediVision, never through us. During the trip
+  **Today** (`/trip/today`) shows the day, pickups and who to call; from the
+  last day **Feedback** (`/trip/feedback`) takes a score, words, photos and
+  three separate, withdrawable consents, and "Plan another trip" goes to the
+  agency or the team.
 
 Agencies (`/agency`) see each trip's booking progress, their Aal Care contact
-and a timeline, refreshed every minute. Payment (AC6) comes next: until then
-staff confirm payment by hand when they start booking.
+and a timeline, refreshed every minute, and after the trip a summary
+(`/agency/trips/<id>/summary`, also as PDF) with no medical content.
 
 ---
 

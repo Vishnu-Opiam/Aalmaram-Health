@@ -128,11 +128,17 @@ enum TripEventType {
   HEALTH_DAY_DONE
   CONSULTATION_DONE
   DEPARTED
+  // AC8: the daily run moves trips by date; incidents show as a summary line.
+  TRIP_STARTED
+  TRIP_COMPLETED
+  INCIDENT_LOGGED
+  INCIDENT_RESOLVED
 }
 
 enum TaskKind {
   FOLLOW_UP_BOOKING
   REPLACE_ITEM
+  PLAN_NEXT_TRIP
   OTHER
 }
 
@@ -142,6 +148,30 @@ enum FilePurpose {
   TRAVEL_DOCUMENT
   VENDOR_CONFIRMATION
   INVOICE_PDF
+  // A traveller's own trip photos, sent with feedback and quote consent (AC8.5).
+  FEEDBACK_PHOTO
+}
+
+// Logistics only (AC8.3). A health matter is recorded as REFERRED_TO_MEDIVISION
+// and nothing more: there is no field for what happened.
+enum IncidentKind {
+  LATE_TRANSFER
+  ROOM_CHANGE
+  ITEM_RESCHEDULED
+  ITEM_MISSED
+  VENDOR_ISSUE
+  LOST_PROPERTY
+  TRAVEL_DISRUPTION
+  REFERRED_TO_MEDIVISION
+  OTHER_LOGISTICS
+}
+
+enum IncidentResolution {
+  RESOLVED
+  REPLACED
+  REFUNDED
+  NO_ACTION_NEEDED
+  REFERRED
 }
 
 enum InvoiceKind {
@@ -670,6 +700,8 @@ model Trip {
   invoices           Invoice[]
   moneyOut           MoneyOut[]
   cancellationQuotes CancellationQuote[]
+  incidents          Incident[]
+  feedback           TripFeedback?
 
   @@index([clientId])
   @@index([status])
@@ -859,6 +891,53 @@ model Task {
   @@index([assigneeId, doneAt])
   @@index([tripId])
   @@index([bookingId])
+}
+
+/// A logistics incident during a trip (AC8.3). INTERNAL, except the kind and
+/// resolution, which the agency sees as fixed wording. `note` is staff-only,
+/// refused when it carries medical wording, and always empty for a referral.
+model Incident {
+  id           String              @id @default(cuid())
+  tripId       String
+  kind         IncidentKind
+  occurredOn   DateTime            @db.Date
+  note         String?
+  resolution   IncidentResolution?
+  resolvedAt   DateTime?
+  loggedById   String
+  resolvedById String?
+  createdAt    DateTime            @default(now())
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, occurredOn])
+}
+
+/// The traveller's feedback after the trip (AC8.5), one per trip. Each consent
+/// carries the wording version it was given under; withdrawing one clears it and
+/// any approval that relied on it. The GP free text is staff-only: never shown
+/// on the site, never sent to a model, never logged.
+model TripFeedback {
+  id             String    @id @default(cuid())
+  tripId         String    @unique
+  clientId       String
+  score          Int
+  comment        String?
+  gpResponse     String?
+  consentVersion String?
+  quoteConsentAt DateTime?
+  photoConsentAt DateTime?
+  gpConsentAt    DateTime?
+  approvedAt     DateTime?
+  approvedById   String?
+  // How the site credits the quote, e.g. "Maya, Bristol"; set by staff on approval.
+  attribution    String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([approvedAt])
 }
 
 /// A file in private storage (src/lib/storage.ts). Owner is polymorphic

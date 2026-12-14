@@ -163,6 +163,7 @@ export async function loadBuilderTrip(
       price: agencyTraveller ? null : item.price.toString(),
       currency: item.currency,
       priceUnitLabel: PRICE_UNIT_LABELS[c.priceUnit],
+      kind: c.kind,
       moduleName: c.catalogue.module.name,
       moduleId: c.catalogue.module.id,
       catalogueName: c.catalogue.name,

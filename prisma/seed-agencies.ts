@@ -389,7 +389,7 @@ async function seedAgencyPlan(
 }
 
 /** The package's health days placed by the scheduler, as PACKAGE items; returns them in time order. */
-async function placeSeedHealthDays(
+export async function placeSeedHealthDays(
   prisma: PrismaClient,
   trip: { id: string; startDate: Date; endDate: Date; departureTime: string | null; itinerary: { id: string } | null },
 ) {
@@ -419,5 +419,9 @@ async function placeSeedHealthDays(
     placed.push({ id: item.id, title: c.name });
   }
   await prisma.trip.update({ where: { id: trip.id }, data: { healthStartDate: plan.healthStart } });
+  // The same audit row the real scheduler writes, so the business report counts seeded trips.
+  await prisma.activityLog.create({
+    data: { action: "trip.health_days_placed", entityType: "Trip", entityId: trip.id, actorLabel: "Seed", metadata: { blocks: plan.blocks.length } },
+  });
   return placed;
 }

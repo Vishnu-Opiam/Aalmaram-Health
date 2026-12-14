@@ -84,6 +84,11 @@ export const tripEventTitle = {
   HEALTH_DAY_DONE: (day: number) => `Health day ${day} done`,
   CONSULTATION_DONE: () => MILESTONE_LABELS.CONSULTATION_DONE,
   DEPARTED: () => MILESTONE_LABELS.DEPARTED,
+  TRIP_STARTED: () => "The trip is under way",
+  TRIP_COMPLETED: () => "The trip is complete",
+  // Incidents: the kind's label only (src/domain/trips/after-trip.ts), never the note.
+  INCIDENT_LOGGED: (summary: string) => summary,
+  INCIDENT_RESOLVED: (summary: string) => summary,
 } satisfies Record<TripEventType, (...args: never[]) => string>;
 
 /** The trip status a milestone moves the trip to, if any. */

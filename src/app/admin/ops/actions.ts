@@ -16,7 +16,9 @@ import {
   startBooking,
 } from "@/lib/services/operations";
 import { parseForm, runAction, successState, type FormState } from "@/lib/validation/form";
-import { bookingReplySchema, bookingRequestSendSchema, caseManagerSchema, milestoneSchema } from "@/lib/validation/schemas";
+import { bookingReplySchema, bookingRequestSendSchema, caseManagerSchema, incidentResolutionSchema, incidentSchema, milestoneSchema } from "@/lib/validation/schemas";
+import { logIncident, resolveIncident } from "@/lib/services/after-trip";
+import { parseDateInput } from "@/domain/shared/dates";
 
 /**
  * Booking and operations actions (AC5), staff only. Ids are bound on the
@@ -120,5 +122,25 @@ export async function removeTravelDocumentAction(fileId: string, tripId: string,
     const user = await requireUser();
     await removeTravelDocument(fileId, tripId, user);
     return successState("Removed.", opsUrl(tripId));
+  });
+}
+
+// --- AC8.3: incidents ----------------------------------------------------------
+
+export async function logIncidentAction(tripId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("trip.incident.log", formData, async () => {
+    const user = await requireUser();
+    const input = parseForm(incidentSchema, formData);
+    await logIncident(tripId, { kind: input.kind, occurredOn: parseDateInput(input.occurredOn), note: input.note }, user);
+    return successState("Incident logged. The agency sees one line about it.", refreshUrl(`/admin/trips/${tripId}#incidents`));
+  });
+}
+
+export async function resolveIncidentAction(incidentId: string, tripId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("trip.incident.resolve", formData, async () => {
+    const user = await requireUser();
+    const input = parseForm(incidentResolutionSchema, formData);
+    await resolveIncident(incidentId, tripId, input.resolution, user);
+    return successState("Incident closed.", refreshUrl(`/admin/trips/${tripId}#incidents`));
   });
 }

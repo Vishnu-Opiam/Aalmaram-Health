@@ -259,3 +259,17 @@ export function sendTravellerChangeRequest(input: { to: string; travellerName: s
     body: [`${input.travellerName} asked for a change to "${input.tripName}":`, "", input.message, "", `Open the trip: ${input.link}`].join("\n"),
   });
 }
+
+/** AC8.6: an agency's traveller wants to travel again. The agency owns the client; we only pass it on. */
+export function sendNextTripRequest(input: { to: string; travellerName: string; tripName: string; link: string }) {
+  return notify({
+    to: input.to,
+    subject: `${input.travellerName} would like to plan another trip`,
+    body: [
+      `${input.travellerName} asked about another trip, from their trip page for "${input.tripName}".`,
+      "We have not replied: they are your client. Please get in touch with them.",
+      "",
+      `Open the traveller: ${input.link}`,
+    ].join("\n"),
+  });
+}

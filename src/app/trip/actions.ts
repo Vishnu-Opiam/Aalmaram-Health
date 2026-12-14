@@ -7,12 +7,16 @@ import { requireClient } from "@/lib/auth/guards";
 import { verifyPasswordSafely } from "@/lib/auth/password";
 import { createClientSession, destroyClientSession } from "@/lib/auth/session";
 import { env } from "@/lib/env";
-import { AppError } from "@/lib/errors";
+import { AppError, validation } from "@/lib/errors";
+import { FEEDBACK_COPY } from "@/content/portal/feedback";
+import { addFeedbackPhoto, refreshSiteTestimonials, removeFeedbackPhoto, saveFeedback } from "@/lib/services/feedback";
+import { requestNextTrip } from "@/lib/services/after-trip";
 import {
   blockAddSchema,
   blockMoveSchema,
   blockPlaceSchema,
   agencyChangeRequestSchema,
+  feedbackSchema,
   blockRemoveSchema,
   loginSchema,
   personRequestSchema,
@@ -331,5 +335,52 @@ export async function requestAgencyChangeAction(_prev: FormState, formData: Form
     const trip = await requestAgencyChange(client, input.tripId, input.message);
     const back = returnTo ? safePortalReturn(returnTo, { asked: "agency" }) : null;
     return successState("Sent to your travel agency.", refreshUrl(back ?? `/trip/itinerary?trip=${encodeURIComponent(trip.id)}&asked=agency`));
+  });
+}
+
+// --- AC8: feedback and another trip --------------------------------------------
+
+const feedbackUrl = (tripId: string, marker = "") => refreshUrl(`/trip/feedback?trip=${encodeURIComponent(tripId)}${marker}`);
+
+export async function saveFeedbackAction(tripId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("trip.feedback", formData, async () => {
+    const client = await requireClient();
+    const input = parseForm(feedbackSchema, formData);
+    await saveFeedback(client, tripId, {
+      score: input.score,
+      comment: input.comment,
+      gpResponse: input.gpResponse,
+      consents: { quote: input.quoteConsent, photos: input.photoConsent, gp: input.gpConsent },
+    });
+    // A changed or withdrawn consent must reach the website at once.
+    refreshSiteTestimonials();
+    return successState(FEEDBACK_COPY.saved, feedbackUrl(tripId, "&saved=1"));
+  });
+}
+
+export async function addFeedbackPhotoAction(tripId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("trip.feedback.photo", formData, async () => {
+    const client = await requireClient();
+    const file = formData.get("photo");
+    if (!(file instanceof File) || file.size === 0) throw validation("Choose a photo.", { photo: ["Choose a photo."] });
+    await addFeedbackPhoto(client, tripId, file);
+    return successState("Photo added.", feedbackUrl(tripId));
+  });
+}
+
+export async function removeFeedbackPhotoAction(tripId: string, fileId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("trip.feedback.photo_remove", formData, async () => {
+    const client = await requireClient();
+    await removeFeedbackPhoto(client, tripId, fileId);
+    refreshSiteTestimonials();
+    return successState("Photo removed.", feedbackUrl(tripId));
+  });
+}
+
+export async function requestNextTripAction(tripId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("trip.next_trip", formData, async () => {
+    const client = await requireClient();
+    await requestNextTrip(client, tripId);
+    return successState(FEEDBACK_COPY.nextTripSent, feedbackUrl(tripId, "&next=1"));
   });
 }

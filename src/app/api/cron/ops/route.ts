@@ -2,10 +2,12 @@ import { NextResponse, type NextRequest } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { env } from "@/lib/env";
 import { flagOverdueBookings } from "@/lib/services/operations";
+import { advanceTripsByDate } from "@/lib/services/after-trip";
 
 /**
- * Daily ops run (vercel.json "crons", AC5.5): flags overdue bookings and opens
- * follow-up tasks. It never contacts a vendor or a client. Same bearer check
+ * Daily ops run (vercel.json "crons", AC5.5, AC8.1): flags overdue bookings and
+ * opens follow-up tasks; moves ready trips to in progress on their first day and
+ * completes them after their last. It never contacts a vendor or a client. Same bearer check
  * as /api/cron/feed: no secret configured, no run.
  */
 export async function GET(request: NextRequest) {
@@ -15,5 +17,6 @@ export async function GET(request: NextRequest) {
   if (!secret || given.length !== expected.length || !timingSafeEqual(given, expected)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
-  return NextResponse.json(await flagOverdueBookings());
+  const now = new Date();
+  return NextResponse.json({ ...(await flagOverdueBookings(now)), ...(await advanceTripsByDate(now)) });
 }

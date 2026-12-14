@@ -22,6 +22,11 @@ export const HOME = {
     we: ["Plan your week and every booking", "Arrange your hotel collection and your centre visit", "Look after you in Kerala, with one person to call"],
     medivision: ["Carry out every test", "Approve your final list of tests", "Explain your results in a consultation", "Give you your reports directly"],
   },
+  // AC8.5: only quotes travellers agreed to and staff approved; the section is hidden without one.
+  travellers: {
+    title: "In travellers' own words",
+    note: "Shared with their permission, in their own words.",
+  },
   takeHome: {
     title: "What you take home",
     items: [

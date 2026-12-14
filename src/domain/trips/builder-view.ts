@@ -1,4 +1,4 @@
-import type { AddedBy, BookingStatus, TripStatus } from "@prisma/client";
+import type { AddedBy, BookingStatus, ComponentKind, TripStatus } from "@prisma/client";
 import type { BlockProgress } from "@/domain/bookings/status";
 
 /**
@@ -70,6 +70,8 @@ export type BuilderBlock = {
   price: string | null;
   currency: string;
   priceUnitLabel: string;
+  /** A TRANSFER's time is its pickup time (AC8.2). */
+  kind: ComponentKind;
   moduleName: string;
   catalogueName: string;
   description: string;
