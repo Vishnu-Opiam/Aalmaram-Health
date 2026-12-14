@@ -668,3 +668,76 @@ export const brandingSchema = z.object({
 });
 
 export type AgencyFormInput = z.infer<typeof agencySchema>;
+
+// --- agency trips (AC4) ------------------------------------------------------
+
+/** Age bands offered on the traveller form; nothing finer is kept. */
+export const AGE_BANDS = ["Under 30", "30–39", "40–49", "50–59", "60–69", "70 and over"] as const;
+
+const clockTime = z
+  .string()
+  .trim()
+  .optional()
+  .transform((v) => (v === "" || v === undefined ? null : v))
+  .refine((v) => v === null || /^([01]\d|2[0-3]):[0-5]\d$/.test(v), "Use a time like 14:30.");
+
+export const agencyTravellerSchema = z.object({
+  name: requiredText("Traveller name"),
+  email: z.string().trim().toLowerCase().email("Enter a valid email address."),
+  phone: optionalText(50),
+  country: optionalText(100),
+  sex: z
+    .enum(["", "MALE", "FEMALE"])
+    .optional()
+    .transform((v) => (v ? v : null)),
+  ageBand: z
+    .enum(["", ...AGE_BANDS])
+    .optional()
+    .transform((v) => (v ? v : null)),
+});
+
+export const agencyTripSchema = z
+  .object({ clientId: requiredText("Traveller", 60) })
+  .and(tripSchema)
+  .and(
+    z.object({
+      arrivalTime: clockTime,
+      departureTime: clockTime,
+      interests: z
+        .string()
+        .trim()
+        .max(500)
+        .optional()
+        .transform((v) =>
+          (v ?? "")
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean)
+            .slice(0, 12),
+        ),
+      stayNotes: optionalText(2000),
+    }),
+  );
+
+export const healthStartSchema = z.object({ healthStart: requiredDate("first health day") });
+
+export const variantsSchema = z.object({
+  variants: z.array(z.enum(["CORE", "MALE", "FEMALE"])).min(1, "Choose a package for each traveller.").max(20),
+});
+
+export const supplierLineSchema = z.object({
+  day: requiredDate("day"),
+  time: clockTime,
+  name: requiredText("What it is", 200),
+  description: optionalText(1000),
+  costGbp: money("the cost", 100_000),
+});
+
+export const agencyPriceSchema = z.object({
+  sellPriceGbp: money("your selling price", 1_000_000),
+  showOnProposal: checkbox,
+});
+
+export const proposalConfirmSchema = z.object({
+  acceptTerms: checkbox.refine((v) => v, "Please read and accept the terms to confirm."),
+});

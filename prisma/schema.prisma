@@ -124,6 +124,29 @@ enum AddedBy {
   TEAM
   CLIENT
   AI
+  AGENCY
+}
+
+/// Where an itinerary item came from. PACKAGE items are the health days,
+/// placed by the scheduler and locked for agencies and travellers.
+enum ItemSource {
+  PACKAGE
+  CATALOGUE
+}
+
+/// Sex, kept only to show the indicative test list and pick the package
+/// variant. Never a health detail.
+enum Sex {
+  MALE
+  FEMALE
+}
+
+/// A proposal sent to a traveller by token link (AC4.6, AC4.7).
+enum ProposalStatus {
+  SENT
+  CONFIRMED
+  APPROVED
+  WITHDRAWN
 }
 
 enum FeedSource {
@@ -471,6 +494,10 @@ model Client {
   agencyId       String?
   marketingOptIn Boolean      @default(false)
 
+  // For the indicative test list only (AC4.2). No health details are kept.
+  sex     Sex?
+  ageBand String?
+
   // Portal login: staff set the password and share it with the client.
   // Sessions issued before passwordSetAt are rejected, so resetting the
   // password signs the client out everywhere.
@@ -497,23 +524,35 @@ model Client {
 // ---------------------------------------------------------------------------
 
 model Trip {
-  id         String     @id @default(cuid())
-  clientId   String
-  name       String
-  startDate  DateTime   @db.Date
-  endDate    DateTime   @db.Date
-  travellers Int        @default(1)
-  status     TripStatus @default(PLANNING)
+  id              String           @id @default(cuid())
+  clientId        String
+  name            String
+  startDate       DateTime         @db.Date
+  endDate         DateTime         @db.Date
+  travellers      Int              @default(1)
+  status          TripStatus       @default(PLANNING)
   // Copied from the client (never set from input) so agency lists scope and index on it.
-  agencyId   String?
-  createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @updatedAt
+  agencyId        String?
+  // Flight times as Kerala wall-clock "HH:MM"; flights themselves are a note only.
+  arrivalTime     String?
+  departureTime   String?
+  // Day 1 of the health days, once placed (AC2.4 scheduler).
+  healthStartDate DateTime?        @db.Date
+  // One package variant per traveller (CORE, MALE, FEMALE).
+  packageVariants PackageVariant[] @default([])
+  stayNotes       String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
 
-  client        Client            @relation(fields: [clientId], references: [id], onDelete: Cascade)
-  agency        Agency?           @relation(fields: [agencyId], references: [id], onDelete: Restrict)
+  client        Client               @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  agency        Agency?              @relation(fields: [agencyId], references: [id], onDelete: Restrict)
   itinerary     Itinerary?
   requirements  TripRequirements?
   conversations Conversation[]
+  supplierLines AgencySupplierLine[]
+  quotes        TripQuote[]
+  agencyPrice   AgencyPrice?
+  proposals     Proposal[]
 
   @@index([clientId])
   @@index([status])
@@ -598,19 +637,20 @@ model Itinerary {
 /// component price times its unit for the trip's travellers: recomputed while
 /// planning, frozen at confirm.
 model ItineraryItem {
-  id                String   @id @default(cuid())
+  id                String     @id @default(cuid())
   itineraryId       String
   componentId       String
   branchId          String?
   startsAt          DateTime
   addedBy           AddedBy
-  price             Decimal  @db.Decimal(10, 2)
+  price             Decimal    @db.Decimal(10, 2)
   currency          String
+  source            ItemSource @default(CATALOGUE)
   customTitle       String?
   clientFacingNotes String?
   internalNotes     String?
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
 
   itinerary      Itinerary       @relation(fields: [itineraryId], references: [id], onDelete: Cascade)
   component      Component       @relation(fields: [componentId], references: [id], onDelete: Restrict)
@@ -813,6 +853,7 @@ model Agency {
   clients    Client[]
   trips      Trip[]
   fees       FeeSchedule[]
+  prices     AgencyPrice[]
 
   @@index([status])
 }
@@ -1023,4 +1064,85 @@ model FxRate {
   takenAt DateTime @default(now())
 
   @@index([quote, takenAt])
+}
+
+/// A line the agency books itself with its own supplier (AC4.3): shown in the
+/// plan and the agency's pricing, never invoiced by us.
+model AgencySupplierLine {
+  id          String   @id @default(cuid())
+  tripId      String
+  day         DateTime @db.Date
+  time        String?
+  name        String
+  description String?
+  costGbp     Decimal  @db.Decimal(10, 2)
+  createdAt   DateTime @default(now())
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, day])
+}
+
+/// A frozen price of a trip (AC4.5). A new version supersedes the last; the
+/// one a proposal points at is what the traveller confirmed.
+model TripQuote {
+  id              String           @id @default(cuid())
+  tripId          String
+  version         Int
+  travellers      Int
+  variants        PackageVariant[]
+  partnerCostGbp  Decimal          @db.Decimal(10, 2)
+  feeGbp          Decimal          @db.Decimal(10, 2)
+  addOnsCostGbp   Decimal          @db.Decimal(10, 2)
+  supplierCostGbp Decimal          @db.Decimal(10, 2)
+  // What the agency (or a direct traveller) pays us: partner + fee + add-ons.
+  totalCostGbp    Decimal          @db.Decimal(10, 2)
+  sellPriceGbp    Decimal?         @db.Decimal(10, 2)
+  inrPerGbp       Decimal?         @db.Decimal(12, 4)
+  createdAt       DateTime         @default(now())
+  supersededAt    DateTime?
+
+  trip      Trip       @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  proposals Proposal[]
+
+  @@unique([tripId, version])
+}
+
+/// The agency's selling price for a trip. Agency-only: never shown to the
+/// traveller as a breakdown, and never to anyone else.
+model AgencyPrice {
+  id             String   @id @default(cuid())
+  tripId         String   @unique
+  agencyId       String
+  sellPriceGbp   Decimal  @db.Decimal(10, 2)
+  // Whether the proposal shows this price, or no price at all.
+  showOnProposal Boolean  @default(true)
+  updatedAt      DateTime @updatedAt
+
+  trip   Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  agency Agency @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+
+  @@index([agencyId])
+}
+
+/// A proposal shared by a link the agency sends itself (hashed token only).
+model Proposal {
+  id                     String         @id @default(cuid())
+  tripId                 String
+  quoteId                String
+  status                 ProposalStatus @default(SENT)
+  shareTokenHash         String         @unique
+  expiresAt              DateTime
+  sentAt                 DateTime       @default(now())
+  viewedAt               DateTime?
+  clientConfirmedAt      DateTime?
+  termsVersion           String?
+  approvedAt             DateTime?
+  approvedByAgencyUserId String?
+  approvedByUserId       String?
+
+  trip  Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  quote TripQuote @relation(fields: [quoteId], references: [id], onDelete: Restrict)
+
+  @@index([tripId, status])
 }

@@ -26,6 +26,7 @@ const ADDED_BY: Record<AddedBy, { label: string; tone: BadgeTone }> = {
   TEAM: { label: "Health core", tone: "accent" },
   CLIENT: { label: "Client", tone: "neutral" },
   AI: { label: "Suggested", tone: "info" },
+  AGENCY: { label: "Agency", tone: "neutral" },
 };
 
 export function AddedByBadge({ addedBy }: { addedBy: AddedBy }) {

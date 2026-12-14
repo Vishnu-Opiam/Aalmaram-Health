@@ -33,7 +33,9 @@ export function agencyScope(user: Pick<CurrentAgencyUser, "agency">) {
     endDate: true,
     travellers: true,
     status: true,
+    healthStartDate: true,
     client: { select: { id: true, name: true } },
+    proposals: { where: { status: { not: "WITHDRAWN" } }, orderBy: { sentAt: "desc" }, take: 1, select: { status: true } },
   } as const;
 
   return {

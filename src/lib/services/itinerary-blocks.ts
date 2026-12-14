@@ -13,13 +13,21 @@ import { assertItineraryEditable, assertTransition } from "@/domain/trips/status
  * health core. Every id arrives from the browser, so ownership is re-checked
  * here, in one place.
  */
-export type BlockScope = { kind: "staff" } | { kind: "client"; clientId: string };
+export type BlockScope =
+  | { kind: "staff" }
+  | { kind: "client"; clientId: string }
+  // An agency touches only its own trips, and never the package's health days.
+  | { kind: "agency"; agencyId: string };
 
 type Tx = Prisma.TransactionClient;
 
 export async function loadTripForMutation(tripId: string, scope: BlockScope, db: Tx | typeof prisma = prisma) {
   const trip = await db.trip.findFirst({
-    where: { id: tripId, ...(scope.kind === "client" ? { clientId: scope.clientId } : {}) },
+    where: {
+      id: tripId,
+      ...(scope.kind === "client" ? { clientId: scope.clientId } : {}),
+      ...(scope.kind === "agency" ? { agencyId: scope.agencyId } : {}),
+    },
     select: {
       id: true,
       clientId: true,
@@ -49,6 +57,7 @@ async function resolveComponentAndBranch(componentId: string, branchId: string |
       currency: true,
       priceUnit: true,
       durationMinutes: true,
+      kind: true,
       vendorId: true,
       vendor: {
         select: { status: true, branches: { where: { status: "ACTIVE" }, select: { id: true, vendorId: true } } },
@@ -106,6 +115,10 @@ export async function addBlock(input: {
   const trip = await loadTripForMutation(input.tripId, input.scope, input.db);
   assertItineraryEditable(trip.status, trip.itinerary.confirmedAt);
   const { component, branch } = await resolveComponentAndBranch(input.componentId, input.branchId);
+  // Health-day blocks come only from the package scheduler (agency-trips.ts).
+  if (component.kind === "HEALTH_CHECK" && input.scope.kind !== "staff") {
+    throw forbidden("The health days are placed by the package, not added one by one.");
+  }
   const startsAt = toBlockStart(input.day, input.time);
   assertPlacement(trip, startsAt, component, branch);
 
@@ -126,13 +139,16 @@ export async function addBlock(input: {
 async function loadBlockForMutation(blockId: string, scope: BlockScope) {
   const block = await prisma.itineraryItem.findUnique({
     where: { id: blockId },
-    select: { id: true, addedBy: true, componentId: true, branchId: true, itinerary: { select: { tripId: true } } },
+    select: { id: true, addedBy: true, source: true, componentId: true, branchId: true, itinerary: { select: { tripId: true } } },
   });
   if (!block) throw notFound("That activity");
   const trip = await loadTripForMutation(block.itinerary.tripId, scope);
   assertItineraryEditable(trip.status, trip.itinerary.confirmedAt);
   if (scope.kind === "client" && block.addedBy === "TEAM") {
     throw forbidden("Your health appointments are arranged by your case manager. Please ask them to change these.");
+  }
+  if (scope.kind === "agency" && block.source === "PACKAGE") {
+    throw forbidden("The health days are placed by the package. Change the start day of the health days instead.");
   }
   return { block, trip };
 }

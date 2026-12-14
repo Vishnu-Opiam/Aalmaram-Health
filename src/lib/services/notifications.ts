@@ -178,3 +178,17 @@ export function sendAgencyReturnClientNotice(input: { to: string; agencyName: st
     ].join("\n"),
   });
 }
+
+/** To the agency (or our ops inbox for a direct traveller) when a traveller confirms a proposal. */
+export function sendProposalConfirmedNotice(input: { to: string | null; clientName: string; tripName: string; link: string }) {
+  return notify({
+    to: input.to ?? OPS_INBOX,
+    subject: `${input.clientName} confirmed the proposal`,
+    body: [
+      `${input.clientName} confirmed the proposal for "${input.tripName}".`,
+      "Please review and approve it. Approval locks the plan and the trip moves to payment.",
+      "",
+      `Open the trip: ${input.link}`,
+    ].join("\n"),
+  });
+}

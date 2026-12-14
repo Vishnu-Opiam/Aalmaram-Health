@@ -1,5 +1,5 @@
 import "server-only";
-import type { Prisma } from "@prisma/client";
+import type { ComponentKind, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { PRICE_UNIT_LABELS } from "@/domain/vendors/profile";
 import { toDateInputValue } from "@/domain/shared/dates";
@@ -121,10 +121,14 @@ const builderInclude = {
  */
 export async function loadBuilderTrip(
   tripId: string,
-  viewer: { kind: "staff" } | { kind: "client"; clientId: string },
+  viewer: { kind: "staff" } | { kind: "client"; clientId: string } | { kind: "agency"; agencyId: string },
 ): Promise<BuilderTrip | null> {
   const trip = await prisma.trip.findFirst({
-    where: { id: tripId, ...(viewer.kind === "client" ? { clientId: viewer.clientId } : {}) },
+    where: {
+      id: tripId,
+      ...(viewer.kind === "client" ? { clientId: viewer.clientId } : {}),
+      ...(viewer.kind === "agency" ? { agencyId: viewer.agencyId } : {}),
+    },
     include: builderInclude,
   });
   if (!trip || !trip.itinerary) return null;
@@ -150,7 +154,10 @@ export async function loadBuilderTrip(
       durationMinutes: c.durationMinutes,
       ...blockSpan(item.startsAt, c.durationMinutes),
       addedBy: item.addedBy,
-      canEdit: editable && (viewer.kind === "staff" || item.addedBy !== "TEAM"),
+      // Staff edit anything; the package's health days are locked for everyone else.
+      canEdit:
+        editable &&
+        (viewer.kind === "staff" || (viewer.kind === "agency" ? item.source !== "PACKAGE" : item.addedBy !== "TEAM")),
       price: item.price.toString(),
       currency: item.currency,
       priceUnitLabel: PRICE_UNIT_LABELS[c.priceUnit],
@@ -239,7 +246,8 @@ function toLibraryComponent(comp: Prisma.ComponentGetPayload<{ select: typeof li
 }
 
 /** Everything bookable: active components of active vendors, by module → catalogue. */
-export async function loadLibrary(): Promise<Library> {
+export async function loadLibrary(opts: { excludeKinds?: ComponentKind[] } = {}): Promise<Library> {
+  const where = opts.excludeKinds?.length ? { ...activeComponent, kind: { notIn: opts.excludeKinds } } : activeComponent;
   const modules = await prisma.module.findMany({
     where: { status: "ACTIVE" },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
@@ -252,7 +260,7 @@ export async function loadLibrary(): Promise<Library> {
         select: {
           id: true,
           name: true,
-          components: { where: activeComponent, orderBy: { name: "asc" }, select: libraryComponentSelect },
+          components: { where, orderBy: { name: "asc" }, select: libraryComponentSelect },
         },
       },
     },
