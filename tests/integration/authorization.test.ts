@@ -261,7 +261,7 @@ describe("client portal authorization (integration)", () => {
     });
     await prisma.component.update({ where: { id: componentA.id }, data: { source: "PRIVATE-SOURCE", costStatus: "CONFIRMED" } });
     const partner = await prisma.vendor.create({
-      data: { name: "Partner Without Experiences (demo)", slug: "partner-demo", moduleId: module.id, hqCity: "Kochi", ...internal },
+      data: { name: "Partner Without Experiences (demo)", slug: "partner-demo", moduleId: module.id, hqCity: "Kochi", listingConsentAt: new Date(), ...internal },
     });
     await prisma.vendorPhoto.createMany({
       data: [

@@ -3,7 +3,7 @@
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth/guards";
 import { notFound } from "@/lib/errors";
-import { vendorSchema } from "@/lib/validation/schemas";
+import { vendorListingSchema, vendorSchema } from "@/lib/validation/schemas";
 import {
   parseForm,
   runAction,
@@ -122,5 +122,44 @@ export async function toggleVendorStatusAction(
       next === "ACTIVE" ? "Vendor activated." : "Vendor deactivated.",
       refreshUrl(`/admin/vendors/${vendorId}`),
     );
+  });
+}
+
+/**
+ * Listing consent (pivot rule 7): a vendor is named to travellers and agencies
+ * only once it has agreed. The date of consent is kept; clearing it masks the
+ * vendor again everywhere outside admin on the next page load.
+ */
+export async function setVendorListingAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction("vendor.listing", formData, async () => {
+    const user = await requireUser();
+    const input = parseForm(vendorListingSchema, formData);
+    const vendor = await prisma.vendor.findUnique({
+      where: { id: input.vendorId },
+      select: { id: true, listingConsentAt: true },
+    });
+    if (!vendor) throw notFound("That vendor");
+    const listingConsentAt = input.consent ? (vendor.listingConsentAt ?? new Date()) : null;
+    await prisma.$transaction(async (tx) => {
+      await tx.vendor.update({
+        where: { id: vendor.id },
+        data: { listingConsentAt, publicName: input.publicName },
+      });
+      await logActivity(
+        {
+          action: ACTIVITY_ACTIONS.VENDOR_LISTING_CHANGED,
+          entityType: "Vendor",
+          entityId: vendor.id,
+          actorUserId: user.id,
+          actorLabel: user.name,
+          metadata: { consent: input.consent },
+        },
+        tx,
+      );
+    });
+    return successState("Listing saved.", refreshUrl(`/admin/vendors/${vendor.id}`));
   });
 }

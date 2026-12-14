@@ -9,13 +9,17 @@ import {
   CardHeader,
   DescriptionList,
   EmptyState,
+  Field,
+  Input,
   PageHeader,
   Table,
   Td,
   Th,
   Tr,
 } from "@/components/ui/primitives";
-import { toggleVendorStatusAction } from "../actions";
+import { setVendorListingAction, toggleVendorStatusAction } from "../actions";
+import { ActionForm } from "@/components/ui/action-form";
+import { OPEN_LISTING_MODULES, genericVendorLabel } from "@/domain/vendors/listing";
 import { saveBranchAction, savePractitionerAction } from "../profile-actions";
 import { BranchForm, PractitionerForm } from "../profile-forms";
 import { RecordStatusBadge } from "@/components/admin/status-badges";
@@ -49,6 +53,7 @@ export default async function VendorDetailPage({
         orderBy: [{ status: "asc" }, { name: "asc" }],
         include: { _count: { select: { components: true } } },
       },
+      module: { select: { name: true } },
       components: {
         orderBy: { name: "asc" },
         include: {
@@ -151,6 +156,34 @@ export default async function VendorDetailPage({
           )}
         </Card>
       </div>
+
+      <Card>
+        <CardHeader
+          title="Public listing"
+          description={
+            vendor.module && OPEN_LISTING_MODULES.has(vendor.module.name)
+              ? "A public place: named on the site, to agencies and to travellers without consent."
+              : "Named to travellers and agencies only after the vendor agrees. Until then they see the label below."
+          }
+        />
+        <ActionForm action={setVendorListingAction} submitLabel="Save listing" variant="secondary" className="space-y-4">
+          <input type="hidden" name="vendorId" value={vendor.id} />
+          <label className="flex items-center gap-2 text-sm text-ink-700">
+            <input type="checkbox" name="consent" defaultChecked={vendor.listingConsentAt !== null} className="h-4 w-4 rounded border-sand-300" />
+            The vendor has agreed to be named
+            {vendor.listingConsentAt ? (
+              <span className="text-ink-500">(since {vendor.listingConsentAt.toISOString().slice(0, 10)})</span>
+            ) : null}
+          </label>
+          <Field
+            label="Label when not named"
+            htmlFor="publicName"
+            hint={`Left empty it reads "${genericVendorLabel({ publicName: null, placeType: vendor.placeType, hqCity: vendor.hqCity })}".`}
+          >
+            <Input id="publicName" name="publicName" defaultValue={vendor.publicName ?? ""} maxLength={120} placeholder="For example: Ayurveda centre, Kochi" />
+          </Field>
+        </ActionForm>
+      </Card>
 
       <Card>
         <CardHeader

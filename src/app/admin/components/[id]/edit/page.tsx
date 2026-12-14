@@ -52,6 +52,8 @@ export default async function EditComponentPage({
           price: component.price.toString(),
           currency: component.currency,
           priceUnit: component.priceUnit,
+          kind: component.kind,
+          specialty: component.specialty ?? "",
           durationMinutes: String(component.durationMinutes),
           recoveryTimeMinutes: component.recoveryTimeMinutes?.toString() ?? "",
           practitionerIds: component.practitioners.map((p) => p.practitionerId),

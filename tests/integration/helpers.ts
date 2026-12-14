@@ -17,6 +17,10 @@ export async function resetDatabase() {
     TRUNCATE TABLE
       "ActivityLog",
       "AgencyEnquiry",
+      "HealthCheckPackage",
+      "FeeSchedule",
+      "FxRate",
+      "WeekTemplate",
       "FeedPost",
       "AiRun",
       "ChangeRequest",
@@ -56,7 +60,8 @@ export async function createInventory() {
     data: { moduleId: module.id, name: "Diagnostics", sortOrder: 0 },
   });
   const vendor = await prisma.vendor.create({
-    data: { name: "Test Diagnostics (demo)", slug: "test-diagnostics-demo", hqCity: "Kochi", phone: "+91 000" },
+    // Agreed to be listed, so it is named outside admin (masking has its own tests).
+    data: { name: "Test Diagnostics (demo)", slug: "test-diagnostics-demo", hqCity: "Kochi", phone: "+91 000", listingConsentAt: new Date() },
   });
 
   const component = async (name: string, price: string) =>

@@ -66,13 +66,12 @@ export function ThreePlusFourBar({ totalDays = 7, tone = "night", className }: {
 
 /**
  * The UK price for the same tests, then ours, large and side by side, with the
- * source underneath. Hidden until our price is approved: one number alone would
- * invite a question we cannot answer yet.
+ * source underneath. Hidden until our price and fee are confirmed (see
+ * site-package.ts): one number alone would invite a question we cannot answer yet.
  */
-export function TwoNumbers({ className, tone = "mist" }: { className?: string; tone?: "night" | "mist" }) {
-  const ours = claim("healthCheckPrice");
-  const uk = claim("ukComparisonTotal");
-  if (!ours || !uk) return null;
+export function TwoNumbers({ prices, className, tone = "mist" }: { prices: { ours: string; uk: string } | null; className?: string; tone?: "night" | "mist" }) {
+  if (!prices) return null;
+  const { ours, uk } = prices;
   const muted = tone === "mist" ? "text-mist-muted" : "text-night-muted";
   return (
     <figure data-cue="two-numbers" className={className}>

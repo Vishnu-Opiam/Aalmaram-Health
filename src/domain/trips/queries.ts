@@ -12,9 +12,9 @@ import {
   groupBlocksByDay,
   itineraryTotal,
 } from "./blocks";
-import { actualMix } from "./module-mix";
 import { isItineraryEditable } from "./status";
 import { blockProgress } from "@/domain/bookings/status";
+import { mayNameVendor, placeLookup, vendorDisplayName, vendorPublicSlug } from "@/domain/vendors/listing";
 import type { BranchOption, BuilderTrip, Library, LibraryComponent, Place, PlacePhoto, PlaceRef } from "./builder-view";
 
 const branchLabel = (b: { name: string; city: string }) =>
@@ -33,10 +33,16 @@ const placePhotos = {
 } satisfies Prisma.Vendor$photosArgs;
 
 // Client-safe vendor fields only: never contact, phone, email, notes, website or photo sources.
+// The listing fields decide whether the real name may be shown (domain/vendors/listing.ts).
 const placeVendor = {
   select: {
+    id: true,
     name: true,
     slug: true,
+    listingConsentAt: true,
+    publicName: true,
+    placeType: true,
+    module: { select: { name: true } },
     hqCity: true,
     description: true,
     accreditations: true,
@@ -58,18 +64,23 @@ const photoView = (p: PlacePhoto): PlacePhoto => ({
   credit: p.credit,
 });
 
-const placeRef = (v: PlaceVendor): PlaceRef => ({ slug: v.slug, name: v.name, city: v.hqCity, photos: v.photos.map(photoView) });
+const placeRef = (v: PlaceVendor): PlaceRef => ({
+  slug: vendorPublicSlug(v),
+  name: vendorDisplayName(v),
+  city: v.hqCity,
+  photos: v.photos.map(photoView),
+});
 
 const providerInfo = (v: PlaceVendor) => ({
-  name: v.name,
-  description: v.description,
+  name: vendorDisplayName(v),
+  // A description usually names the vendor, so a masked vendor goes without one.
+  description: mayNameVendor(v) ? v.description : null,
   accreditations: v.accreditations,
   languages: v.languages,
   yearEstablished: v.yearEstablished,
 });
 
 const builderInclude = {
-  requirements: { include: { moduleMix: { include: { module: { select: { name: true } } } } } },
   itinerary: {
     include: {
       items: {
@@ -164,15 +175,6 @@ export async function loadBuilderTrip(
   });
 
   const { total, currency, mixedCurrencies } = itineraryTotal(items);
-  const actual = actualMix(blocks.map((b) => ({ moduleId: b.moduleId, durationMinutes: b.durationMinutes })));
-  const moduleNames = new Map(blocks.map((b) => [b.moduleId, b.moduleName]));
-  const targets = trip.requirements?.moduleMix ?? [];
-  for (const share of targets) moduleNames.set(share.moduleId, share.module.name);
-  const mix = [...moduleNames.entries()].map(([moduleId, moduleName]) => ({
-    moduleName,
-    target: targets.find((t) => t.moduleId === moduleId)?.percent ?? null,
-    actual: actual.find((a) => a.moduleId === moduleId)?.percent ?? 0,
-  }));
 
   return {
     id: trip.id,
@@ -193,7 +195,6 @@ export async function loadBuilderTrip(
       // Strip the server-only helper fields before they cross to the browser.
       blocks: d.blocks.map(({ startsAt: _s, moduleId: _m, ...block }) => block),
     })),
-    mix,
   };
 }
 
@@ -230,7 +231,7 @@ function toLibraryComponent(comp: Prisma.ComponentGetPayload<{ select: typeof li
     priceUnitLabel: PRICE_UNIT_LABELS[comp.priceUnit],
     durationMinutes: comp.durationMinutes,
     moduleName: comp.catalogue.module.name,
-    vendorName: comp.vendor.name,
+    vendorName: vendorDisplayName(comp.vendor),
     provider: providerInfo(comp.vendor),
     place: placeRef(comp.vendor),
     branches: comp.vendor.branches.map((b): BranchOption => ({ id: b.id, label: branchLabel(b) })),
@@ -270,11 +271,9 @@ export async function loadLibrary(): Promise<Library> {
 
 const placeSelect = {
   ...placeVendor.select,
-  placeType: true,
   highlights: true,
   // Public site only; asked for on 18 Nov so clients can read more before choosing.
   website: true,
-  module: { select: { name: true } },
   // Same rule as the library: what a client can add from the place page.
   components: {
     where: { status: "ACTIVE", catalogue: { status: "ACTIVE", module: { status: "ACTIVE" } } },
@@ -293,19 +292,20 @@ function toPlace(v: Prisma.VendorGetPayload<{ select: typeof placeSelect }>): Pl
     (min, e) => (!min || Number(e.price) < Number(min.price) ? e : min),
     null,
   );
+  const named = mayNameVendor(v);
   return {
-    slug: v.slug,
-    name: v.name,
+    slug: vendorPublicSlug(v),
+    name: vendorDisplayName(v),
     module: modules[0] ?? null,
     modules,
     typeLabel: v.placeType,
     city: v.hqCity,
-    description: v.description,
-    highlights: v.highlights,
+    description: named ? v.description : null,
+    highlights: named ? v.highlights : [],
     accreditations: v.accreditations,
     languages: v.languages,
     yearEstablished: v.yearEstablished,
-    website: v.website,
+    website: named ? v.website : null,
     locations: v.branches.map(branchLabel),
     photos: v.photos.map(photoView),
     experiences,
@@ -326,8 +326,14 @@ export async function loadPlaces(): Promise<Place[]> {
   return vendors.map(toPlace);
 }
 
-/** One active place by slug; null when unknown or inactive. */
-export async function loadPlace(slug: string): Promise<Place | null> {
-  const vendor = await prisma.vendor.findFirst({ where: { slug, status: "ACTIVE" }, select: placeSelect });
-  return vendor ? toPlace(vendor) : null;
+/**
+ * One active place by its public slug; null when unknown or inactive. A masked
+ * vendor is reachable only by its opaque slug, never by its real one.
+ */
+export async function loadPlace(publicSlug: string): Promise<Place | null> {
+  const lookup = placeLookup(publicSlug);
+  const vendor = await prisma.vendor.findFirst({ where: { ...lookup, status: "ACTIVE" }, select: placeSelect });
+  if (!vendor) return null;
+  if ("slug" in lookup && !mayNameVendor(vendor)) return null;
+  return toPlace(vendor);
 }

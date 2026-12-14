@@ -4,6 +4,7 @@ import { AppLink as Link } from "@/components/ui/primitives";
 import { usePathname } from "next/navigation";
 import {
   Boxes,
+  HeartPulse,
   Briefcase,
   Building2,
   CalendarRange,
@@ -21,6 +22,7 @@ const NAV = [
   { href: "/admin/clients", label: "Clients", icon: Users },
   { href: "/admin/agency-enquiries", label: "Agency requests", icon: Briefcase },
   { href: "/admin/trips", label: "Trips", icon: CalendarRange },
+  { href: "/admin/health-check", label: "Health check", icon: HeartPulse },
   { href: "/admin/vendors", label: "Vendors", icon: Building2 },
   { href: "/admin/modules", label: "Modules", icon: Layers },
   { href: "/admin/catalogues", label: "Catalogues", icon: Boxes },

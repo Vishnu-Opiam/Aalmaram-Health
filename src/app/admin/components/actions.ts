@@ -69,6 +69,8 @@ function toData(input: ReturnType<typeof parseComponentInput>) {
     price: new Prisma.Decimal(input.price.toFixed(2)),
     currency: input.currency,
     priceUnit: input.priceUnit,
+    kind: input.kind,
+    specialty: input.specialty,
     durationMinutes: input.durationMinutes,
     recoveryTimeMinutes: input.recoveryTimeMinutes,
     costStatus: input.costStatus,

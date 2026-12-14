@@ -138,31 +138,6 @@ function Summary({ trip, big }: { trip: BuilderTrip; big: boolean }) {
             {trip.mixedCurrencies && " · mixed currencies, total is indicative"}
           </p>
         </div>
-        {trip.mix.length > 0 && (
-          <dl className="grid min-w-[220px] gap-1.5" aria-label="Health, wellness and culture mix">
-            {trip.mix.map((row) => (
-              <div key={row.moduleName} className="grid grid-cols-[110px_1fr_auto] items-center gap-2 text-xs">
-                <dt className="truncate text-ink-600">{row.moduleName}</dt>
-                <dd className="relative h-2 rounded-full bg-sand-100">
-                  <span
-                    className="absolute inset-y-0 left-0 rounded-full bg-teal-500"
-                    style={{ width: `${row.actual}%` }}
-                  />
-                  {row.target !== null && (
-                    <span
-                      className="absolute -top-0.5 h-3 w-0.5 bg-brass-500"
-                      style={{ left: `${row.target}%` }}
-                      title={`Target ${row.target}%`}
-                    />
-                  )}
-                </dd>
-                <dd className="tabular-nums text-ink-500">
-                  {row.actual}%{row.target !== null && <span className="text-ink-400"> / {row.target}%</span>}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
       </div>
       {!trip.editable && (
         <p className={cn("mt-3 flex items-center gap-2 text-ink-600", big ? "text-[15px]" : "text-xs")}>

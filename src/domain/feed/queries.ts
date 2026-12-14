@@ -2,6 +2,7 @@ import "server-only";
 import type { FeedSource } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import type { PlacePhoto } from "@/domain/trips/builder-view";
+import { OPEN_LISTING_MODULES } from "@/domain/vendors/listing";
 
 export const FEED_SOURCE_LABELS: Record<FeedSource, string> = {
   VENDOR_INSTAGRAM: "From our providers",
@@ -23,7 +24,15 @@ export type ClientFeedPost = {
 /** The client's feed: visible posts, newest first, client-safe vendor fields only. */
 export async function loadClientFeed(take = 30): Promise<ClientFeedPost[]> {
   const posts = await prisma.feedPost.findMany({
-    where: { hiddenAt: null },
+    // A vendor's own post names it, so only vendors that may be named appear.
+    where: {
+      hiddenAt: null,
+      OR: [
+        { vendorId: null },
+        { vendor: { listingConsentAt: { not: null } } },
+        { vendor: { module: { name: { in: [...OPEN_LISTING_MODULES] } } } },
+      ],
+    },
     orderBy: { publishedAt: "desc" },
     take,
     select: {

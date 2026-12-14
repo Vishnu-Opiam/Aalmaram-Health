@@ -2,20 +2,16 @@ import type { Metadata } from "next";
 import { Band, BookButton, ClosingCta, Faq, frame, PageHero, Points } from "@/components/site/blocks";
 import { BanyanMark, RealFace, TakeHomePack, ThreePlusFourBar, TrustStrip, TwoNumbers } from "@/components/site/cues";
 import { claim } from "@/content/claims";
-import {
-  ESSENTIAL_TESTS,
-  HEALTH_DAYS,
-  HEALTH_QUESTIONS,
-  HOW_TESTS_HAPPEN,
-  OPTIONAL_CONSULTATIONS,
-  SUPPORTING_TESTS,
-  TESTS_BY_AGE_AND_SEX,
-} from "@/content/site/health-check";
+import { HEALTH_QUESTIONS, HOW_TESTS_HAPPEN, OPTIONAL_CONSULTATIONS } from "@/content/site/health-check";
 import { HOME } from "@/content/site/home";
 import { HEALTH_CHECK_PAGE as PAGE } from "@/content/site/pages";
 import { PHOTOS } from "@/content/site/photos";
 import { PACKAGE_NAME } from "@/lib/brand";
+import { loadSitePackage } from "@/lib/services/site-package";
 import { cn } from "@/lib/utils";
+
+// Test tables, timetable and price come from the package (AC2.9), refreshed in the background.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "The Health Check",
@@ -28,9 +24,9 @@ export const metadata: Metadata = {
  * not a clinical style. Must not say it replaces the GP, guarantees anything, or
  * that healthy results rule out every condition.
  */
-export default function HealthCheckPage() {
+export default async function HealthCheckPage() {
   const seriousFindings = claim("seriousFindings");
-  const showPrice = claim("healthCheckPrice") !== null;
+  const pkg = await loadSitePackage();
   return (
     <>
       <PageHero title={PAGE.title} intro={PAGE.intro} photo={PHOTOS.palms} short>
@@ -58,18 +54,18 @@ export default function HealthCheckPage() {
           <TestTable
             title="Essential tests, for everyone"
             head={["Test", "What it tells you"]}
-            rows={ESSENTIAL_TESTS.map((t) => [t.name, t.tells])}
+            rows={pkg.tables.essential}
           />
           <TestTable
             title="Added for your age and sex"
             head={["Test", "Who it is for"]}
-            rows={TESTS_BY_AGE_AND_SEX.map((t) => [t.name, t.forWhom])}
+            rows={pkg.tables.byAgeSex}
             note="Set from a short health questionnaire before you travel. A MediVision doctor approves your final list."
           />
           <TestTable
             title="Supporting tests, included as standard"
             head={["Area", "Tests"]}
-            rows={SUPPORTING_TESTS.map((t) => [t.area, t.tests])}
+            rows={pkg.tables.supporting}
             note={PAGE.extraTests}
             className="lg:col-span-2"
           />
@@ -105,18 +101,22 @@ export default function HealthCheckPage() {
         <p className="mt-6 max-w-[40rem] leading-relaxed text-night-muted">{HOME.week.line}</p>
         <ThreePlusFourBar className="mt-12" />
         <ol className="mt-16 grid gap-12 md:grid-cols-3 md:gap-x-10">
-          {HEALTH_DAYS.map((day) => (
+          {pkg.healthDays.map((day) => (
             <li key={day.day} data-rise>
               <p className="text-[16px] text-night-muted">{day.day}</p>
               <h3 className="site-display mt-2 text-[clamp(1.75rem,1.3rem+1.2vw,2.4rem)] leading-tight">{day.title}</h3>
               <dl className="mt-6 space-y-4">
                 {day.items.map((item) => (
-                  <div key={item.text} className="grid grid-cols-[6rem_minmax(0,1fr)] gap-4">
+                  <div key={item.time + item.text} className="grid grid-cols-[6rem_minmax(0,1fr)] gap-4">
                     <dt className="tabular-nums text-night-muted">{item.time}</dt>
-                    <dd className="leading-relaxed">{item.text}</dd>
+                    <dd className="leading-relaxed">
+                      {item.text}
+                      <span className="block text-[16px] text-night-muted">{item.place}</span>
+                    </dd>
                   </div>
                 ))}
               </dl>
+              <p className="mt-5 text-[16px] leading-relaxed text-night-muted">{day.description}</p>
             </li>
           ))}
         </ol>
@@ -142,10 +142,10 @@ export default function HealthCheckPage() {
       </Band>
 
       {/* Price and the UK comparison, once confirmed. */}
-      {showPrice && (
+      {pkg.prices && (
         <section aria-labelledby="price-title" className={cn(frame, "bg-mist py-28 text-mist-ink md:py-36")}>
           <h2 id="price-title" className="site-head">What it costs</h2>
-          <TwoNumbers className="mt-14" />
+          <TwoNumbers prices={pkg.prices} className="mt-14" />
         </section>
       )}
 
@@ -162,7 +162,7 @@ export default function HealthCheckPage() {
   );
 }
 
-function TestTable({ title, head, rows, note, className }: { title: string; head: [string, string]; rows: string[][]; note?: string; className?: string }) {
+function TestTable({ title, head, rows, note, className }: { title: string; head: [string, string]; rows: [string, string][]; note?: string; className?: string }) {
   return (
     <div className={className}>
       <h3 className="text-[24px] font-medium">{title}</h3>

@@ -7,7 +7,11 @@ import { AT_A_GLANCE } from "@/content/site/health-check";
 import { HOME } from "@/content/site/home";
 import { PHOTOS } from "@/content/site/photos";
 import { FAQ, PLACE_NAMES, RIGHT_FOR_YOU } from "@/content/site/shared";
+import { loadSitePackage } from "@/lib/services/site-package";
 import { cn } from "@/lib/utils";
+
+// The price comes from the package once confirmed (AC2.9), refreshed in the background.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: { absolute: `${HOME.metaTitle} · Aal Care` },
@@ -19,8 +23,8 @@ export const metadata: Metadata = {
  * trust it. Then what's tested, the week, the price, who does what, what you take
  * home, whether it suits you, Kerala, agencies, questions and a person.
  */
-export default function HomePage() {
-  const showPrice = claim("healthCheckPrice") !== null;
+export default async function HomePage() {
+  const { prices } = await loadSitePackage();
   return (
     <>
       {/* Hero: the calm traveller (placeholder: the lake at dawn until our own photograph), the one line, the trust strip. */}
@@ -77,10 +81,10 @@ export default function HomePage() {
       </section>
 
       {/* The two numbers, once our price is confirmed. */}
-      {showPrice && (
+      {prices && (
         <section aria-labelledby="cost-title" className={cn(frame, "py-28 md:py-36")}>
           <h2 id="cost-title" className="site-head">{HOME.twoNumbers.title}</h2>
-          <TwoNumbers tone="night" className="mt-14" />
+          <TwoNumbers prices={prices} tone="night" className="mt-14" />
         </section>
       )}
 

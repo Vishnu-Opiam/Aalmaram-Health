@@ -95,7 +95,6 @@ export type BuilderDay = {
   blocks: BuilderBlock[];
 };
 
-export type MixRow = { moduleName: string; target: number | null; actual: number };
 
 export type BuilderTrip = {
   id: string;
@@ -111,7 +110,6 @@ export type BuilderTrip = {
   mixedCurrencies: boolean;
   blockCount: number;
   days: BuilderDay[];
-  mix: MixRow[];
 };
 
 export type LibraryComponent = {

@@ -189,6 +189,16 @@ export const componentSchema = z.object({
     .length(3, "Use a 3-letter currency code, for example EUR.")
     .default("EUR"),
   priceUnit: z.enum(["PER_PERSON", "FOR_TWO", "PER_GROUP"]).default("PER_PERSON"),
+  // No PROCEDURE: consultations only (pivot rule). Mirrors the ComponentKind enum.
+  kind: z
+    .enum(["EXPERIENCE", "STAY", "TRANSFER", "WELLNESS", "CONSULTATION", "HEALTH_CHECK"], {
+      message: "Choose what kind of component this is. Procedures and treatments cannot be added.",
+    })
+    .default("EXPERIENCE"),
+  specialty: z
+    .enum(["", "HEART", "JOINTS", "DENTAL", "EYES"])
+    .optional()
+    .transform((v) => (v ? v : null)),
   durationMinutes: z.coerce
     .number({ message: "Enter the duration in minutes." })
     .int("Enter whole minutes.")
@@ -202,6 +212,9 @@ export const componentSchema = z.object({
   source: optionalText(500),
   sourceDate: optionalDate,
   status: recordStatus.default("ACTIVE"),
+}).refine((c) => c.kind === "CONSULTATION" || c.specialty === null, {
+  message: "Only a consultation has a specialty.",
+  path: ["specialty"],
 });
 
 // --- client ----------------------------------------------------------------
@@ -470,3 +483,126 @@ export type ComponentInput = z.infer<typeof componentSchema>;
 export type ClientInput = z.infer<typeof clientSchema>;
 export type TalkRequestInput = z.infer<typeof talkRequestSchema>;
 export type AgencyEnquiryInput = z.infer<typeof agencyEnquirySchema>;
+
+// --- health check package (AC2) --------------------------------------------
+
+const checkbox = z
+  .string()
+  .optional()
+  .transform((v) => v === "on" || v === "true");
+
+const money = (label: string, max = 1_000_000) =>
+  z.coerce
+    .number({ message: `Enter ${label}.` })
+    .min(0, `${label[0].toUpperCase()}${label.slice(1)} cannot be negative.`)
+    .max(max, `${label[0].toUpperCase()}${label.slice(1)} looks too high.`);
+
+const optionalMoney = z
+  .string()
+  .trim()
+  .optional()
+  .transform((v) => (v === "" || v === undefined ? null : Number(v)))
+  .refine((v) => v === null || (Number.isFinite(v) && v >= 0 && v <= 1_000_000), "Enter a price of 0 or more.");
+
+
+
+const priceStatus = z.enum(["ASSUMED", "CONFIRMED"]);
+
+export const packageSettingsSchema = z.object({
+  packageId: requiredText("Package"),
+  status: z.enum(["DRAFT", "ACTIVE", "RETIRED"]),
+  summary: requiredText("Summary", 2000),
+  clinicalPartnerVendorId: optionalText(60),
+  approved: checkbox,
+});
+
+export const packagePriceSchema = z.object({
+  packageId: requiredText("Package"),
+  variant: z.enum(["CORE", "MALE", "FEMALE"]),
+  partnerCostGbp: money("the price"),
+  status: priceStatus,
+  effectiveFrom: requiredDate("date the price applies from"),
+  note: optionalText(300),
+});
+
+export const feeSchema = z.object({
+  channel: z.enum(["DIRECT", "AGENCY"]),
+  amountGbp: money("the fee", 100_000),
+  status: priceStatus,
+  effectiveFrom: requiredDate("date the fee applies from"),
+  agencyId: optionalText(60),
+});
+
+export const fxRateSchema = z.object({
+  quote: z.enum(["INR", "EUR", "USD"]),
+  rate: z.coerce.number({ message: "Enter the rate." }).positive("The rate must be above zero.").max(100_000),
+  source: requiredText("Source", 300),
+  takenAt: requiredDate("date of the rate"),
+});
+
+export const packageTestSchema = z.object({
+  testId: requiredText("Test"),
+  plainName: requiredText("Plain name", 120),
+  whatItTellsYou: requiredText("What it tells you", 300),
+  preparation: optionalText(300),
+  typicalMinutes: optionalInt("Typical minutes", 1, 600),
+  needsFasting: checkbox,
+  doctorAdvisedOnly: checkbox,
+  ukPrivatePriceGbp: optionalMoney,
+  ukSourceName: optionalText(200),
+  ukSourceUrl: optionalUrl,
+  partnerPriceInr: optionalMoney,
+  inComparison: checkbox,
+});
+
+export const testRuleSchema = z.object({
+  testId: requiredText("Test"),
+  sex: z.enum(["ANY", "MALE", "FEMALE"]),
+  minAge: optionalInt("Youngest age", 0, 120),
+  maxAge: optionalInt("Oldest age", 0, 120),
+  historyFlag: z
+    .enum(["", "HEAVY_SMOKER", "HIGHER_RISK"])
+    .optional()
+    .transform((v) => (v ? v : null)),
+  note: optionalText(200),
+});
+
+export const healthDaySchema = z.object({
+  id: requiredText("Health day"),
+  title: requiredText("Title", 120),
+  description: requiredText("Description", 600),
+});
+
+export const weekTemplateSchema = z.object({
+  id: optionalText(60),
+  name: requiredText("Name", 120),
+  description: requiredText("Description", 600),
+  totalDays: z.coerce.number().int().min(5, "A sample week has at least 5 days.").max(14, "Keep a sample week to 14 days or fewer."),
+  healthStartDay: z.coerce.number().int().min(2).max(12, "Choose a day from 2 to 12."),
+  status: recordStatus.default("ACTIVE"),
+});
+
+/** Week template day fields: day<n>Title, day<n>Note, day<n>Photo and day<n>c1..c3 (component ids). */
+export function weekDaysFromForm(formData: FormData, totalDays: number) {
+  const text = (k: string) => {
+    const v = formData.get(k);
+    return typeof v === "string" ? v.trim() : "";
+  };
+  const days = [];
+  for (let day = 1; day <= totalDays; day++) {
+    const title = text(`day${day}Title`).slice(0, 120);
+    const note = text(`day${day}Note`).slice(0, 300) || null;
+    const componentIds = [1, 2, 3].map((n) => text(`day${day}c${n}`)).filter(Boolean);
+    // A key into the site's photo library; the site ignores a key it does not know.
+    const photo = text(`day${day}Photo`).slice(0, 40) || null;
+    days.push({ day, title, note, photo, componentIds: [...new Set(componentIds)] });
+  }
+  return days;
+}
+
+/** Whether a vendor may be named outside admin, and what it is called if not. */
+export const vendorListingSchema = z.object({
+  vendorId: requiredText("Vendor"),
+  consent: checkbox,
+  publicName: optionalText(120),
+});

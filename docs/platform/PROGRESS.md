@@ -8,10 +8,11 @@
 ## Current focus
 
 - **Aal Care pivot** (agreed 10 Dec 2026). Plan: `docs/platform/AAL-CARE-PIVOT-PLAN.md`. Sources: `inputs/aal-care/` (local only).
-- Phase: AC1 built on `feat/ac1-site` (the public website, Milestone A: outreach in mid-January 2027); what is left
-  waits on human inputs (Blockers) or the launch checks below. Next: AC2 (health check package data)
-- Branch: `feat/aal-care` (trunk, cut from `feat/real-vendors-11-18` at `51b7b63`); AC1 on `feat/ac1-site`
-- Last updated: 2026-12-11
+- Phase: AC2 built on `feat/ac2-package` (stacked on `feat/ac1-site`): the package as data, editable in admin, read by
+  the site. Next: AC3 (agencies, tenancy, branding)
+- Branch: `feat/aal-care` (trunk, cut from `feat/real-vendors-11-18` at `51b7b63`); AC1 on `feat/ac1-site`; AC2 on
+  `feat/ac2-package`
+- Last updated: 2026-12-14
 
 ## Aal Care pivot (phases AC0 to AC9, ACX; tasks and acceptance criteria in `AAL-CARE-PIVOT-PLAN.md`)
 
@@ -51,8 +52,36 @@ Pre-pivot Phases 5 to 8 and the Website track below are **superseded**: their re
 - [ ] AC1.D `/talk` leads tagged `source = DIRECT`: left for AC3, where the agency/direct source field is added
 - [ ] AC1 launch checks: Lighthouse (mobile), tablet and reduced-motion pass, Brief §8 launch checklist
 
-### AC2 to AC9, ACX
-- [ ] AC2 The package as a product
+### AC2 — The package as a product
+- [x] AC2.1 Schema + migration `health_check_package` (package, tests, rules, test prices, effective-dated package
+  prices and fees, health-day templates, week templates, FX rates; `Component.kind`/`specialty`,
+  `Vendor.listingConsentAt`/`publicName`, `TripRequirements.interests`). Existing components get a kind from their
+  module in the migration. `prisma/seed-package.ts` loads the package document (create-only; also runs on Vercel
+  production builds so production gets the package without demo data)
+- [x] AC2.2 `domain/health-check/eligibility.ts`: indicative list by sex and age (or age band), history tests as "if
+  your doctor advises"; table-driven tests with boundary ages
+- [x] AC2.3 `domain/health-check/pricing.ts`: totals reproduce the document (£2,560 / £2,645 / £2,865;
+  ₹27,473 / ₹28,091 / ₹33,583); FX conversion; price in force by date
+- [x] AC2.4 `domain/health-check/schedule.ts`: never on arrival day; day 3 on departure day only with 5 hours after
+  the consultation; tests for arrival, short trips and departure clashes
+- [x] AC2.5 `/admin/health-check`: prices (new effective-dated rows, ASSUMED / CONFIRMED), fees per channel (agency
+  override), FX rates, tests (`/tests/[id]`: wording, prices with sources, rules), health days, settings; integration
+  tests for the editing flows
+- [~] AC2.6 `Component.kind` without a PROCEDURE value; consultations carry a specialty; schema, form and DB reject a
+  procedure (tested). Deactivating the flagged partners waits on Nivedith's review (Blockers)
+- [x] AC2.7 Listing consent: masked vendors show a generic label and an opaque `p-<id>` slug, lose description,
+  highlights and website, and their feed posts are hidden; consent set on the vendor page (logged). Projection tests
+- [x] AC2.8 Sample weeks in `/admin/health-check/weeks` (health components refused, health days dropped, a photo per
+  day); `/your-week` renders them without prices, falling back to its own two weeks when none are set up
+- [x] AC2.9 Site reads the package through `services/site-package.ts` (cached, 5-minute refresh; falls back to the
+  package document if the database is unreachable): test tables, timetable, and the two numbers only when both the
+  core price and the direct fee are CONFIRMED
+- [~] AC2.10 Module mix retired from the UI (requirements form and builder); `interests` recorded instead.
+  `TripModuleShare` kept read-only. The AI extraction and planner still use the old mix until AC4.7 redrafts them
+  from interests and sample weeks
+- [ ] AC2.11 (Optional) Port P1.5
+
+### AC3 to AC9, ACX
 - [ ] AC3 Agencies: accounts, tenancy, branding
 - [ ] AC4 Agency trip builder and proposals
 - [ ] AC5 Booking and operations engine
@@ -197,6 +226,14 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-14 | Component prices stay in their own currency (EUR for the older inventory, INR for new); quotes convert to GBP with the newest `FxRate` (EUR and INR rows seeded). No mass migration of prices. | Rewriting every price is lossy and irreversible; conversion at quote time is what AC4 needs anyway. |
+| 2026-12-14 | New module "Stays & Transfers" for STAY and TRANSFER components; one `SalesChannel` enum (DIRECT, AGENCY) serves fees now and the client channel in AC3. | Keeps the module list meaning "what kind of thing", and one channel vocabulary. |
+| 2026-12-14 | Listing consent: every module except Heritage & Culture (public places) needs consent to be named. A masked vendor also loses its slug (opaque `p-<id>`), description, highlights and website, and its feed posts are hidden. | Any of those would name the vendor by another route. |
+| 2026-12-14 | Package data is seeded create-only from `package-document.ts` and also on Vercel production builds; staff edits are never overwritten. Health-day components are owned by the clinical partner and named in the template items. | Production needs the package without demo data; re-running a seed must not undo staff work. |
+| 2026-12-14 | Health-day times are read-only in admin (title and description editable); the scheduler owns the times. | The times encode the fasting and scan order agreed with MediVision; free editing would break the rules the scheduler checks. |
+| 2026-12-14 | The site shows the two numbers only when the core package price **and** the direct fee are CONFIRMED in admin; the `healthCheckPrice` claim remains the fallback when the database is unreachable. | One number alone, or an assumed one, must never be public (pivot rule). |
+| 2026-12-14 | `ActionForm` submits through a transition rather than `<form action>`. | React resets action forms after submit; a failed save must keep what staff typed. |
+| 2026-12-14 | AC2.10 done in the UI only; AI extraction and planning still produce and read a module mix until AC4.7 rewrites them around interests and sample weeks. | AC4.7 reworks both prompts anyway; doing it twice would cost two prompt versions and evals. |
 | 2026-12-11 | **Aal Care pivot adopted** as the plan of record (`AAL-CARE-PIVOT-PLAN.md`); work moves to the trunk `feat/aal-care`, cut from `feat/real-vendors-11-18` (the production branch plus the 100 partners), with phase branches `feat/ac<n>-<slug>`. | The newest code; the pivot reuses vendors, trips, builder, AI and portal kit. |
 | 2026-12-11 | The full header menu shows from 1536 px (`2xl`); narrower screens use the Menu button. | Seven items plus My trip and the button wrapped onto two lines at 1280 px. |
 | 2026-12-11 | Why Kerala compares with the NHS Health Check and Bupa's published £929 to £1,199, with links. | Part A cites UK cost without a source; a linked public price is checkable, and our own price stays hidden. |
@@ -290,6 +327,8 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 
 | Raised | Task | Question | Answer |
 | --- | --- | --- | --- |
+| 2026-12-14 | AC2.5, AC2.9 | **Prices:** MediVision's international price per variant and our fee (direct and trade) are seeded as ASSUMED (document: ×2 Indian price; £500 fee). Mark them CONFIRMED in /admin/health-check once agreed; the site shows the two numbers only then. Also: clinical partner approval of the package wording. | |
+| 2026-12-14 | AC2.7 | **Listing consents:** which partners have agreed to be named? Until set on each vendor page, wellness, stay and transfer partners show a generic label. | |
 | 2026-12-11 | AC0, all | **Production branch for Aal Care.** CLAUDE.md said `main` deploys production; since 18 Nov the alpha deploys from `feat/portal-experience`. Which branch will production deploy from, and when does `feat/aal-care` reach it? | |
 | 2026-12-11 | AC0 | **Old branches:** merge, port or close `feat/vendor-draft-from-website` (P1.5), `feat/vendor-bulk-branches`, `feat/site-*`, `feat/portal-ux-redesign`, `feat/public-homepage` and the `claude/*` worktrees? | |
 | 2026-12-11 | AC0.7, AC2.6 | **Vendor scope:** review `vendor-scope-audit.md` (5 procedure or aesthetic providers to deactivate; dental, eye and hospital consultation candidates; 4 Ayurveda entries under Health). | |
@@ -322,6 +361,13 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 ## Session log
 
 Append one short entry per working session: date, branch, tasks touched, test status, next step.
+
+- **2026-12-14 (AC2)** · `feat/ac2-package`. Package as data (migration `health_check_package`), domain eligibility /
+  pricing / scheduler, staff editor at `/admin/health-check` (prices, fees, FX, tests and rules, health days, sample
+  weeks), listing consent and masking, consultations-only `Component.kind`, site reading the package, interests in
+  place of the module mix. Typecheck, 24 test files / 232 tests and build pass; checked in the browser as the demo admin
+  (editor, error state, site tables and timetable, `/your-week` at 375 px). Lint not configured (pre-existing). Not
+  run: e2e (golden path updated for interests). Next: AC3.
 
 - **2026-12-11 (AC1)** · `feat/ac1-site`. Public site rebuilt for Aal Care: new content layer, cue components, eight
   pages, Become a partner with `AgencyEnquiry` (migration `agency_enquiry`) and an admin list, privacy and terms

@@ -38,10 +38,6 @@ export async function seedClientsAndTrips(prisma: PrismaClient, ctx: Ctx) {
       })
     : { id: ctx.adminId };
 
-  const modules = Object.fromEntries(
-    (await prisma.module.findMany({ select: { id: true, name: true } })).map((m) => [m.name, m.id]),
-  );
-
   // Demo clients sign in with the demo password (development only; content-only seeds get no login).
   const login = ctx.passwordHash ? { passwordHash: ctx.passwordHash, passwordSetAt: new Date() } : {};
 
@@ -101,19 +97,13 @@ export async function seedClientsAndTrips(prisma: PrismaClient, ctx: Ctx) {
       requirements: {
         create: {
           summary:
-            "A preventive check-up before turning fifty (bloodwork, imaging, a physician to go through results in English), wrapped in a slow trip with Kathakali, the backwaters and some wellness.",
+            "A thorough health check with results explained in English, wrapped in a slow trip with Kathakali, the backwaters and some Ayurveda.",
           budgetAmount: "3000.00",
           budgetCurrency: "EUR",
           pace: "RELAXED",
           mustHaves: ["Kathakali", "Backwaters", "English-speaking doctor"],
           avoid: ["Early starts every day"],
-          moduleMix: {
-            create: [
-              { moduleId: modules["Health & Medical"], percent: 40 },
-              { moduleId: modules["Wellness & Spa"], percent: 30 },
-              { moduleId: modules["Heritage & Culture"], percent: 30 },
-            ],
-          },
+          interests: ["culture", "ayurveda", "backwaters"],
         },
       },
       conversations: {
@@ -168,6 +158,7 @@ export async function seedClientsAndTrips(prisma: PrismaClient, ctx: Ctx) {
           summary: "Cardiac screening for one traveller, then backwaters and food for both.",
           pace: "BALANCED",
           mustHaves: ["Backwaters", "Seafood"],
+          interests: ["backwaters", "food"],
         },
       },
     },

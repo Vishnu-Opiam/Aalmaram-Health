@@ -1,5 +1,6 @@
 "use server";
 
+import { vendorDisplayName } from "@/domain/vendors/listing";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth/guards";
@@ -17,7 +18,7 @@ import {
   tripSchema,
 } from "@/lib/validation/schemas";
 import { parseDateInput } from "@/domain/shared/dates";
-import { moduleMixProblems, type ModuleShare } from "@/domain/trips/module-mix";
+import { cleanInterests } from "@/domain/trips/interests";
 import { assertTransition } from "@/domain/trips/status";
 import { formatTime, groupBlocksByDay } from "@/domain/trips/blocks";
 import { defaultReportTitle, generateReportContent } from "@/domain/reports/generate";
@@ -169,20 +170,6 @@ export async function saveItineraryNotesAction(
 // Requirements & conversations
 // ---------------------------------------------------------------------------
 
-/** Module-mix inputs arrive as `mix.<moduleId>`; all blank means "no mix yet". */
-async function parseModuleMix(formData: FormData): Promise<ModuleShare[]> {
-  const entries = [...formData.entries()].filter(([key]) => key.startsWith("mix."));
-  if (entries.every(([, value]) => String(value).trim() === "")) return [];
-  const modules = await prisma.module.findMany({ select: { id: true } });
-  const known = new Set(modules.map((m) => m.id));
-  const shares = entries
-    .map(([key, value]) => ({ moduleId: key.slice(4), percent: Number(String(value).trim() || "0") }))
-    .filter((s) => known.has(s.moduleId));
-  const problems = moduleMixProblems(shares);
-  if (problems.length > 0) throw validation(problems[0], { moduleMix: problems });
-  return shares.filter((s) => s.percent > 0);
-}
-
 export async function saveRequirementsAction(
   tripId: string,
   _prev: FormState,
@@ -191,7 +178,7 @@ export async function saveRequirementsAction(
   return runAction("trip.requirements", formData, async () => {
     const user = await requireUser();
     const input = parseForm(requirementsSchema, formData);
-    const mix = await parseModuleMix(formData);
+    const interests = cleanInterests(formData.getAll("interests"));
     const trip = await loadTripForMutation(tripId, STAFF);
 
     const data = {
@@ -201,6 +188,7 @@ export async function saveRequirementsAction(
       pace: input.pace,
       mustHaves: input.mustHaves,
       avoid: input.avoid,
+      interests,
     };
 
     await prisma.$transaction(async (tx) => {
@@ -209,12 +197,7 @@ export async function saveRequirementsAction(
         create: { tripId: trip.id, ...data },
         update: data,
       });
-      await tx.tripModuleShare.deleteMany({ where: { requirementsId: requirements.id } });
-      if (mix.length > 0) {
-        await tx.tripModuleShare.createMany({
-          data: mix.map((share) => ({ requirementsId: requirements.id, ...share })),
-        });
-      }
+      // The module mix (TripModuleShare) is retired: kept read-only until it is dropped.
       await logActivity(
         {
           action: ACTIVITY_ACTIONS.TRIP_REQUIREMENTS_UPDATED,
@@ -223,7 +206,7 @@ export async function saveRequirementsAction(
           actorUserId: user.id,
           actorLabel: user.name,
           // Counts only: requirement text is client data and stays out of the audit log.
-          metadata: { modules: mix.length, mustHaves: input.mustHaves.length, avoid: input.avoid.length },
+          metadata: { interests: interests.length, mustHaves: input.mustHaves.length, avoid: input.avoid.length },
         },
         tx,
       );
@@ -393,7 +376,7 @@ export async function generateReportAction(_prev: FormState, formData: FormData)
                 branch: { select: { name: true, city: true } },
                 component: {
                   include: {
-                    vendor: { select: { name: true, hqCity: true } },
+                    vendor: { select: { id: true, name: true, slug: true, hqCity: true, listingConsentAt: true, publicName: true, placeType: true, module: { select: { name: true } } } },
                     catalogue: { select: { name: true, module: { select: { name: true } } } },
                   },
                 },
@@ -414,7 +397,8 @@ export async function generateReportAction(_prev: FormState, formData: FormData)
         title: `${formatTime(item.startsAt)} · ${item.customTitle?.trim() || item.component.name}`,
         moduleName: item.component.catalogue.module.name,
         catalogueName: item.component.catalogue.name,
-        vendorName: item.component.vendor.name,
+        // The report is shared with the client: names follow the listing-consent rule.
+        vendorName: vendorDisplayName(item.component.vendor),
         vendorLocation: item.branch ? `${item.branch.name}, ${item.branch.city}` : item.component.vendor.hqCity,
         clientFacingDescription: item.component.clientFacingDescription,
         whatsIncluded: item.component.whatsIncluded,

@@ -92,16 +92,14 @@ test("golden path: trip → health core → client builds → confirm", async ({
     tripUrl = page.url();
   });
 
-  await test.step("admin records requirements with a 40/30/30 mix", async () => {
+  await test.step("admin records requirements and interests", async () => {
     await page.getByLabel("Summary").fill("A preventive check-up, then a slow week of culture and rest.");
-    const mix = page.locator('input[name^="mix."]');
-    await mix.nth(0).fill("40");
-    await mix.nth(1).fill("30");
-    await mix.nth(2).fill("20");
-    await expect(page.getByText("must be 100%")).toBeVisible();
-    await mix.nth(2).fill("30");
+    await expect(page.locator('input[name^="mix."]')).toHaveCount(0);
+    await page.getByLabel("History").check();
+    await page.getByLabel("Backwaters").check();
     await clickAndSettle(page, page.getByRole("button", { name: "Save requirements" }));
-    await expect(page.locator('input[name^="mix."]').nth(0)).toHaveValue("40");
+    await expect(page.getByLabel("History")).toBeChecked();
+    await expect(page.getByLabel("Backwaters")).toBeChecked();
   });
 
   await test.step("admin places the health core at a chosen branch", async () => {

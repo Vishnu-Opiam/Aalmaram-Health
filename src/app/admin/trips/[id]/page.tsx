@@ -50,23 +50,18 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
   await requireUserPage("/admin/trips");
   const { id } = await params;
 
-  const [trip, builder, library, modules] = await Promise.all([
+  const [trip, builder, library] = await Promise.all([
     prisma.trip.findUnique({
       where: { id },
       include: {
         client: { select: { id: true, name: true, relationshipManager: { select: { name: true } } } },
-        requirements: { include: { moduleMix: true } },
+        requirements: true,
         conversations: { orderBy: { occurredAt: "desc" }, include: { createdBy: { select: { name: true } } } },
         itinerary: { select: { adminNotes: true, clientNotes: true, report: { select: { status: true } } } },
       },
     }),
     loadBuilderTrip(id, { kind: "staff" }),
     loadLibrary(),
-    prisma.module.findMany({
-      where: { status: "ACTIVE" },
-      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-      select: { id: true, name: true },
-    }),
   ]);
   if (!trip || !builder) nextNotFound();
 
@@ -185,7 +180,6 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
               )}
               <RequirementsForm
                 action={saveRequirementsAction.bind(null, trip.id)}
-                modules={modules}
                 initial={{
                   summary: requirements?.summary ?? "",
                   budgetAmount: requirements?.budgetAmount?.toString() ?? "",
@@ -193,7 +187,7 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
                   pace: requirements?.pace ?? "",
                   mustHaves: requirements?.mustHaves.join("\n") ?? "",
                   avoid: requirements?.avoid.join("\n") ?? "",
-                  mix: Object.fromEntries((requirements?.moduleMix ?? []).map((s) => [s.moduleId, String(s.percent)])),
+                  interests: requirements?.interests ?? [],
                 }}
               />
             </div>

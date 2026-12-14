@@ -13,6 +13,8 @@ import bcrypt from "bcryptjs";
 import { EXTRA_CATALOGUES, seedInventory } from "./seed-inventory";
 import { seedClientsAndTrips } from "./seed-trips";
 import { seedFeed } from "./seed-feed";
+import { seedPackage } from "./seed-package";
+import { seedWeekTemplates } from "./seed-weeks";
 
 const prisma = new PrismaClient();
 
@@ -74,7 +76,7 @@ async function main() {
       name: "Health & Medical",
       sortOrder: 0,
       description:
-        "Diagnostics, consultations and clinical procedures delivered by accredited Kerala providers.",
+        "The health check and optional consultations with accredited Kerala providers. Consultations only, never procedures.",
     },
     {
       name: "Wellness & Spa",
@@ -87,6 +89,11 @@ async function main() {
       sortOrder: 2,
       description:
         "Kerala's performing arts, cuisine, backwaters and craft traditions.",
+    },
+    {
+      name: "Stays & Transfers",
+      sortOrder: 3,
+      description: "Where travellers sleep and how they get around: hotels, homestays, airport transfers and cars.",
     },
   ];
 
@@ -139,6 +146,9 @@ async function main() {
   // ------------------------------------------- vendors and components
   const inventory = await seedInventory(prisma, catalogues, daysFromToday(-30));
   console.log(`  vendors: ${inventory.vendorCount}, components: ${inventory.componentCount}`);
+
+  await seedPackage(prisma, { log: console.log });
+  await seedWeekTemplates(prisma);
 
   await seedFeed(prisma);
 
