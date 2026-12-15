@@ -136,6 +136,7 @@ All seeded vendors, practitioners, components, clients and feed posts are
 | `npm run typecheck`  | TypeScript, no emit                                  |
 | `npm test`           | Unit + integration (Vitest) — truncates the dev DB   |
 | `npm run test:e2e`   | End-to-end (Playwright) on its own `aalmaram_e2e` DB |
+| `npm run db:restore-check` | Read-only check of a (restored) database      |
 
 ---
 
@@ -260,7 +261,22 @@ never changes; booking starts once the deposit is recorded.
 - **Privacy** — transcripts, summaries and requirements are staff-only, redacted
   from logs and never stored in `AiRun`. Personal details are removed before text
   goes to a model. `/admin` and `/trip` responses are `no-store`.
-- No compliance claims are made; consent and retention are open items (PLAN.md X.2).
+- **Export and erasure (ACX.3)** — client page → Privacy: staff download a
+  client's data as JSON; admins erase it (anonymised in place; invoices and
+  payments kept), refused while a trip is being paid for, booked or travelled.
+  The daily run erases stale website leads and old agency enquiries. What each
+  table holds: `docs/platform/data-inventory.md`.
+- **AI review gate (ACX.8)** — a direct traveller cannot confirm until staff
+  approve the assistant's suggestions on the trip page.
+- **Rate limits** are shared across instances (Postgres, `RateLimitBucket`). The
+  public site sets no cookies; only the three sign-in sessions exist.
+- **Delivery log** — every email writes a `NotificationLog` row (kind, status,
+  hashed recipient; no address or words). Unhandled server errors are logged by
+  `src/instrumentation.ts` with the route pattern only.
+- **Restore** — `docs/platform/restore-runbook.md`; `npm run db:restore-check`
+  reads a restored database and prints what it holds.
+- No compliance claims are made; retention periods and what erasure keeps are
+  open questions for a lawyer (PROGRESS.md → Blockers).
 
 ---
 
