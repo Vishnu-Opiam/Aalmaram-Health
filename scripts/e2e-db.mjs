@@ -9,6 +9,7 @@
  * accepts its first request.
  */
 import { execSync } from "node:child_process";
+import { rmSync } from "node:fs";
 import { PrismaClient } from "@prisma/client";
 import { config } from "dotenv";
 
@@ -55,7 +56,7 @@ try {
     TRUNCATE TABLE
       "ActivityLog", "FeedPost", "AiRun", "ChangeRequest", "Report", "ItineraryItem",
       "Itinerary", "Client", "Component", "Catalogue", "Module",
-      "Vendor", "User"
+      "Vendor", "User", "StandardSummary", "RateLimitBucket", "NotificationLog"
     RESTART IDENTITY CASCADE
   `);
 } finally {
@@ -64,4 +65,6 @@ try {
 
 console.log("[e2e] seeding…");
 execSync("npx tsx prisma/seed.ts", { env, stdio: "inherit" });
+// Cached reads (unstable_cache) outlive `next build` and would show the last run's data.
+rmSync(".next/cache/fetch-cache", { recursive: true, force: true });
 console.log(`[e2e] ready (${E2E_DATABASE})`);

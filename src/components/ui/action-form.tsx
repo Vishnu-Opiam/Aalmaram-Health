@@ -43,6 +43,8 @@ export function ActionForm({
   return (
     <form
       className={cn("space-y-4", className)}
+      // A click before hydration submits natively: POST keeps the fields out of the URL and logs.
+      method="post"
       noValidate
       aria-busy={pending}
       onSubmit={(event) => {

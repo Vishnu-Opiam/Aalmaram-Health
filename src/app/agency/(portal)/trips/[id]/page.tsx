@@ -33,6 +33,8 @@ import { requireAgencyPage } from "@/lib/auth/guards";
 import { prisma } from "@/lib/db";
 import { liveQuote } from "@/lib/services/agency-trips";
 import { loadAgencyTripOps } from "@/lib/services/operations";
+import { agencyTripComplaints } from "@/lib/services/complaints";
+import { COMPLAINT_SOURCE_LABELS, COMPLAINT_STATUS_LABELS } from "@/domain/trips/complaints";
 import { AutoRefresh } from "@/components/agency/auto-refresh";
 import { healthDaysOf, loadPackage } from "@/lib/services/health-check-package";
 import {
@@ -81,13 +83,14 @@ export default async function AgencyTripPage({ params }: { params: Promise<{ id:
   });
   if (!trip || !trip.itinerary) notFound();
 
-  const [builder, library, quote, pkg, ops] = await Promise.all([
+  const [builder, library, quote, pkg, ops, complaints] = await Promise.all([
     loadBuilderTrip(trip.id, { kind: "agency", agencyId }),
     // Health-day blocks come from the package, never from the catalogue.
     loadLibrary({ excludeKinds: ["HEALTH_CHECK"] }),
     liveQuote(trip.id, { kind: "agency", user }),
     loadPackage(),
     loadAgencyTripOps(trip.id, agencyId),
+    agencyTripComplaints(trip.id, agencyId),
   ]);
   if (!builder || !ops) notFound();
   const live = trip.status !== "PLANNING" && trip.status !== "CANCELLED";
@@ -229,6 +232,30 @@ export default async function AgencyTripPage({ params }: { params: Promise<{ id:
               )}
             </div>
           </div>
+        </Card>
+      )}
+
+      {complaints.length > 0 && (
+        <Card id="complaints" className="scroll-mt-6">
+          <CardHeader title="Complaints" description="Who at Aal Care owns each one, and when we respond by." />
+          <ul aria-label="Complaints" className="divide-y divide-sand-200 text-sm">
+            {complaints.map((c) => (
+              <li key={c.id} className="space-y-1.5 px-5 py-3">
+                <p className="flex flex-wrap items-center justify-between gap-2">
+                  <span>
+                    <span className="font-medium">{COMPLAINT_SOURCE_LABELS[c.raisedBy]}</span>
+                    <span className="text-ink-500">
+                      {" "}
+                      · {c.ownerName} · respond by {formatLongDate(c.responseDueOn)}
+                    </span>
+                  </span>
+                  <Badge tone={c.status === "CLOSED" ? "success" : c.status === "RESPONDED" ? "info" : "warning"}>{COMPLAINT_STATUS_LABELS[c.status]}</Badge>
+                </p>
+                <p className="text-ink-700">{c.summary}</p>
+                {c.response && <p className="text-ink-600">Our response: {c.response}</p>}
+              </li>
+            ))}
+          </ul>
         </Card>
       )}
 

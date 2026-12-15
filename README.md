@@ -33,7 +33,12 @@ A public homepage and two interfaces over one data model:
   logistics only: the agency sees one fixed line, and a referral to MediVision
   carries no note. **Feedback** (`/admin/feedback`) approves consented quotes for
   the homepage; **Reports** (`/admin/reports`) shows trips, conversion, fee
-  revenue and on-time bookings by channel.
+  revenue and on-time bookings by channel. **Standards** (`/admin/standards`,
+  AC9) publishes summaries of the written procedures and shows whether every
+  bookable provider is checked in person; vendors record vetting visits on
+  their page, and a vendor without a current one cannot be added to a trip.
+  Trips carry **complaints** (owner, respond-by date, response) and, staff only,
+  a two-step serious-findings checklist with no clinical detail.
 - **Traveller portal** (`/trip`) — designed for older travellers (reasoning and
   stress test in [`docs/platform/portal-ux.md`](docs/platform/portal-ux.md)).
   Travellers sign in with their email and a password staff set for them. The
@@ -56,7 +61,8 @@ A public homepage and two interfaces over one data model:
   agency or the team.
 
 Agencies (`/agency`) see each trip's booking progress, their Aal Care contact
-and a timeline, refreshed every minute, and after the trip a summary
+and a timeline, refreshed every minute, the complaints on their trips with our
+response, our published standards, and after the trip a summary
 (`/agency/trips/<id>/summary`, also as PDF) with no medical content.
 
 ---
@@ -130,6 +136,7 @@ All seeded vendors, practitioners, components, clients and feed posts are
 | `npm run typecheck`  | TypeScript, no emit                                  |
 | `npm test`           | Unit + integration (Vitest) — truncates the dev DB   |
 | `npm run test:e2e`   | End-to-end (Playwright) on its own `aalmaram_e2e` DB |
+| `npm run db:restore-check` | Read-only check of a (restored) database      |
 
 ---
 
@@ -254,7 +261,22 @@ never changes; booking starts once the deposit is recorded.
 - **Privacy** — transcripts, summaries and requirements are staff-only, redacted
   from logs and never stored in `AiRun`. Personal details are removed before text
   goes to a model. `/admin` and `/trip` responses are `no-store`.
-- No compliance claims are made; consent and retention are open items (PLAN.md X.2).
+- **Export and erasure (ACX.3)** — client page → Privacy: staff download a
+  client's data as JSON; admins erase it (anonymised in place; invoices and
+  payments kept), refused while a trip is being paid for, booked or travelled.
+  The daily run erases stale website leads and old agency enquiries. What each
+  table holds: `docs/platform/data-inventory.md`.
+- **AI review gate (ACX.8)** — a direct traveller cannot confirm until staff
+  approve the assistant's suggestions on the trip page.
+- **Rate limits** are shared across instances (Postgres, `RateLimitBucket`). The
+  public site sets no cookies; only the three sign-in sessions exist.
+- **Delivery log** — every email writes a `NotificationLog` row (kind, status,
+  hashed recipient; no address or words). Unhandled server errors are logged by
+  `src/instrumentation.ts` with the route pattern only.
+- **Restore** — `docs/platform/restore-runbook.md`; `npm run db:restore-check`
+  reads a restored database and prints what it holds.
+- No compliance claims are made; retention periods and what erasure keeps are
+  open questions for a lawyer (PROGRESS.md → Blockers).
 
 ---
 

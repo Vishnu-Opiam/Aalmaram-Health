@@ -1,4 +1,7 @@
 import "server-only";
+import { env } from "@/lib/env";
+import { sendSuggestionsApprovedNotice } from "@/lib/services/notifications";
+import { aiItemsAwaitingReview } from "@/domain/itineraries/ai-review";
 import { prisma } from "@/lib/db";
 import { conflict } from "@/lib/errors";
 import { generateStructured } from "@/lib/ai";
@@ -27,7 +30,8 @@ import { isMedicalQuestion, MEDICAL_DEFLECTION, safeText } from "@/domain/ai/saf
 import { normaliseMix } from "@/domain/trips/module-mix";
 import { blockDay, blockPrice, toBlockStart } from "@/domain/trips/blocks";
 import { assertItineraryEditable } from "@/domain/trips/status";
-import { addDays, daysBetweenInclusive, formatDateRange, toDateInputValue } from "@/domain/shared/dates";
+import { addDays, daysBetweenInclusive, formatDateRange, keralaDay, toDateInputValue } from "@/domain/shared/dates";
+import { currentVettingWhere } from "@/domain/vendors/vetting";
 import { addBlock, assertTravellerMayEdit, loadTripForMutation, type BlockScope } from "./itinerary-blocks";
 
 /**
@@ -70,7 +74,8 @@ async function loadPlanningContext(tripId: string, scope: BlockScope) {
       },
     }),
     prisma.component.findMany({
-      where: { status: "ACTIVE", vendor: { status: "ACTIVE" }, catalogue: { status: "ACTIVE", module: { status: "ACTIVE" } } },
+      // Only providers checked in person (AC9.1): the AI never suggests what could not be added.
+      where: { status: "ACTIVE", vendor: { status: "ACTIVE", vettings: { some: currentVettingWhere(keralaDay(new Date())) } }, catalogue: { status: "ACTIVE", module: { status: "ACTIVE" } } },
       select: {
         id: true,
         name: true,
@@ -309,6 +314,23 @@ export async function draftAgencyWeek(tripId: string, agencyId: string) {
   let picks = validatePicks(data.picks, input);
   if (picks.length === 0) picks = validatePicks(proposal, input);
   return writeAiPicks(ctx, picks);
+}
+
+/**
+ * ACX.8: a person has checked the AI's suggestions on a direct trip, so the traveller may confirm.
+ * The items stay the AI's (the traveller can still move or remove them); only the approval time moves.
+ */
+export async function approveAiSuggestions(tripId: string) {
+  const trip = await loadTripForMutation(tripId, { kind: "staff" });
+  if (trip.agencyId) throw conflict("The agency approves suggestions on its own trips.");
+  assertItineraryEditable(trip.status, trip.itinerary.confirmedAt);
+  const ai = await prisma.itineraryItem.findMany({ where: { itineraryId: trip.itinerary.id, addedBy: "AI" }, select: { addedBy: true, createdAt: true } });
+  const pending = aiItemsAwaitingReview(ai, trip.itinerary.aiReviewedAt);
+  if (pending === 0) throw conflict("There are no new suggestions to approve.");
+  await prisma.itinerary.update({ where: { id: trip.itinerary.id }, data: { aiReviewedAt: new Date() } });
+  const client = await prisma.client.findUniqueOrThrow({ where: { id: trip.clientId }, select: { email: true } });
+  await sendSuggestionsApprovedNotice({ to: client.email, tripName: trip.name, link: `${env().APP_URL.replace(/\/$/, "")}/trip/itinerary?trip=${trip.id}` });
+  return { trip, approved: pending };
 }
 
 /** The agency keeps every remaining suggestion in one action: they become its own items. */

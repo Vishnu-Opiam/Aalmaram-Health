@@ -10,10 +10,10 @@
 - **Aal Care pivot** (agreed 10 Dec 2026). Plan: `docs/platform/AAL-CARE-PIVOT-PLAN.md`. Sources: `inputs/aal-care/` (local only).
 - Phase: AC2 to AC6 built on `feat/ac2-package` (stacked on `feat/ac1-site`): the package as data; agencies as
   tenants with their own portal at `/agency`; agency trips, pricing and proposals; booking and operations; invoices
-  and payments; the traveller portal rework (AC7); during and after the trip (AC8). Next: AC9 (standards and
-  vetting surfaces)
-- Branch: `feat/aal-care` (trunk, cut from `feat/real-vendors-11-18` at `51b7b63`); AC1 on `feat/ac1-site`; AC2 on
-  `feat/ac2-package`
+  and payments; the traveller portal rework (AC7); during and after the trip (AC8). AC9 (standards and vetting)
+  on `feat/ac9-standards`, stacked on `feat/ac2-package`. Next: ACX (hardening)
+- Branch: `feat/aal-care` (trunk, cut from `feat/real-vendors-11-18` at `51b7b63`); AC1 on `feat/ac1-site`; AC2 to AC8
+  on `feat/ac2-package` (PR #18); AC9 on `feat/ac9-standards`
 - Last updated: 2026-12-15
 
 ## Aal Care pivot (phases AC0 to AC9, ACX; tasks and acceptance criteria in `AAL-CARE-PIVOT-PLAN.md`)
@@ -209,13 +209,55 @@ Pre-pivot Phases 5 to 8 and the Website track below are **superseded**: their re
 - [x] AC8.7 `/admin/reports`: trips by channel and stage, proposal → approved, fee revenue (issued less credit
   notes, void left out), bookings confirmed on time, health days placed and placed again
 
-### AC9, ACX
-- [ ] AC9 Standards and vetting surfaces
-- [ ] ACX Hardening (scheduled into the phases above)
+### AC9 Standards and vetting surfaces
+- [x] AC9.1 `VendorVetting` (visit date, who, licence checked, licence reference and notes internal, insurance seen,
+  next review). Recorded on the vendor page (`#vetting`); the vendor list has a Vetting column. A vendor is checked
+  while its latest record has the licence checked and the review date has not passed. Unchecked vendors' items cannot
+  be added to a trip (staff builder, traveller, agency health days) and drop out of the library, Explore and the AI
+  planner; items already on a trip stay
+- [x] AC9.2 The trust strip's "Licensed providers, checked in person" turns on when every active vendor with an active
+  item is checked (or when the claim is approved in `claims.ts`); `/admin/standards` says whether it shows and who is
+  missing
+- [x] AC9.3 `StandardSummary` for the six procedures, edited and published at `/admin/standards`; shown on Is it
+  safe?, For travel agencies and the agency's package page once published. Saving refuses medical and compliance claims
+- [x] AC9.4 Serious-findings checklist on the admin trip page (in progress or completed trips): referral letter given,
+  agency informed (agency trips only). Two yes/no answers and no text; staff only
+- [x] AC9.5 Complaints on the admin trip page: who raised it, owner, respond-by date (5 days by default), status
+  OPEN → RESPONDED → CLOSED with a response. Health wording refused. Ops lists open ones (overdue first); the agency
+  sees its own trips' complaints, owner, date and our response
 
-## Pre-pivot phases (history)
-
-## Phase 0 — Foundations
+### ACX Hardening
+- [x] ACX.2 Security: rate limits now live in Postgres (`RateLimitBucket`, one atomic upsert, hashed keys, purged by
+  the daily run), shared by every instance. GitHub Actions `CI` runs typecheck plus unit and integration tests
+  (the cross-tenant suite included) against a throwaway Postgres on every push and PR. `npm audit fix`: Next
+  15.5.29 (image-optimiser RCE and cache poisoning), cross-spawn, sharp, source-map-js; Zod 4.6.7 forced for nested
+  copies. Secrets sweep of tracked files and history: clean. CSRF and sessions reviewed (Decisions)
+- [x] ACX.6 Pagination (50 a page, `?page=`, filters kept) on admin clients, trips, components, billing and feedback,
+  and the agency's trips, travellers and billing. Invoices and feedback were silently capped at 200 before. Ops,
+  modules, catalogues, vendors, agencies and enquiries stay unpaged (bounded by live work or small)
+- [x] ACX.3 Privacy engineering: `docs/platform/data-inventory.md` (what each table holds, who sees it, what happens
+  to it). Client page → Privacy: "Download their data" (JSON, any staff) and "Erase personal data" (admins, with
+  confirmation; refused while a trip is being paid for, booked or travelled). The daily run erases website leads with
+  no trip and drops agency enquiries that never became an agency, 24 months after the last change (holding period).
+  Logger redaction now covers contact details and the AC5 to AC9 free text. Mechanics only: no compliance claim
+- [x] ACX.8 Staff review gate for AI drafts: on a direct trip the traveller cannot confirm while an AI-suggested
+  activity is newer than the last staff approval (`Itinerary.aiReviewedAt`). The trip page shows "AI suggestions need
+  your check" with "Approve suggestions"; approving emails the traveller ("Ready to confirm"). Agency trips keep the
+  agency's own approval (AC7). Golden-path e2e now includes the approval
+- [~] ACX.1 Real email: every send now writes a `NotificationLog` row (message kind, transport, SENT/FAILED, SHA-256
+  of the recipient; no address or words), kept 24 months. The provider, per-brand templates and bounce handling wait
+  for the provider choice (Blockers); `EMAIL_TRANSPORT` stays `log`
+- [~] ACX.4 Observability: logs were already structured JSON with redaction; `src/instrumentation.ts` now logs every
+  unhandled server error (route pattern, never the URL, which can carry tokens). `/admin/ai-runs` shows usage over 30
+  days by task and model (calls, failures, tokens). An error tracker and booking/payment metrics wait for a human
+  choice (Blockers)
+- [!] ACX.5 Backups and restore: `docs/platform/restore-runbook.md` (Neon point-in-time branch, check, delete; a
+  real restore; what a restore does not bring back) and `npm run db:restore-check`, a read-only check of a restored
+  database (last migration, newest audit and payment rows, every table's count), tried on the local database. The
+  production drill needs a person with Neon access (Blockers)
+- [x] ACX.7 Cookies and analytics: none added. Three httpOnly session cookies, set at sign-in only; one
+  sessionStorage key for the portal intro; Unsplash and feed photo hosts see visitors' IPs (written up in
+  `data-inventory.md`). A homepage e2e fails if a public page ever sets a cookie or calls an unknown host
 - [x] P0.1 Baseline health check (typecheck / test / build / e2e results recorded below)
 - [x] P0.2 AI gateway module `src/lib/ai/` with fake provider default
 - [x] P0.3 `AiRun` model + `/admin/ai-runs`
@@ -311,7 +353,7 @@ Pre-pivot Phases 5 to 8 and the Website track below are **superseded**: their re
 - [ ] X.3 Shared rate limiter
 - [ ] X.4 Observability + AI cost view
 - [ ] X.5 Pagination
-- [ ] X.6 Decide on a staff review gate for AI itineraries
+- [x] X.6 Decide on a staff review gate for AI itineraries (built as ACX.8)
 
 ---
 
@@ -348,6 +390,21 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-15 | **AI review gate sits at confirm, not at display**: a direct traveller sees AI suggestions straight away (marked "Suggested") and may edit them, but confirming waits for a staff approval newer than every AI item. Approval is a timestamp, not a change of `addedBy`, so the traveller can still move or remove the items. | ACX.8. Hiding drafts until approved would break the chat flow the demo relies on; the confirm step is where money and bookings start, so a person checks there. |
+| 2026-12-15 | **Erasure anonymises, it does not delete the client row**: name "Erased client", `erased-<id>@erased.invalid`, contact fields nulled; conversations, change requests, reports, travel documents and feedback photos deleted; trip shells, scores, bookings and **invoices and payments kept** (money records, with the bill-to name on the invoice). Refused while a trip is being paid for, booked or travelled. Admins only. | ACX.3. Trips, bookings and invoices are tied to money and vendors; deleting them would break the accounts. What must stay is a lawyer's call (Blockers). |
+| 2026-12-15 | **Retention: one holding period of 24 months** for website leads with no trip (erased) and agency enquiries that never became an agency (deleted), run daily. Nothing else is purged yet. | ACX.3 needs the mechanics now; the periods per record type are a policy decision. |
+| 2026-12-15 | **Offset paging with a look-ahead row** (`pageRequest`/`pageOf`, 50 a page), no total count; every paged order ends in `id` so pages never repeat or skip a row. | ACX.6. A count query per list doubles the work for a number nobody uses; offset is fine at our sizes (hundreds to low thousands). Keyset paging is the upgrade if a list reaches tens of thousands. |
+| 2026-12-15 | **Rate limits in Postgres, not Redis**: one `INSERT … ON CONFLICT DO UPDATE` per attempt, database clock, SHA-256 keys. | ACX.2 needs limits shared across instances; Postgres is already there, so no new service. One round trip per login is cheap. Keys are hashed so the table holds no emails or IPs. |
+| 2026-12-15 | **No CSRF tokens**: every write is a Server Action (Next rejects a cross-origin Origin), there are no POST/PUT/DELETE route handlers, and session cookies are SameSite=Lax, httpOnly and Secure in production. A new write route handler must check Origin itself. | ACX.2 review. Tokens would add nothing the framework check does not already give. |
+| 2026-12-15 | **Sessions stay stateless JWTs** (three cookies, separate audiences). Client and agency sessions die when the password is (re)set; staff sessions when the account is deactivated (staff cannot change passwords in the app). Sign-out deletes the cookie; a copied token lives until expiry (staff 8 h, agency 12 h, client 14 days). No `__Host-` prefix: `*.vercel.app` is a public suffix, so no sibling site can set our cookies. | ACX.2 review. A server-side session table is the upgrade if a stolen-cookie case ever needs instant revocation. |
+| 2026-12-15 | **Audit leftovers accepted**: Prisma's CLI config loader (`deepmerge-ts`, `effect`) and Next's bundled PostCSS need Prisma 7 and Next 16 (majors). Both run at build time on our own files only, never on user input. | ACX.2. Upgrade with the next planned major bump, not inside hardening. |
+| 2026-12-15 | **A vendor is checked** while its latest vetting record has the licence checked and the review date is today or later (Kerala calendar). A review defaults to a year after the visit and may be at most two years out; the visit cannot be in the future (also SQL checks). | AC9.1. Insurance is recorded but does not decide it: the plan names the licence as the check. |
+| 2026-12-15 | **Unchecked vendors are refused only for new additions**; items already on a trip stay when a record lapses. Library, Explore, places and the AI planner list checked vendors' items only; a place stays visible with nothing to add. | Pulling confirmed items off live trips would be worse than a lapsed review. |
+| 2026-12-15 | **The "checked in person" claim turns on by itself** once every bookable vendor (active, with an active item) is checked; approving it in `claims.ts` still forces it on. | AC9.2 offers either; the data route keeps the claim true without a deploy. |
+| 2026-12-15 | **Standards are data, not claims**: the `ourStandards` holding claim is removed; `StandardSummary` rows are published one by one. Saving refuses medical claims and the words GDPR, DPDP, HIPAA, compliant, compliance, certified. | CLAUDE.md §4 forbids compliance claims; staff write the text. |
+| 2026-12-15 | **Complaint deadline 5 days** by default (holding, `DEFAULT_RESPONSE_DAYS`), editable per complaint. The complaint wording guard is narrower than the incident guard ("doctor", "clinic", "results" allowed) because agencies read complaints. | The complaints SOP is not written yet. |
+| 2026-12-15 | **The serious-findings checklist holds two booleans and no text**, staff only, never in agency or traveller projections. | AC9.4; the protocol with MediVision is still being agreed. |
+| 2026-12-15 | **Seed standards are published only in the full local seed**, never in content-only seeds. | Demo text must not appear on a deployed site. |
 | 2026-12-14 | Component prices stay in their own currency (EUR for the older inventory, INR for new); quotes convert to GBP with the newest `FxRate` (EUR and INR rows seeded). No mass migration of prices. | Rewriting every price is lossy and irreversible; conversion at quote time is what AC4 needs anyway. |
 | 2026-12-14 | New module "Stays & Transfers" for STAY and TRANSFER components; one `SalesChannel` enum (DIRECT, AGENCY) serves fees now and the client channel in AC3. | Keeps the module list meaning "what kind of thing", and one channel vocabulary. |
 | 2026-12-14 | Listing consent: every module except Heritage & Culture (public places) needs consent to be named. A masked vendor also loses its slug (opaque `p-<id>`), description, highlights and website, and its feed posts are hidden. | Any of those would name the vendor by another route. |
@@ -485,6 +542,14 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 
 | Raised | Task | Question | Answer |
 | --- | --- | --- | --- |
+| 2026-12-15 | ACX.5 | **Production restore drill**: someone with Neon access runs the drill in `docs/platform/restore-runbook.md` once before real money (AC6), records it in the session log, and confirms the plan's restore window is long enough. | |
+| 2026-12-15 | ACX.4 | **Error tracking and metrics**: which error tracker (Sentry or similar, a paid service), and do we turn on Vercel Observability Plus for custom metrics on bookings and payments (`@vercel/functions` `metric()`, billed per event)? The hook for the tracker is `src/instrumentation.ts`. | |
+| 2026-12-15 | ACX.1 | **Email provider** (Resend, Postmark, SES or SMTP): which one, the sending domain, and who provisions it. Once chosen: implement the transport behind `EMAIL_TRANSPORT`, add its bounce webhook (match on `NotificationLog.recipientHash`), and per-brand templates for agency mode. | |
+| 2026-12-15 | ACX.3 | **Retention periods and what erasure keeps** (with a lawyer): leads and agency enquiries are kept 24 months (`RETENTION_MONTHS`, holding); erasure keeps invoices and payments with the bill-to name, trip shells and bookings. Also: how long to keep conversations and feedback after a trip, and AI run records. | |
+| 2026-12-15 | AC9.1 | **Vet the real partners before AC9 deploys:** once this ships, nothing from a vendor without a current vetting record can be added to a trip (health days included). Staff need to record a visit for each live vendor first. | |
+| 2026-12-15 | AC9.3 | **The six procedure texts** (partner onboarding, provider vetting, client journey, serious findings, data handling, complaints): nothing is published until staff paste an agreed summary. | |
+| 2026-12-15 | AC9.4 | **Serious-findings protocol with MediVision**: who gives the referral letter, when the agency is told. The checklist only records the two steps. | |
+| 2026-12-15 | AC9.5 | **Complaint response deadline** from the complaints SOP (5 days is a placeholder). | |
 | 2026-12-15 | AC8.5 | **Feedback consent wording** (with a lawyer): travellers consent under holding version `2026-12-holding` (quote with first name and town; photos next to the words; GP answer without a name to agencies). Replace the copy in `src/content/portal/feedback.ts` and bump `FEEDBACK_CONSENT_VERSION`. | |
 | 2026-12-15 | AC8.2 | **Who to call on the day**: Today shows the case manager's name and email; a phone needs `CONTACT_PHONE` or staff phones (2026-10-23 question). | |
 | 2026-12-15 | AC7.1 | **Footer line under an agency's brand** (with a lawyer): holding wording "{agency} arranges your trip, and Aal Care coordinates it with independent providers in Kerala; it does not provide medical advice…". | |
@@ -517,7 +582,7 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 | 2026-10-15 | P5.3 | Which payment provider for real payments? (The agent provisions no paid service.) | |
 | 2026-10-15 | P6.1 | Booking ↔ vendor was briefly called "many-to-many"; the diagram resolves it as booking → one block → one component → one vendor (at the chosen branch). Please confirm. (§12.3) | |
 | 2026-10-15 | P8.2, X.2 | Health dossier: what goes in (vendor reports, doctor notes?), who compiles it, and EU clients' consent for Kerala clinics holding their data (T&C). (§12.3) | |
-| 2026-10-15 | X.6 | The MVP chatbot shows its itinerary at once. Before real clients, must staff approve an AI itinerary before the client sees it? | |
+| 2026-10-15 | X.6 | The MVP chatbot shows its itinerary at once. Before real clients, must staff approve an AI itinerary before the client sees it? | Built in ACX.8 (2026-12-15) per the pivot plan: the client sees suggestions at once, marked "Suggested", but cannot confirm until staff approve. |
 | 2026-10-23 | P3.7 | Older clients will want to **phone** their relationship manager. May we add `phone` (and WhatsApp) and a photo to staff (`User`), shown to their clients on My trip and Ask us? Small schema change; until then the portal shows name and email. | |
 | 2026-10-23 | P3.1 | Real **photography** (providers, places) would do more for trust than the illustrated scene. Who supplies it, and may we use vendors' own images? | |
 | 2026-11-03 | W.1b | Phone number and hours to show (`CONTACT_PHONE` on Vercel), and confirm `CONTACT_EMAIL`. | |
@@ -532,6 +597,45 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 ## Session log
 
 Append one short entry per working session: date, branch, tasks touched, test status, next step.
+
+- **2026-12-15 (ACX built)** · `feat/acx-hardening`. Done: ACX.2, ACX.3, ACX.6, ACX.7, ACX.8. Partly done, rest
+  with a human (Blockers): ACX.1 (`NotificationLog`; provider, bounces, brand templates), ACX.4 (error log line,
+  AI usage view; tracker and metrics), ACX.5 (runbook and `db:restore-check`; production drill). Migrations:
+  `shared_rate_limit`, `ai_review_gate`, `notification_log`. Typecheck clean; Vitest 45 files, 407 tests passed;
+  `npm run build` passed; checked in the browser: pagination, client export and erasure (refusal and success), the
+  AI review notice and approval email, the AI usage table. **e2e: 20 of 20 passed** (1.6 min), including the new
+  golden-path ACX.8 approval and homepage no-cookies check. Playwright's own build ran out of memory three times on
+  this machine, so the run used the same steps by hand: `scripts/e2e-db.mjs`, `npm run build` and `next start -p
+  3100` with the e2e environment, then `E2E_BASE_URL=http://localhost:3100 npx playwright test`. Lint is not
+  configured on this branch. Next: push and open the PR.
+
+- **2026-12-15 (ACX, plan)** · `feat/acx-hardening` (from `feat/ac9-standards`). Order and scope, building only what
+  needs no human decision (the rest becomes a seam plus a Blockers row):
+  ACX.2 shared rate limiter in Postgres (`RateLimitBucket`, one atomic upsert; no Redis), a GitHub Actions CI job
+  (typecheck, unit + integration with a Postgres service) so the cross-tenant suite runs on every PR, `npm audit fix`
+  without `--force`, a secrets sweep, CSRF and cookie review written down. ACX.6 pagination on the long admin and
+  agency lists. ACX.3 data inventory, client export and erasure (anonymise, keep money records), retention in the
+  daily run with holding periods, logger redaction for AC8/AC9 fields. ACX.8 check the direct-trip AI draft gate.
+  ACX.1 `NotificationLog` (no bodies) behind `notify()`; provider and bounces stay with a human. ACX.4 AI usage view
+  by task and model; error tracking stays a seam. ACX.5 restore runbook plus a local drill script; the production
+  drill is a human step. ACX.7 confirm no analytics or cookies beyond sessions.
+
+- **2026-12-15 (AC9 built)** · `feat/ac9-standards` (from `feat/ac2-package`). All five tasks built. Migration
+  `standards_vetting_complaints` (`VendorVetting`, `StandardSummary`, `SeriousFindingCheck`, `Complaint`, SQL checks).
+  Seed: every demo vendor checked except Periyar Wellness House (demo), so the trust line stays off until a visit is
+  recorded; two standards published locally; an answered complaint on George's agency trip and an open one on
+  Hannah's. Tests: unit + integration 388 passed (new `standards` suites); test vendors now carry a vetting record.
+  Browser (admin, agency owner, site, 375 px): recording Periyar's visit turned the trust line on; a compliance claim
+  and a review date before the visit were refused; a complaint with health wording was refused with the text kept.
+  Fixed on the way: `ActionForm` now has `method="post"` (a click before hydration sent the fields as a GET query
+  string); direct trips no longer offer "The agency" as a complaint source; complaint wording errors show once.
+  E2E (full run): 17 passed, 2 failed. `inventory.spec` failed on a link click that never navigated (the AC8 flake;
+  passed on three re-runs). `standards.spec` assumed the seed's Periyar was the only unchecked vendor, but vendors
+  other specs create are unchecked too, so the line rightly stayed off; the spec now records a visit for every
+  unchecked vendor. Re-runs then showed two harness issues, both fixed: a dropped mid-hydration click (the spec
+  follows the href) and the site cache surviving the e2e database reset (`e2e-db.mjs` now clears
+  `.next/cache/fetch-cache`). After memory was freed: `standards.spec` passed on its own, then the full e2e suite
+  passed (19 of 19). Next: ACX.
 
 - **2026-12-15 (AC8 built)** · `feat/ac2-package`. All seven tasks built (checkboxes above). Seed: Hannah Lee
   (demo traveller, direct) is on day 3 of a trip in Kerala today (Kerala dates, so "today" holds after 18:30 UTC),

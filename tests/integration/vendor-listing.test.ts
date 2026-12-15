@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { Prisma } from "@prisma/client";
-import { prisma, resetDatabase } from "./helpers";
+import { prisma, resetDatabase, vetted } from "./helpers";
 import { loadLibrary, loadPlace, loadPlaces } from "@/domain/trips/queries";
 import { loadClientFeed } from "@/domain/feed/queries";
 import { componentSchema } from "@/lib/validation/schemas";
@@ -21,7 +21,7 @@ describe("vendor listing consent (integration)", () => {
     const culture = await prisma.module.create({ data: { name: "Heritage & Culture" } });
     const cat = await prisma.catalogue.create({ data: { moduleId: wellness.id, name: "Ayurveda Programmes" } });
     const secret = await prisma.vendor.create({
-      data: {
+      data: { ...vetted(),
         name: "Secret Ayurveda House (demo)",
         slug: "secret-ayurveda-house-demo",
         moduleId: wellness.id,
@@ -33,9 +33,9 @@ describe("vendor listing consent (integration)", () => {
       },
     });
     const consented = await prisma.vendor.create({
-      data: { name: "Listed Spa (demo)", slug: "listed-spa-demo", moduleId: wellness.id, listingConsentAt: new Date() },
+      data: { ...vetted(), name: "Listed Spa (demo)", slug: "listed-spa-demo", moduleId: wellness.id, listingConsentAt: new Date() },
     });
-    const museum = await prisma.vendor.create({ data: { name: "Old Fort Museum (demo)", slug: "old-fort-museum-demo", moduleId: culture.id } });
+    const museum = await prisma.vendor.create({ data: { ...vetted(), name: "Old Fort Museum (demo)", slug: "old-fort-museum-demo", moduleId: culture.id } });
     await prisma.component.create({
       data: {
         vendorId: secret.id,

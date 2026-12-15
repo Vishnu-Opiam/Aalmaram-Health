@@ -483,6 +483,9 @@ export const chatMessageSchema = z.object({
 });
 
 /** Staff set the client's portal password; the client signs in with loginSchema. */
+/** ACX.3: erasing a client's personal data. The client page asks for confirmation first. */
+export const clientEraseSchema = z.object({ clientId: requiredText("Client") });
+
 export const clientPasswordSchema = z.object({
   clientId: requiredText("Client"),
   password: z
@@ -834,4 +837,43 @@ export const feedbackSchema = z.object({
 
 export const testimonialSchema = z.object({
   attribution: requiredText("How to credit the quote", 80),
+});
+
+// --- standards and vetting (AC9) ---------------------------------------------------
+
+const dateField = (message: string) => z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, message);
+
+export const vettingSchema = z.object({
+  visitedInPersonAt: dateField("Choose the day of the visit."),
+  visitedBy: requiredText("Who visited", 120),
+  licenceChecked: checkbox,
+  licenceReference: optionalText(120),
+  insuranceSeen: checkbox,
+  notes: optionalText(1000),
+  nextReviewDue: dateField("Choose when to review next."),
+});
+
+export const standardSchema = z.object({
+  title: requiredText("Title", 120),
+  summary: requiredText("Summary", 2000),
+  version: requiredText("Version", 20),
+});
+
+export const standardPublishSchema = z.object({ publish: checkbox });
+
+export const complaintSchema = z.object({
+  raisedBy: z.enum(["TRAVELLER", "AGENCY", "VENDOR", "OTHER"]),
+  summary: requiredText("What the complaint is about", 1000),
+  ownerId: requiredText("Owner", 60),
+  responseDueOn: dateField("Choose when the response is due."),
+});
+
+export const complaintUpdateSchema = z.object({
+  status: z.enum(["RESPONDED", "CLOSED"]),
+  response: optionalText(1000),
+});
+
+export const seriousFindingsSchema = z.object({
+  referralLetterGiven: checkbox,
+  agencyInformed: checkbox,
 });

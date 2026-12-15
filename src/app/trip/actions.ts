@@ -245,7 +245,7 @@ export async function buildMyItineraryAction(_prev: FormState, formData: FormDat
       actorLabel: client.name,
       metadata: { added, by: "client" },
     });
-    await notifyManager(client.id, trip, "AI draft ready", `${client.name} asked the assistant for an itinerary: ${added} suggested activities were added around the health core. Please review.`);
+    await notifyManager(client.id, trip, "AI draft ready", `${client.name} asked the assistant for an itinerary: ${added} suggested activities were added around the health core. Approve them on the trip page so they can confirm.`);
     return successState(`${added} suggestions added to your itinerary.`, itineraryUrl(trip.id));
   });
 }
@@ -294,8 +294,8 @@ export async function clientSignInAction(_prev: FormState, formData: FormData): 
     const input = parseForm(loginSchema, formData);
     const h = await headers();
     const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
-    enforceRateLimit(`${ip}:portal-login`, 10, 5 * 60_000);
-    enforceRateLimit(`client-account:${input.email}`, 5, 5 * 60_000);
+    await enforceRateLimit(`${ip}:portal-login`, 10, 5 * 60_000);
+    await enforceRateLimit(`client-account:${input.email}`, 5, 5 * 60_000);
 
     const client = await prisma.client.findUnique({
       where: { email: input.email },
@@ -330,7 +330,7 @@ export async function signOutClientAction() {
 export async function requestAgencyChangeAction(_prev: FormState, formData: FormData): Promise<FormState> {
   return runAction("portal.change_request", formData, async () => {
     const client = await requireClient();
-    enforceRateLimit(`change:${client.id}`, 5, 60 * 60_000);
+    await enforceRateLimit(`change:${client.id}`, 5, 60 * 60_000);
     const { returnTo, ...input } = parseForm(agencyChangeRequestSchema, formData);
     const trip = await requestAgencyChange(client, input.tripId, input.message);
     const back = returnTo ? safePortalReturn(returnTo, { asked: "agency" }) : null;

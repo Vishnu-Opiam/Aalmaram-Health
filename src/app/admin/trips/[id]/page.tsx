@@ -16,6 +16,8 @@ import { ShareProposal } from "@/components/agency/share-proposal";
 import { TripOperations } from "@/components/admin/trip-operations";
 import { TripIncidents } from "@/components/admin/trip-incidents";
 import { listIncidents } from "@/lib/services/after-trip";
+import { SeriousFindings, TripComplaints } from "@/components/admin/trip-complaints";
+import { listTripComplaints, loadSeriousFindings } from "@/lib/services/complaints";
 import { loadStaffTripOps } from "@/lib/services/operations";
 import { TripBilling } from "@/components/admin/trip-billing";
 import { loadStaffTripBilling } from "@/lib/services/billing";
@@ -32,6 +34,7 @@ import {
   addBlockAction,
   addConversationAction,
   draftItineraryWithAiAction,
+  approveAiSuggestionsAction,
   draftRequirementsWithAiAction,
   moveBlockAction,
   approveProposalStaffAction,
@@ -66,7 +69,7 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
   await requireUserPage("/admin/trips");
   const { id } = await params;
 
-  const [trip, builder, library, ops, billing, incidents] = await Promise.all([
+  const [trip, builder, library, ops, billing, incidents, complaints, findings] = await Promise.all([
     prisma.trip.findUnique({
       where: { id },
       include: {
@@ -83,6 +86,8 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
     loadStaffTripOps(id),
     loadStaffTripBilling(id),
     listIncidents(id),
+    listTripComplaints(id),
+    loadSeriousFindings(id),
   ]);
   if (!trip || !builder || !ops) nextNotFound();
 
@@ -127,6 +132,25 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
             confirm="Reopen the itinerary for changes? The client will be able to edit it again."
           >
             Reopen for changes
+          </ActionButton>
+        </Alert>
+      )}
+
+      {builder.editable && !builder.byAgency && builder.aiAwaitingReview > 0 && (
+        <Alert tone="warning" title="AI suggestions need your check">
+          <p>
+            {builder.aiAwaitingReview === 1 ? "One activity was" : `${builder.aiAwaitingReview} activities were`} suggested
+            by the assistant and marked &ldquo;Suggested&rdquo; below. Check each fits the client and their health days;
+            the client cannot confirm until you approve.
+          </p>
+          <ActionButton
+            action={approveAiSuggestionsAction}
+            fields={{ tripId: trip.id }}
+            variant="primary"
+            pendingLabel="Approving…"
+            className="mt-3"
+          >
+            Approve suggestions
           </ActionButton>
         </Alert>
       )}
@@ -344,6 +368,16 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
       {(["READY", "IN_PROGRESS", "COMPLETED"] as const).some((s) => s === trip.status) && (
         <TripIncidents tripId={trip.id} incidents={incidents} trip={trip} />
       )}
+      {(["IN_PROGRESS", "COMPLETED"] as const).some((s) => s === trip.status) && (
+        <SeriousFindings tripId={trip.id} findings={findings} hasAgency={trip.agencyId !== null} />
+      )}
+      <TripComplaints
+        tripId={trip.id}
+        complaints={complaints}
+        staff={ops.staff}
+        defaultOwnerId={trip.caseManagerId}
+        hasAgency={trip.agencyId !== null}
+      />
     </div>
   );
 }

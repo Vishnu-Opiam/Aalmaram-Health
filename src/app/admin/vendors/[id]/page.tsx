@@ -31,6 +31,8 @@ import {
   missingProfileFields,
 } from "@/domain/vendors/profile";
 import { requireUserPage } from "@/lib/auth/guards";
+import { VendorVetting } from "@/components/admin/vendor-vetting";
+import { listVettings } from "@/lib/services/standards";
 import { prisma } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Vendor" };
@@ -45,6 +47,7 @@ export default async function VendorDetailPage({
   await requireUserPage("/admin/vendors");
   const { id } = await params;
 
+  const vettingsLoad = listVettings(id);
   const vendor = await prisma.vendor.findUnique({
     where: { id },
     include: {
@@ -64,6 +67,7 @@ export default async function VendorDetailPage({
   });
 
   if (!vendor) nextNotFound();
+  const vettings = await vettingsLoad;
 
   const missing = missingProfileFields(vendor);
   const hqAddress = [vendor.hqLine, vendor.hqCity, vendor.hqPostcode, vendor.hqCountry]
@@ -184,6 +188,8 @@ export default async function VendorDetailPage({
           </Field>
         </ActionForm>
       </Card>
+
+      <VendorVetting vendorId={vendor.id} vettings={vettings} />
 
       <Card>
         <CardHeader

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Band, BookButton, ClosingCta, Faq, frame, PageHero, Photo, Points } from "@/components/site/blocks";
 import { RealFace, TrustStrip } from "@/components/site/cues";
+import { StandardsList } from "@/components/site/standards";
 import { claim } from "@/content/claims";
 import { IS_IT_SAFE_PAGE as PAGE } from "@/content/site/pages";
 import { PHOTOS } from "@/content/site/photos";
 import { faqFor } from "@/content/site/shared";
+import { loadSiteTrust } from "@/lib/services/standards";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -12,10 +14,13 @@ export const metadata: Metadata = {
   description: PAGE.intro,
 };
 
+// Vetting and published standards come from the database (AC9.2, AC9.3).
+export const revalidate = 300;
+
 /** Answers the trust question fully, for travellers and agencies (Brief §6 "Is it safe?"). */
-export default function IsItSafePage() {
+export default async function IsItSafePage() {
   const seriousFindings = claim("seriousFindings");
-  const standards = claim("ourStandards");
+  const { providersChecked, standards } = await loadSiteTrust();
   return (
     <>
       <PageHero title={PAGE.title} intro={PAGE.intro} photo={PHOTOS.palms} short>
@@ -24,7 +29,7 @@ export default function IsItSafePage() {
       </PageHero>
 
       <section aria-label="Accreditation" className={cn(frame, "bg-night-raised py-10")}>
-        <TrustStrip />
+        <TrustStrip providersChecked={providersChecked} />
       </section>
 
       <Band id="vetting" title="What we check before we suggest anyone" tone="mist">
@@ -80,9 +85,9 @@ export default function IsItSafePage() {
         </Band>
       )}
 
-      {standards && (
+      {standards.length > 0 && (
         <Band id="standards" title="Our standards" tone="raised">
-          <p className="site-lead">{standards}</p>
+          <StandardsList standards={standards} />
         </Band>
       )}
 

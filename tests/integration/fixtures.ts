@@ -1,5 +1,5 @@
 import { Prisma } from "@prisma/client";
-import { prisma } from "./helpers";
+import { prisma, vetted } from "./helpers";
 import { seedPackage } from "../../prisma/seed-package";
 import * as agencies from "@/lib/services/agencies";
 import * as trips from "@/lib/services/agency-trips";
@@ -51,7 +51,7 @@ export function agencyTripFixture(deps: {
   /** An agency trip, approved and waiting for payment: 4 health-day items, one walk, one own supplier line. */
   async function approvedTrip(staff: { id: string; name: string }) {
     await prisma.vendor.create({
-      data: {
+      data: { ...vetted(),
         name: "MediVision (demo)",
         slug: "medivision-demo",
         hqCity: "Kochi",
@@ -68,7 +68,7 @@ export function agencyTripFixture(deps: {
       data: { moduleId: culture.id, name: "Walking Tours" },
     });
     const guide = await prisma.vendor.create({
-      data: {
+      data: { ...vetted(),
         name: "Fort Walks (demo)",
         slug: "fort-walks-demo",
         hqCity: "Kochi",

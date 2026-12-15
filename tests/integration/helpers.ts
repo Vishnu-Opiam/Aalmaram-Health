@@ -16,6 +16,7 @@ export async function resetDatabase() {
   await prisma.$executeRawUnsafe(`
     TRUNCATE TABLE
       "ActivityLog",
+      "StandardSummary", "RateLimitBucket", "NotificationLog",
       "StoredFile",
       "BillingSettings",
       "InvoiceCounter",
@@ -48,6 +49,15 @@ export function utcDay(iso: string) {
   return new Date(`${iso}T00:00:00.000Z`);
 }
 
+/** A current in-person check (AC9.1): only a vetted vendor's items can be added to a trip. */
+export function vetted() {
+  return {
+    vettings: {
+      create: { visitedInPersonAt: utcDay("2026-01-01"), visitedBy: "Test (demo)", licenceChecked: true, insuranceSeen: true, nextReviewDue: utcDay("2099-01-01"), recordedById: "test" },
+    },
+  };
+}
+
 export async function createAdmin(email = "test-admin@aalmaram.test") {
   return prisma.user.create({
     data: {
@@ -68,7 +78,7 @@ export async function createInventory() {
   });
   const vendor = await prisma.vendor.create({
     // Agreed to be listed, so it is named outside admin (masking has its own tests).
-    data: { name: "Test Diagnostics (demo)", slug: "test-diagnostics-demo", hqCity: "Kochi", phone: "+91 000", listingConsentAt: new Date() },
+    data: { ...vetted(), name: "Test Diagnostics (demo)", slug: "test-diagnostics-demo", hqCity: "Kochi", phone: "+91 000", listingConsentAt: new Date() },
   });
 
   const component = async (name: string, price: string) =>

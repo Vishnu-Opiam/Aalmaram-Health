@@ -125,10 +125,11 @@ export async function removeFeedbackPhoto(client: { id: string; name: string }, 
 // --- Staff ---------------------------------------------------------------------
 
 /** `/admin/feedback`. INTERNAL: includes the GP answer, for staff only. */
-export async function listFeedback() {
+export async function listFeedback(paging: { skip: number; take: number }) {
   const rows = await prisma.tripFeedback.findMany({
-    orderBy: { createdAt: "desc" },
-    take: 200,
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    skip: paging?.skip,
+    take: paging?.take,
     select: {
       id: true,
       score: true,

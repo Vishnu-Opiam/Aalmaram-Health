@@ -81,13 +81,15 @@ export type ComponentListRow = Prisma.ComponentGetPayload<{
 
 export async function searchComponents(
   filters: ComponentFilters,
-  take?: number,
+  paging?: { skip: number; take: number },
 ): Promise<ComponentListRow[]> {
   return prisma.component.findMany({
     where: componentWhere(filters),
-    orderBy: componentOrderBy(filters.sort),
+    // id breaks ties so a page boundary never repeats or skips a row.
+    orderBy: [componentOrderBy(filters.sort), { id: "asc" }],
     include: componentListInclude,
-    ...(take ? { take } : {}),
+    skip: paging?.skip,
+    take: paging?.take,
   });
 }
 

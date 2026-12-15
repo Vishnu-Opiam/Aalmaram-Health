@@ -65,7 +65,9 @@ export function agencyScope(user: Pick<CurrentAgencyUser, "agency">) {
       return { clients, trips, team };
     },
 
-    clients: () => prisma.client.findMany({ where: { agencyId }, orderBy: { name: "asc" }, select: clientSelect }),
+    // Paged on the travellers list (ACX.6); the new-trip picker takes them all.
+    clients: (paging?: { skip: number; take: number }) =>
+      prisma.client.findMany({ where: { agencyId }, orderBy: [{ name: "asc" }, { id: "asc" }], select: clientSelect, skip: paging?.skip, take: paging?.take }),
 
     client: async (id: string) => {
       const client = await prisma.client.findFirst({
@@ -76,7 +78,8 @@ export function agencyScope(user: Pick<CurrentAgencyUser, "agency">) {
       return client;
     },
 
-    trips: () => prisma.trip.findMany({ where: { agencyId }, orderBy: { startDate: "asc" }, select: tripSelect }),
+    trips: (paging?: { skip: number; take: number }) =>
+      prisma.trip.findMany({ where: { agencyId }, orderBy: [{ startDate: "asc" }, { id: "asc" }], select: tripSelect, skip: paging?.skip, take: paging?.take }),
 
     trip: async (id: string) => {
       const trip = await prisma.trip.findFirst({ where: { id, agencyId }, select: tripSelect });

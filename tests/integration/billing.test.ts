@@ -1,3 +1,4 @@
+import { pageRequest } from "@/domain/shared/pagination";
 import { Prisma } from "@prisma/client";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAdmin, prisma, resetDatabase } from "./helpers";
@@ -234,6 +235,9 @@ describe("invoices and payments (integration)", () => {
     expect(await billing.listInvoices({ agencyId: other.agency.id })).toEqual([]);
     expect(await billing.loadInvoice(invoice.id, { agencyId: other.agency.id })).toBeNull();
     expect((await billing.listInvoices({ agencyId: a.agency.id })).map((i) => i.id)).toEqual([invoice.id]);
+    // Paged as the billing pages ask (ACX.6): a page request goes straight in.
+    expect((await billing.listInvoices({ agencyId: a.agency.id }, pageRequest("1"))).map((i) => i.id)).toEqual([invoice.id]);
+    expect(await billing.listInvoices({ agencyId: a.agency.id }, pageRequest("2", 1))).toEqual([]);
 
     const get = () => agencyPdf.GET(new Request("http://localhost/x"), { params: Promise.resolve({ id: invoice.id }) });
     session.agency = { agencyUserId: other.user.id, issuedAt: Math.floor(Date.now() / 1000) + 1 };

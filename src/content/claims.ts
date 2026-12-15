@@ -47,6 +47,8 @@ export const CLAIMS = {
     text: "NABL-accredited lab: the same international standard (ISO 15189) NHS hospital laboratories are accredited to.",
   },
   trustStripPartner: { status: "approved", text: "MediVision, Kochi" },
+  // Turns on by itself once every bookable provider has a current vetting record
+  // (AC9.2, see `vettingClaim`); setting "approved" shows it regardless.
   trustStripVetting: {
     status: "hidden",
     text: "Licensed providers, checked in person",
@@ -95,11 +97,6 @@ export const CLAIMS = {
     text: "Over 30 years in Kerala diagnostics, with long-standing relationships across the region's hospitals and specialists.",
     waitingOn: "Founding year, branch count, NABL certificate and scope (Bibu)",
   },
-  ourStandards: {
-    status: "hidden",
-    text: "",
-    waitingOn: "Written SOPs: partner onboarding, provider vetting, client journey, serious findings, data handling, complaints",
-  },
 
   // Prices (Brief §3 "Pricing").
   priceLabel: {
@@ -134,4 +131,13 @@ export function claim(id: ClaimId): string | null {
   if (c.status === "approved") return c.text;
   if (c.status === "holding") return c.holdingText ?? null;
   return null;
+}
+
+/**
+ * The trust strip's vetting line (AC9.2): shown once every bookable provider is
+ * checked in person, or when a human has approved the claim above.
+ */
+export function vettingClaim(allProvidersChecked: boolean): string | null {
+  const c: Claim = CLAIMS.trustStripVetting;
+  return c.status === "approved" || allProvidersChecked ? c.text : null;
 }

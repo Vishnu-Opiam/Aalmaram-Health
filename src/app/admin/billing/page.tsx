@@ -8,13 +8,18 @@ import { tripStatusLabel } from "@/domain/trips/status";
 import { requireUserPage } from "@/lib/auth/guards";
 import { clientMoneyReport, listInvoices, loadBillingSettings } from "@/lib/services/billing";
 import { updateBillingSettingsAction } from "./actions";
+import { param } from "@/lib/utils";
+import { Pager } from "@/components/admin/pager";
+import { pageOf, pageRequest } from "@/domain/shared/pagination";
 
 export const metadata: Metadata = { title: "Billing" };
 
 /** Money across all trips (AC6): client money held per trip, every invoice, and the settings invoices copy. */
-export default async function BillingPage() {
+export default async function BillingPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireUserPage("/admin/billing");
-  const [settings, report, invoices] = await Promise.all([loadBillingSettings(), clientMoneyReport(), listInvoices({ all: true })]);
+  const paging = pageRequest(param(await searchParams, "page"));
+  const [settings, report, found] = await Promise.all([loadBillingSettings(), clientMoneyReport(), listInvoices({ all: true }, paging)]);
+  const { rows: invoices, page, hasNext } = pageOf(found, paging);
   const money = (v: Parameters<typeof formatGbp>[0]) => formatGbp(v, { pence: true });
 
   return (
@@ -103,6 +108,7 @@ export default async function BillingPage() {
             </tbody>
           </Table>
         )}
+        <Pager path="/admin/billing" page={page} hasNext={hasNext} />
       </Card>
 
       <Card>

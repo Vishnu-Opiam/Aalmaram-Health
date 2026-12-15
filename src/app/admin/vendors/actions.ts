@@ -3,7 +3,9 @@
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth/guards";
 import { notFound } from "@/lib/errors";
-import { vendorListingSchema, vendorSchema } from "@/lib/validation/schemas";
+import { vendorListingSchema, vendorSchema, vettingSchema } from "@/lib/validation/schemas";
+import { recordVetting, refreshSiteTrust } from "@/lib/services/standards";
+import { parseDateInput } from "@/domain/shared/dates";
 import {
   parseForm,
   runAction,
@@ -161,5 +163,20 @@ export async function setVendorListingAction(
       );
     });
     return successState("Listing saved.", refreshUrl(`/admin/vendors/${vendor.id}`));
+  });
+}
+
+/** AC9.1: records an in-person visit. The site's "checked in person" line may change with it. */
+export async function recordVettingAction(vendorId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("vendor.vetting", formData, async () => {
+    const user = await requireUser();
+    const input = parseForm(vettingSchema, formData);
+    await recordVetting(
+      vendorId,
+      { ...input, visitedInPersonAt: parseDateInput(input.visitedInPersonAt), nextReviewDue: parseDateInput(input.nextReviewDue) },
+      user,
+    );
+    refreshSiteTrust();
+    return successState("Visit recorded.", refreshUrl(`/admin/vendors/${vendorId}#vetting`));
   });
 }

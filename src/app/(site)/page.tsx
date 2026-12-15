@@ -9,6 +9,7 @@ import { PHOTOS } from "@/content/site/photos";
 import { FAQ, PLACE_NAMES, RIGHT_FOR_YOU } from "@/content/site/shared";
 import { loadSitePackage } from "@/lib/services/site-package";
 import { loadSiteTestimonials } from "@/lib/services/feedback";
+import { loadSiteTrust } from "@/lib/services/standards";
 import { cn } from "@/lib/utils";
 
 // The price comes from the package once confirmed (AC2.9), refreshed in the background.
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
  * home, whether it suits you, Kerala, agencies, questions and a person.
  */
 export default async function HomePage() {
-  const [{ prices }, testimonials] = await Promise.all([loadSitePackage(), loadSiteTestimonials()]);
+  const [{ prices }, testimonials, { providersChecked }] = await Promise.all([loadSitePackage(), loadSiteTestimonials(), loadSiteTrust()]);
   return (
     <>
       {/* Hero: the calm traveller (placeholder: the lake at dawn until our own photograph), the one line, the trust strip. */}
@@ -48,7 +49,7 @@ export default async function HomePage() {
           </div>
         </div>
         <div className={cn(frame, "pb-8 pt-6")}>
-          <TrustStrip />
+          <TrustStrip providersChecked={providersChecked} />
         </div>
       </section>
 

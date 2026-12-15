@@ -590,11 +590,13 @@ type InvoiceScope = { agencyId: string } | { clientId: string } | { staff: true 
 const scopeWhere = (scope: InvoiceScope): Prisma.InvoiceWhereInput =>
   "agencyId" in scope ? { agencyId: scope.agencyId } : "clientId" in scope ? { clientId: scope.clientId, billTo: "CLIENT" } : {};
 
-export async function listInvoices(scope: InvoiceScope | { all: true }) {
+/** Paged for staff and agencies (ACX.6); a traveller's few invoices come in one go. */
+export async function listInvoices(scope: InvoiceScope | { all: true }, paging = { skip: 0, take: 200 }) {
   const rows = await prisma.invoice.findMany({
     where: "all" in scope ? {} : scopeWhere(scope),
-    orderBy: { issuedAt: "desc" },
-    take: 200,
+    orderBy: [{ issuedAt: "desc" }, { id: "desc" }],
+    skip: paging?.skip,
+    take: paging?.take,
     select: invoiceListSelect,
   });
   const credits = await creditsFor(rows.map((r) => r.id));
