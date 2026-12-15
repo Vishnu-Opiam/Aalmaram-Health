@@ -574,9 +574,8 @@ Append one short entry per working session: date, branch, tasks touched, test st
   other specs create are unchecked too, so the line rightly stayed off; the spec now records a visit for every
   unchecked vendor. Re-runs then showed two harness issues, both fixed: a dropped mid-hydration click (the spec
   follows the href) and the site cache surviving the e2e database reset (`e2e-db.mjs` now clears
-  `.next/cache/fetch-cache`). Each standards step has passed in some run, but **the spec has not yet passed end to end in
-  one run**: the last re-runs could not build because the machine ran out of memory (other processes). Next: re-run
-  `npx playwright test tests/e2e/standards.spec.ts`, then ACX.
+  `.next/cache/fetch-cache`). After memory was freed: `standards.spec` passed on its own, then the full e2e suite
+  passed (19 of 19). Next: ACX.
 
 - **2026-12-15 (AC8 built)** · `feat/ac2-package`. All seven tasks built (checkboxes above). Seed: Hannah Lee
   (demo traveller, direct) is on day 3 of a trip in Kerala today (Kerala dates, so "today" holds after 18:30 UTC),
