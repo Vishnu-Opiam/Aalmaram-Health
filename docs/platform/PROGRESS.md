@@ -255,11 +255,9 @@ Pre-pivot Phases 5 to 8 and the Website track below are **superseded**: their re
   real restore; what a restore does not bring back) and `npm run db:restore-check`, a read-only check of a restored
   database (last migration, newest audit and payment rows, every table's count), tried on the local database. The
   production drill needs a person with Neon access (Blockers)
-- [ ] ACX.7 Cookies and analytics
-
-## Pre-pivot phases (history)
-
-## Phase 0 — Foundations
+- [x] ACX.7 Cookies and analytics: none added. Three httpOnly session cookies, set at sign-in only; one
+  sessionStorage key for the portal intro; Unsplash and feed photo hosts see visitors' IPs (written up in
+  `data-inventory.md`). A homepage e2e fails if a public page ever sets a cookie or calls an unknown host
 - [x] P0.1 Baseline health check (typecheck / test / build / e2e results recorded below)
 - [x] P0.2 AI gateway module `src/lib/ai/` with fake provider default
 - [x] P0.3 `AiRun` model + `/admin/ai-runs`

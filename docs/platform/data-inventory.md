@@ -43,6 +43,19 @@ Both write an `ActivityLog` row with ids and counts only.
 | `NotificationLog` | none: message kind, transport, status and a SHA-256 of the recipient address; no address, subject or body | staff (counts) | deleted after 24 months (daily run) |
 | `AiRun` | none: ids, token counts, model; never transcripts or outputs with personal data | staff | not yet limited |
 
+## Cookies, browser storage and third parties (ACX.7)
+
+- **Cookies:** only three, all httpOnly, `SameSite=Lax`, set at sign-in and nowhere else: `aal_admin_session`,
+  `aal_client_session`, `aal_agency_session`. A visitor to the public site gets none (e2e: `homepage.spec.ts`).
+- **Browser storage:** the traveller portal keeps one `sessionStorage` key per page (`pk-intro:<path>`) so its
+  opening animation plays once. Nothing else.
+- **Analytics:** none. If any are added, they must work without cookies, or come with a banner that defaults to
+  essential only (the e2e above fails as soon as a cookie or an unknown host appears on the public site).
+- **Third-party hosts a browser talks to:** `images.unsplash.com` (stock photos) and, in the traveller portal, the
+  hosts of feed photos. They see the visitor's IP address and our origin (`Referrer-Policy:
+  strict-origin-when-cross-origin`), never a path or a cookie of ours. Everything else, agency logos included, is
+  served from our own domain.
+
 ## Logs
 
 Server logs carry ids and action names. `src/lib/logger.ts` redacts passwords, tokens, contact details and every
