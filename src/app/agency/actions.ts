@@ -37,8 +37,8 @@ async function ipKey(suffix: string) {
 export async function agencySignInAction(_prev: FormState, formData: FormData): Promise<FormState> {
   return runAction("agency.sign_in", formData, async () => {
     const input = parseForm(loginSchema, formData);
-    enforceRateLimit(await ipKey("agency-login"), 10, 5 * 60_000);
-    enforceRateLimit(`agency-account:${input.email}`, 5, 5 * 60_000);
+    await enforceRateLimit(await ipKey("agency-login"), 10, 5 * 60_000);
+    await enforceRateLimit(`agency-account:${input.email}`, 5, 5 * 60_000);
     const user = await verifyAgencySignIn(input.email, input.password);
     if (!user) {
       logger.warn("failed agency login attempt");
@@ -56,7 +56,7 @@ export async function agencySignOutAction() {
 
 export async function acceptInviteAction(_prev: FormState, formData: FormData): Promise<FormState> {
   return runAction("agency.invite_accept", formData, async () => {
-    enforceRateLimit(await ipKey("agency-invite"), 10, 5 * 60_000);
+    await enforceRateLimit(await ipKey("agency-invite"), 10, 5 * 60_000);
     const input = parseForm(invitePasswordSchema, formData);
     const invite = await acceptInvite(input.token, input.password);
     await createAgencySession(invite.id);

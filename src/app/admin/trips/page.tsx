@@ -20,6 +20,8 @@ import { requireUserPage } from "@/lib/auth/guards";
 import { prisma } from "@/lib/db";
 import { loadAgencyOptions } from "@/lib/services/staff";
 import { param, pluralise } from "@/lib/utils";
+import { Pager } from "@/components/admin/pager";
+import { pageOf, pageRequest } from "@/domain/shared/pagination";
 
 export const metadata: Metadata = { title: "Trips" };
 
@@ -49,15 +51,18 @@ export default async function TripsPage({
     ...(owner === "direct" ? { agencyId: null } : owner === "agency" ? { agencyId: { not: null } } : owner ? { agencyId: owner } : {}),
   };
 
-  const trips = await prisma.trip.findMany({
+  const paging = pageRequest(param(params, "page"));
+  const { rows: trips, page, hasNext } = pageOf(await prisma.trip.findMany({
     where,
-    orderBy: { startDate: "asc" },
+    orderBy: [{ startDate: "asc" }, { id: "asc" }],
+    skip: paging.skip,
+    take: paging.take,
     include: {
       client: { select: { id: true, name: true } },
       agency: { select: { name: true } },
       itinerary: { select: { items: { select: { price: true, currency: true, addedBy: true } } } },
     },
-  });
+  }), paging);
 
   return (
     <div className="space-y-5">
@@ -93,6 +98,7 @@ export default async function TripsPage({
         ]}
       />
 
+      {trips.length === 0 && page > 1 && <Pager path="/admin/trips" page={page} hasNext={false} query={{ q, status, owner }} />}
       {trips.length === 0 ? (
         <EmptyState
           title={q || status || owner ? "No trips match those filters" : "No trips yet"}
@@ -143,7 +149,7 @@ export default async function TripsPage({
               })}
             </tbody>
           </Table>
-          <p className="px-4 py-2.5 text-xs text-ink-400">{pluralise(trips.length, "trip")}</p>
+          <Pager path="/admin/trips" page={page} hasNext={hasNext} query={{ q, status, owner }} summary={pluralise(trips.length, "trip")} />
         </Card>
       )}
     </div>

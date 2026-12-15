@@ -1,4 +1,7 @@
 import "server-only";
+import { env } from "@/lib/env";
+import { sendSuggestionsApprovedNotice } from "@/lib/services/notifications";
+import { aiItemsAwaitingReview } from "@/domain/itineraries/ai-review";
 import { prisma } from "@/lib/db";
 import { conflict } from "@/lib/errors";
 import { generateStructured } from "@/lib/ai";
@@ -311,6 +314,23 @@ export async function draftAgencyWeek(tripId: string, agencyId: string) {
   let picks = validatePicks(data.picks, input);
   if (picks.length === 0) picks = validatePicks(proposal, input);
   return writeAiPicks(ctx, picks);
+}
+
+/**
+ * ACX.8: a person has checked the AI's suggestions on a direct trip, so the traveller may confirm.
+ * The items stay the AI's (the traveller can still move or remove them); only the approval time moves.
+ */
+export async function approveAiSuggestions(tripId: string) {
+  const trip = await loadTripForMutation(tripId, { kind: "staff" });
+  if (trip.agencyId) throw conflict("The agency approves suggestions on its own trips.");
+  assertItineraryEditable(trip.status, trip.itinerary.confirmedAt);
+  const ai = await prisma.itineraryItem.findMany({ where: { itineraryId: trip.itinerary.id, addedBy: "AI" }, select: { addedBy: true, createdAt: true } });
+  const pending = aiItemsAwaitingReview(ai, trip.itinerary.aiReviewedAt);
+  if (pending === 0) throw conflict("There are no new suggestions to approve.");
+  await prisma.itinerary.update({ where: { id: trip.itinerary.id }, data: { aiReviewedAt: new Date() } });
+  const client = await prisma.client.findUniqueOrThrow({ where: { id: trip.clientId }, select: { email: true } });
+  await sendSuggestionsApprovedNotice({ to: client.email, tripName: trip.name, link: `${env().APP_URL.replace(/\/$/, "")}/trip/itinerary?trip=${trip.id}` });
+  return { trip, approved: pending };
 }
 
 /** The agency keeps every remaining suggestion in one action: they become its own items. */

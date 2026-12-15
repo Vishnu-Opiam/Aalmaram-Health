@@ -41,8 +41,8 @@ export async function loginAction(
     const input = parseForm(loginSchema, formData);
 
     // Two windows: a burst limit per IP, and a slower limit per account.
-    enforceRateLimit(await requestKey("login"), 10, 5 * 60_000);
-    enforceRateLimit(`account:${input.email}`, 5, 5 * 60_000);
+    await enforceRateLimit(await requestKey("login"), 10, 5 * 60_000);
+    await enforceRateLimit(`account:${input.email}`, 5, 5 * 60_000);
 
     const user = await prisma.user.findUnique({
       where: { email: input.email },

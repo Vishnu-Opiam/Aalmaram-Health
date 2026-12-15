@@ -93,6 +93,19 @@ test("on a phone, the Menu button opens every page", async ({ page }) => {
   await expect(page).toHaveURL(/\/for-travel-agencies$/);
 });
 
+test("a visitor browsing the public site gets no cookies and no analytics (ACX.7)", async ({ page, context }) => {
+  const hosts = new Set<string>();
+  page.on("request", (r) => hosts.add(new URL(r.url()).host));
+  for (const path of ["/", "/health-check", "/about", "/talk"]) {
+    await page.goto(path);
+    await expect(page.locator("main")).toBeVisible();
+  }
+  // Only sign-in sets a cookie (the three httpOnly sessions). A banner is needed the day this fails.
+  expect(await context.cookies()).toEqual([]);
+  const own = new URL(page.url()).host;
+  expect([...hosts].filter((h) => h !== own && h !== "images.unsplash.com")).toEqual([]);
+});
+
 test("the old safety page redirects to Is it safe?", async ({ page }) => {
   const response = await page.goto("/safety");
   expect(response?.url()).toMatch(/\/is-it-safe$/);

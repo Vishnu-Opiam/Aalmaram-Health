@@ -1,4 +1,5 @@
 import "server-only";
+import { aiItemsAwaitingReview } from "@/domain/itineraries/ai-review";
 import type { AddedBy, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { conflict, forbidden, notFound, validation } from "@/lib/errors";
@@ -39,7 +40,7 @@ export async function loadTripForMutation(tripId: string, scope: BlockScope, db:
       startDate: true,
       endDate: true,
       travellers: true,
-      itinerary: { select: { id: true, confirmedAt: true } },
+      itinerary: { select: { id: true, confirmedAt: true, aiReviewedAt: true } },
     },
   });
   if (!trip || !trip.itinerary) {
@@ -223,6 +224,12 @@ export async function confirmItinerary(tripId: string, scope: BlockScope) {
   assertTransition(trip.status, "AWAITING_PAYMENT");
   const blocks = await prisma.itineraryItem.count({ where: { itineraryId: trip.itinerary.id } });
   if (blocks === 0) throw conflict("Add at least one activity before confirming.");
+  if (scope.kind === "client") {
+    const ai = await prisma.itineraryItem.findMany({ where: { itineraryId: trip.itinerary.id, addedBy: "AI" }, select: { addedBy: true, createdAt: true } });
+    if (aiItemsAwaitingReview(ai, trip.itinerary.aiReviewedAt) > 0) {
+      throw conflict("Your coordinator is still checking the suggested activities. You can confirm once they have.");
+    }
+  }
 
   const confirmedAt = new Date();
   await prisma.$transaction(async (tx) => {

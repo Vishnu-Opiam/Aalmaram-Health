@@ -40,7 +40,7 @@ import { refreshUrl } from "@/lib/refresh-url";
 import { setBookingStatusForItem } from "@/lib/services/operations";
 import { approveProposal, placeHealthDays, shareProposal, withdrawProposal } from "@/lib/services/agency-trips";
 import { healthStartSchema } from "@/lib/validation/schemas";
-import { draftItinerary, extractRequirements, suggestionsForSlot } from "@/lib/services/ai-planning";
+import { approveAiSuggestions, draftItinerary, extractRequirements, suggestionsForSlot } from "@/lib/services/ai-planning";
 
 const STAFF = { kind: "staff" } as const;
 const tripUrl = (tripId: string, hash = "") => `${refreshUrl(`/admin/trips/${tripId}`)}${hash}`;
@@ -355,6 +355,24 @@ export async function draftItineraryWithAiAction(_prev: FormState, formData: For
       metadata: { added, removed },
     });
     return successState(`${added} suggested activities added.`, tripUrl(tripId, "#itinerary"));
+  });
+}
+
+/** ACX.8: a person checked the AI's suggestions on a direct trip; the traveller may now confirm. */
+export async function approveAiSuggestionsAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("ai.approve", formData, async () => {
+    const user = await requireUser();
+    const tripId = String(formData.get("tripId") ?? "");
+    const { approved } = await approveAiSuggestions(tripId);
+    await logActivity({
+      action: ACTIVITY_ACTIONS.AI_SUGGESTIONS_APPROVED,
+      entityType: "Trip",
+      entityId: tripId,
+      actorUserId: user.id,
+      actorLabel: user.name,
+      metadata: { approved },
+    });
+    return successState("Suggestions approved. The client can confirm their trip.", tripUrl(tripId, "#itinerary"));
   });
 }
 

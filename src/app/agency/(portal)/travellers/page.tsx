@@ -2,12 +2,16 @@ import type { Metadata } from "next";
 import { AppLink as Link, ButtonLink, Card, EmptyState, PageHeader, Table, Td, Th, Tr } from "@/components/ui/primitives";
 import { requireAgencyPage } from "@/lib/auth/guards";
 import { agencyScope } from "@/lib/services/agency-scope";
+import { Pager } from "@/components/admin/pager";
+import { pageOf, pageRequest } from "@/domain/shared/pagination";
+import { param } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Travellers" };
 
-export default async function TravellersPage() {
+export default async function TravellersPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requireAgencyPage();
-  const clients = await agencyScope(user).clients();
+  const paging = pageRequest(param(await searchParams, "page"));
+  const { rows: clients, page, hasNext } = pageOf(await agencyScope(user).clients(paging), paging);
   return (
     <div className="space-y-6">
       <PageHeader eyebrow={user.agency.name} title="Travellers" description="Only your agency's travellers appear here."
@@ -42,6 +46,7 @@ export default async function TravellersPage() {
             </tbody>
           </Table>
         )}
+        <Pager path="/agency/travellers" page={page} hasNext={hasNext} />
       </Card>
     </div>
   );

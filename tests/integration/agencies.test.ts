@@ -1,3 +1,4 @@
+import { pageRequest } from "@/domain/shared/pagination";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAdmin, prisma, resetDatabase, utcDay } from "./helpers";
 
@@ -177,6 +178,9 @@ describe("agencies (integration)", () => {
 
     expect(await b.clients()).toEqual([]);
     expect(await b.trips()).toEqual([]);
+    // Paging (ACX.6) narrows within the agency, never widens past it.
+    expect(await b.clients(pageRequest("1"))).toEqual([]);
+    expect(await b.trips(pageRequest("1"))).toEqual([]);
     await expect(b.client(aClient.id)).rejects.toThrow(/not found|could not be found/i);
     await expect(b.client(direct.id)).rejects.toThrow(/not found|could not be found/i);
     await expect(b.trip(aTrip.id)).rejects.toThrow(/not found|could not be found/i);
@@ -189,6 +193,8 @@ describe("agencies (integration)", () => {
     // And A sees its own, with no internal fields.
     const aClients = await agencyScope(aUser).clients();
     expect(aClients.map((c) => c.id)).toEqual([aClient.id]);
+    expect((await agencyScope(aUser).trips(pageRequest("1"))).map((t) => t.id)).toEqual([aTrip.id]);
+    expect(await agencyScope(aUser).trips(pageRequest("2", 1))).toEqual([]);
     expect(Object.keys(aClients[0]!)).not.toEqual(expect.arrayContaining(["generalPreferences", "relationshipManagerId", "marketingOptIn", "passwordHash"]));
   });
 

@@ -11,6 +11,9 @@ import {
   PageHeader,
 } from "@/components/ui/primitives";
 import { PortalAccessPanel } from "./portal-access-panel";
+import { ActionButton } from "@/components/admin/action-button";
+import { eraseClientAction } from "../actions";
+import { erasedEmail } from "@/domain/clients/privacy";
 import { env } from "@/lib/env";
 import {
   ClientStatusBadge,
@@ -39,7 +42,7 @@ export default async function ClientDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await requireUserPage("/admin/clients");
+  const user = await requireUserPage("/admin/clients");
   const { id } = await params;
 
   const client = await prisma.client.findUnique({
@@ -246,6 +249,32 @@ export default async function ClientDetailPage({
                     : null
                 }
               />
+            </div>
+          </Card>
+
+          <Card>
+            <CardHeader title="Privacy" description="Their data on request. Invoices and payments are kept either way." />
+            <div className="space-y-3 px-5 py-4 text-[13px]">
+              {client.email === erasedEmail(client.id) ? (
+                <p className="text-ink-500">This client's personal data has been erased.</p>
+              ) : (
+                <>
+                  <ButtonLink href={`/admin/clients/${client.id}/export`} variant="secondary" size="sm">
+                    Download their data
+                  </ButtonLink>
+                  {user.roles.includes("ADMIN") && (
+                    <ActionButton
+                      action={eraseClientAction}
+                      fields={{ clientId: client.id }}
+                      variant="danger"
+                      pendingLabel="Erasing…"
+                      confirm={`Erase ${client.name}'s personal data? Name, contact details, conversations, notes, feedback words and photos, and travel documents are removed for good. Invoices and payments stay. This cannot be undone.`}
+                    >
+                      Erase personal data
+                    </ActionButton>
+                  )}
+                </>
+              )}
             </div>
           </Card>
 

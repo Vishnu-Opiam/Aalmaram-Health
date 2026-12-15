@@ -483,6 +483,9 @@ export const chatMessageSchema = z.object({
 });
 
 /** Staff set the client's portal password; the client signs in with loginSchema. */
+/** ACX.3: erasing a client's personal data. The client page asks for confirmation first. */
+export const clientEraseSchema = z.object({ clientId: requiredText("Client") });
+
 export const clientPasswordSchema = z.object({
   clientId: requiredText("Client"),
   password: z

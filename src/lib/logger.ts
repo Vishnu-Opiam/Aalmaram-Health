@@ -36,6 +36,26 @@ const SENSITIVE_KEYS = new Set([
   "avoid",
   "reply",
   "text",
+  // ACX.3: contact details and the free text added since (AC5 to AC9).
+  "email",
+  "phone",
+  "comment",
+  "gpresponse",
+  "attribution",
+  "note",
+  "notes",
+  "staffnote",
+  "staynotes",
+  "clientfacingnotes",
+  "internalnotes",
+  "requestbody",
+  "requestsubject",
+  "response",
+  "licencereference",
+  "billtosnapshot",
+  "address",
+  "addressline",
+  "dateofbirth",
 ]);
 
 function redact(value: unknown, depth = 0): unknown {

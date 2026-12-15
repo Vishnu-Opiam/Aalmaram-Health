@@ -776,6 +776,9 @@ model Itinerary {
   id          String    @id @default(cuid())
   tripId      String    @unique
   confirmedAt DateTime?
+  /// ACX.8: when staff last approved the AI's suggestions. A direct traveller cannot confirm
+  /// while an AI-added item is newer than this (agency trips are approved by the agency).
+  aiReviewedAt DateTime?
   adminNotes  String?
   clientNotes String?
   createdAt   DateTime  @default(now())
@@ -1689,4 +1692,38 @@ model CancellationQuote {
   invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
 
   @@index([tripId, status])
+}
+
+// ---------------------------------------------------------------------------
+// Rate limits (ACX.2): shared by every server instance, unlike the old in-memory map.
+// `key` is a SHA-256 of the limiter key, so emails and IP addresses are never stored.
+// Expired rows are deleted by the daily ops run.
+// ---------------------------------------------------------------------------
+
+enum NotificationStatus {
+  SENT
+  FAILED
+}
+
+/// ACX.1: one row per message handed to the email transport. Holds no address, subject or
+/// body: the recipient is a SHA-256 of the lower-cased address, enough to answer "did we email
+/// this person" and to match a provider's bounce report later. Deleted by the retention run.
+model NotificationLog {
+  id            String             @id @default(cuid())
+  template      String
+  transport     String
+  recipientHash String
+  status        NotificationStatus
+  createdAt     DateTime           @default(now())
+
+  @@index([recipientHash, createdAt])
+  @@index([createdAt])
+}
+
+model RateLimitBucket {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
 }

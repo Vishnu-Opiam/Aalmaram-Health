@@ -4,12 +4,16 @@ import { formatDateRange } from "@/domain/shared/dates";
 import { agencyTripStage } from "@/domain/quotes/labels";
 import { requireAgencyPage } from "@/lib/auth/guards";
 import { agencyScope } from "@/lib/services/agency-scope";
+import { Pager } from "@/components/admin/pager";
+import { pageOf, pageRequest } from "@/domain/shared/pagination";
+import { param } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Trips" };
 
-export default async function AgencyTripsPage() {
+export default async function AgencyTripsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requireAgencyPage();
-  const trips = await agencyScope(user).trips();
+  const paging = pageRequest(param(await searchParams, "page"));
+  const { rows: trips, page, hasNext } = pageOf(await agencyScope(user).trips(paging), paging);
   return (
     <div className="space-y-6">
       <PageHeader
@@ -52,6 +56,7 @@ export default async function AgencyTripsPage() {
             </tbody>
           </Table>
         )}
+        <Pager path="/agency/trips" page={page} hasNext={hasNext} />
       </Card>
     </div>
   );

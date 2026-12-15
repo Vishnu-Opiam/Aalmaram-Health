@@ -1,4 +1,5 @@
 import "server-only";
+import { aiItemsAwaitingReview } from "@/domain/itineraries/ai-review";
 import type { ComponentKind, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { PRICE_UNIT_LABELS } from "@/domain/vendors/profile";
@@ -197,6 +198,7 @@ export async function loadBuilderTrip(
     editable,
     byAgency: trip.agencyId !== null,
     confirmedAt: trip.itinerary.confirmedAt?.toISOString() ?? null,
+    aiAwaitingReview: aiItemsAwaitingReview(items, trip.itinerary.aiReviewedAt),
     total: agencyTraveller ? null : total.toString(),
     currency,
     mixedCurrencies,

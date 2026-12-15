@@ -5,13 +5,17 @@ import { formatGbp } from "@/domain/health-check/pricing";
 import { formatShortDate } from "@/domain/shared/dates";
 import { requireAgencyPage } from "@/lib/auth/guards";
 import { listInvoices } from "@/lib/services/billing";
+import { param } from "@/lib/utils";
+import { Pager } from "@/components/admin/pager";
+import { pageOf, pageRequest } from "@/domain/shared/pagination";
 
 export const metadata: Metadata = { title: "Billing" };
 
 /** The agency's invoices and credit notes (AC6.5): one invoice per trip, paid to Aal Care in pounds. */
-export default async function AgencyBillingPage() {
+export default async function AgencyBillingPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requireAgencyPage();
-  const invoices = await listInvoices({ agencyId: user.agency.id });
+  const paging = pageRequest(param(await searchParams, "page"));
+  const { rows: invoices, page, hasNext } = pageOf(await listInvoices({ agencyId: user.agency.id }, paging), paging);
   return (
     <div className="space-y-6">
       <PageHeader eyebrow={user.agency.name} title="Billing" description="One invoice per trip: clinic and vendor costs at cost, our fee shown separately. Your own suppliers are never on it." />
@@ -66,6 +70,7 @@ export default async function AgencyBillingPage() {
             </tbody>
           </Table>
         )}
+        <Pager path="/agency/billing" page={page} hasNext={hasNext} />
       </Card>
     </div>
   );

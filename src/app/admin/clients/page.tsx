@@ -13,6 +13,8 @@ import {
   Tr,
 } from "@/components/ui/primitives";
 import { FilterBar } from "@/components/admin/filter-bar";
+import { Pager } from "@/components/admin/pager";
+import { pageOf, pageRequest } from "@/domain/shared/pagination";
 import {
   CLIENT_STATUS_OPTIONS,
   ClientStatusBadge,
@@ -60,9 +62,12 @@ export default async function ClientsPage({
     ...ownerFilter(owner),
   };
 
-  const clients = await prisma.client.findMany({
+  const paging = pageRequest(param(params, "page"));
+  const { rows: clients, page, hasNext } = pageOf(await prisma.client.findMany({
     where,
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    skip: paging.skip,
+    take: paging.take,
     include: {
       relationshipManager: { select: { name: true } },
       agency: { select: { name: true } },
@@ -70,7 +75,7 @@ export default async function ClientsPage({
       trips: { orderBy: { startDate: "asc" }, select: { startDate: true, endDate: true, status: true } },
       _count: { select: { trips: true } },
     },
-  });
+  }), paging);
 
   return (
     <div className="space-y-5">
@@ -118,6 +123,7 @@ export default async function ClientsPage({
         ]}
       />
 
+      {clients.length === 0 && page > 1 && <Pager path="/admin/clients" page={page} hasNext={false} query={{ q, status, owner }} />}
       {clients.length === 0 ? (
         <EmptyState
           title={
@@ -175,9 +181,13 @@ export default async function ClientsPage({
               ))}
             </tbody>
           </Table>
-          <p className="px-4 py-2.5 text-xs text-ink-400">
-            {pluralise(clients.length, "client")}
-          </p>
+          <Pager
+            path="/admin/clients"
+            page={page}
+            hasNext={hasNext}
+            query={{ q, status, owner }}
+            summary={pluralise(clients.length, "client")}
+          />
         </Card>
       )}
     </div>

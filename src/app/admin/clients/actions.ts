@@ -3,7 +3,8 @@
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth/guards";
 import { notFound, validation } from "@/lib/errors";
-import { clientPasswordSchema, clientSchema } from "@/lib/validation/schemas";
+import { clientEraseSchema, clientPasswordSchema, clientSchema } from "@/lib/validation/schemas";
+import { eraseClient } from "@/lib/services/privacy";
 import { parseDateInput } from "@/domain/shared/dates";
 import {
   parseForm,
@@ -171,6 +172,19 @@ export async function setClientPasswordAction(
     return successState(
       `Login saved. Share the password with the client; they sign in with ${client.email}.`,
       refreshUrl(`/admin/clients/${client.id}`),
+    );
+  });
+}
+
+/** ACX.3: admins only (checked in the service); refused while a trip is being paid for, booked or travelled. */
+export async function eraseClientAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("client.erase", formData, async () => {
+    const user = await requireUser();
+    const { clientId } = parseForm(clientEraseSchema, formData);
+    const result = await eraseClient(clientId, user);
+    return successState(
+      `Personal data erased: ${result.trips} trip${result.trips === 1 ? "" : "s"} cleared, ${result.files} file${result.files === 1 ? "" : "s"} removed.`,
+      refreshUrl(`/admin/clients/${clientId}`),
     );
   });
 }
