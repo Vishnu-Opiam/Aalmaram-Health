@@ -251,7 +251,10 @@ Pre-pivot Phases 5 to 8 and the Website track below are **superseded**: their re
   unhandled server error (route pattern, never the URL, which can carry tokens). `/admin/ai-runs` shows usage over 30
   days by task and model (calls, failures, tokens). An error tracker and booking/payment metrics wait for a human
   choice (Blockers)
-- [ ] ACX.5 Backups: restore runbook and drill
+- [!] ACX.5 Backups and restore: `docs/platform/restore-runbook.md` (Neon point-in-time branch, check, delete; a
+  real restore; what a restore does not bring back) and `npm run db:restore-check`, a read-only check of a restored
+  database (last migration, newest audit and payment rows, every table's count), tried on the local database. The
+  production drill needs a person with Neon access (Blockers)
 - [ ] ACX.7 Cookies and analytics
 
 ## Pre-pivot phases (history)
@@ -541,6 +544,7 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 
 | Raised | Task | Question | Answer |
 | --- | --- | --- | --- |
+| 2026-12-15 | ACX.5 | **Production restore drill**: someone with Neon access runs the drill in `docs/platform/restore-runbook.md` once before real money (AC6), records it in the session log, and confirms the plan's restore window is long enough. | |
 | 2026-12-15 | ACX.4 | **Error tracking and metrics**: which error tracker (Sentry or similar, a paid service), and do we turn on Vercel Observability Plus for custom metrics on bookings and payments (`@vercel/functions` `metric()`, billed per event)? The hook for the tracker is `src/instrumentation.ts`. | |
 | 2026-12-15 | ACX.1 | **Email provider** (Resend, Postmark, SES or SMTP): which one, the sending domain, and who provisions it. Once chosen: implement the transport behind `EMAIL_TRANSPORT`, add its bounce webhook (match on `NotificationLog.recipientHash`), and per-brand templates for agency mode. | |
 | 2026-12-15 | ACX.3 | **Retention periods and what erasure keeps** (with a lawyer): leads and agency enquiries are kept 24 months (`RETENTION_MONTHS`, holding); erasure keeps invoices and payments with the bill-to name, trip shells and bookings. Also: how long to keep conversations and feedback after a trip, and AI run records. | |

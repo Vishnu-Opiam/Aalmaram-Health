@@ -15,6 +15,7 @@
     "partners:import": "tsx prisma/import-partners.ts",
     "package:seed": "tsx prisma/seed-package.ts",
     "db:studio": "prisma studio",
+    "db:restore-check": "node scripts/restore-check.mjs",
     "admin:create": "tsx prisma/create-admin.ts",
     "dev": "next dev -p 3000",
     "build": "prisma generate && tsx prisma/import-partners.ts --on-vercel-production && tsx prisma/seed-package.ts --on-vercel-production && next build",
