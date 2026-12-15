@@ -2,7 +2,8 @@ import "server-only";
 import type { ComponentKind, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { PRICE_UNIT_LABELS } from "@/domain/vendors/profile";
-import { toDateInputValue } from "@/domain/shared/dates";
+import { keralaDay, toDateInputValue } from "@/domain/shared/dates";
+import { currentVettingWhere } from "@/domain/vendors/vetting";
 import {
   blockDay,
   blockEndsAt,
@@ -224,10 +225,14 @@ const libraryComponentSelect = {
   vendor: placeVendor,
 } satisfies Prisma.ComponentSelect;
 
-const activeComponent = {
-  status: "ACTIVE",
-  vendor: { status: "ACTIVE" },
-} satisfies Prisma.ComponentWhereInput;
+/** AC9.1: only a provider checked in person can be added to a trip, so only its items are offered. */
+const vettedVendor = () => ({ vettings: { some: currentVettingWhere(keralaDay(new Date())) } }) satisfies Prisma.VendorWhereInput;
+
+const activeComponent = () =>
+  ({
+    status: "ACTIVE",
+    vendor: { status: "ACTIVE", ...vettedVendor() },
+  }) satisfies Prisma.ComponentWhereInput;
 
 function toLibraryComponent(comp: Prisma.ComponentGetPayload<{ select: typeof libraryComponentSelect }>): LibraryComponent {
   return {
@@ -251,7 +256,7 @@ function toLibraryComponent(comp: Prisma.ComponentGetPayload<{ select: typeof li
 
 /** Everything bookable: active components of active vendors, by module → catalogue. */
 export async function loadLibrary(opts: { excludeKinds?: ComponentKind[] } = {}): Promise<Library> {
-  const where = opts.excludeKinds?.length ? { ...activeComponent, kind: { notIn: opts.excludeKinds } } : activeComponent;
+  const where = opts.excludeKinds?.length ? { ...activeComponent(), kind: { notIn: opts.excludeKinds } } : activeComponent();
   const modules = await prisma.module.findMany({
     where: { status: "ACTIVE" },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
@@ -328,12 +333,18 @@ function toPlace(v: Prisma.VendorGetPayload<{ select: typeof placeSelect }>): Pl
   };
 }
 
+/** placeSelect, offering only what can be added today: a place stays visible, an unchecked one with nothing to add. */
+const placeSelectToday = () => ({
+  ...placeSelect,
+  components: { ...placeSelect.components, where: { ...placeSelect.components.where, vendor: vettedVendor() } },
+});
+
 /** Every active partner place, by name. Places without experiences are included. */
 export async function loadPlaces(): Promise<Place[]> {
   const vendors = await prisma.vendor.findMany({
     where: { status: "ACTIVE" },
     orderBy: { name: "asc" },
-    select: placeSelect,
+    select: placeSelectToday(),
   });
   return vendors.map(toPlace);
 }
@@ -344,7 +355,7 @@ export async function loadPlaces(): Promise<Place[]> {
  */
 export async function loadPlace(publicSlug: string): Promise<Place | null> {
   const lookup = placeLookup(publicSlug);
-  const vendor = await prisma.vendor.findFirst({ where: { ...lookup, status: "ACTIVE" }, select: placeSelect });
+  const vendor = await prisma.vendor.findFirst({ where: { ...lookup, status: "ACTIVE" }, select: placeSelectToday() });
   if (!vendor) return null;
   if ("slug" in lookup && !mayNameVendor(vendor)) return null;
   return toPlace(vendor);

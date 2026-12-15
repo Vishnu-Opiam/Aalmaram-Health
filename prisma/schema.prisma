@@ -389,6 +389,7 @@ model User {
   conversations  Conversation[]
   payments       Payment[]
   moneyOut       MoneyOut[]
+  complaints     Complaint[]    @relation("ComplaintOwner")
 }
 
 // ---------------------------------------------------------------------------
@@ -448,6 +449,7 @@ model Vendor {
   feedPosts     FeedPost[]
   photos        VendorPhoto[]
   packages      HealthCheckPackage[]
+  vettings      VendorVetting[]
 
   @@index([status])
   @@index([moduleId])
@@ -702,6 +704,8 @@ model Trip {
   cancellationQuotes CancellationQuote[]
   incidents          Incident[]
   feedback           TripFeedback?
+  complaints         Complaint[]
+  seriousFindings    SeriousFindingCheck?
 
   @@index([clientId])
   @@index([status])
@@ -938,6 +942,105 @@ model TripFeedback {
   trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
 
   @@index([approvedAt])
+}
+
+// AC9.1: an in-person visit and licence check. INTERNAL: agencies, travellers and
+// the site learn only whether a vendor is checked (the trust strip), never these
+// fields. A vendor keeps its history; the latest unexpired record counts.
+// Cascades with the vendor (a child record), unlike the inventory relations.
+model VendorVetting {
+  id                String   @id @default(cuid())
+  vendorId          String
+  visitedInPersonAt DateTime @db.Date
+  // A name, not a staff account: the visit may be made by someone without a login.
+  visitedBy         String
+  licenceChecked    Boolean
+  licenceReference  String?
+  insuranceSeen     Boolean
+  notes             String?
+  nextReviewDue     DateTime @db.Date
+  recordedById      String
+  createdAt         DateTime @default(now())
+
+  vendor Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@index([vendorId, nextReviewDue])
+}
+
+// AC9.3: the six standard operating procedures, summarised for the public pages
+// and the agency portal. Hidden until published.
+enum StandardKey {
+  PARTNER_ONBOARDING
+  PROVIDER_VETTING
+  CLIENT_JOURNEY
+  SERIOUS_FINDINGS
+  DATA_HANDLING
+  COMPLAINTS
+}
+
+model StandardSummary {
+  id          String      @id @default(cuid())
+  key         StandardKey @unique
+  title       String
+  summary     String
+  version     String
+  publishedAt DateTime?
+  updatedById String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+// AC9.4: the case manager's checklist when MediVision reports a serious finding.
+// Holds no clinical detail and has no free-text field, on purpose. Staff only:
+// never in an agency, traveller or timeline view.
+model SeriousFindingCheck {
+  id                  String    @id @default(cuid())
+  tripId              String    @unique
+  referralLetterGiven Boolean   @default(false)
+  agencyInformed      Boolean   @default(false)
+  openedById          String
+  openedAt            DateTime  @default(now())
+  completedAt         DateTime?
+  updatedAt           DateTime  @updatedAt
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+}
+
+// AC9.5: complaints about a trip. The agency sees its own trips' complaints, so
+// the summary and response are written for it (no health details).
+enum ComplaintSource {
+  TRAVELLER
+  AGENCY
+  VENDOR
+  OTHER
+}
+
+enum ComplaintStatus {
+  OPEN
+  RESPONDED
+  CLOSED
+}
+
+model Complaint {
+  id            String          @id @default(cuid())
+  tripId        String
+  raisedBy      ComplaintSource
+  summary       String
+  status        ComplaintStatus @default(OPEN)
+  ownerId       String
+  responseDueOn DateTime        @db.Date
+  response      String?
+  respondedAt   DateTime?
+  closedAt      DateTime?
+  createdById   String
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  trip  Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  owner User @relation("ComplaintOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+
+  @@index([tripId])
+  @@index([status, responseDueOn])
 }
 
 /// A file in private storage (src/lib/storage.ts). Owner is polymorphic

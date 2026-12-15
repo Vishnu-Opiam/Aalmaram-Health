@@ -110,6 +110,7 @@ export const ACTIVITY_ACTIONS = {
   STANDARD_PUBLISHED: "standard.published",
   COMPLAINT_OPENED: "complaint.opened",
   COMPLAINT_UPDATED: "complaint.updated",
+  SERIOUS_FINDINGS_CHECKLIST: "trip.serious_findings_checklist",
   FILE_UPLOADED: "file.uploaded",
   FILE_REMOVED: "file.removed",
   STAFF_SIGNED_IN: "staff.signed_in",

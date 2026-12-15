@@ -10,10 +10,10 @@
 - **Aal Care pivot** (agreed 10 Dec 2026). Plan: `docs/platform/AAL-CARE-PIVOT-PLAN.md`. Sources: `inputs/aal-care/` (local only).
 - Phase: AC2 to AC6 built on `feat/ac2-package` (stacked on `feat/ac1-site`): the package as data; agencies as
   tenants with their own portal at `/agency`; agency trips, pricing and proposals; booking and operations; invoices
-  and payments; the traveller portal rework (AC7); during and after the trip (AC8). Next: AC9 (standards and
-  vetting surfaces)
-- Branch: `feat/aal-care` (trunk, cut from `feat/real-vendors-11-18` at `51b7b63`); AC1 on `feat/ac1-site`; AC2 on
-  `feat/ac2-package`
+  and payments; the traveller portal rework (AC7); during and after the trip (AC8). AC9 (standards and vetting)
+  on `feat/ac9-standards`, stacked on `feat/ac2-package`. Next: ACX (hardening)
+- Branch: `feat/aal-care` (trunk, cut from `feat/real-vendors-11-18` at `51b7b63`); AC1 on `feat/ac1-site`; AC2 to AC8
+  on `feat/ac2-package` (PR #18); AC9 on `feat/ac9-standards`
 - Last updated: 2026-12-15
 
 ## Aal Care pivot (phases AC0 to AC9, ACX; tasks and acceptance criteria in `AAL-CARE-PIVOT-PLAN.md`)
@@ -209,8 +209,24 @@ Pre-pivot Phases 5 to 8 and the Website track below are **superseded**: their re
 - [x] AC8.7 `/admin/reports`: trips by channel and stage, proposal → approved, fee revenue (issued less credit
   notes, void left out), bookings confirmed on time, health days placed and placed again
 
-### AC9, ACX
-- [ ] AC9 Standards and vetting surfaces
+### AC9 Standards and vetting surfaces
+- [x] AC9.1 `VendorVetting` (visit date, who, licence checked, licence reference and notes internal, insurance seen,
+  next review). Recorded on the vendor page (`#vetting`); the vendor list has a Vetting column. A vendor is checked
+  while its latest record has the licence checked and the review date has not passed. Unchecked vendors' items cannot
+  be added to a trip (staff builder, traveller, agency health days) and drop out of the library, Explore and the AI
+  planner; items already on a trip stay
+- [x] AC9.2 The trust strip's "Licensed providers, checked in person" turns on when every active vendor with an active
+  item is checked (or when the claim is approved in `claims.ts`); `/admin/standards` says whether it shows and who is
+  missing
+- [x] AC9.3 `StandardSummary` for the six procedures, edited and published at `/admin/standards`; shown on Is it
+  safe?, For travel agencies and the agency's package page once published. Saving refuses medical and compliance claims
+- [x] AC9.4 Serious-findings checklist on the admin trip page (in progress or completed trips): referral letter given,
+  agency informed (agency trips only). Two yes/no answers and no text; staff only
+- [x] AC9.5 Complaints on the admin trip page: who raised it, owner, respond-by date (5 days by default), status
+  OPEN → RESPONDED → CLOSED with a response. Health wording refused. Ops lists open ones (overdue first); the agency
+  sees its own trips' complaints, owner, date and our response
+
+### ACX
 - [ ] ACX Hardening (scheduled into the phases above)
 
 ## Pre-pivot phases (history)
@@ -348,6 +364,13 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-15 | **A vendor is checked** while its latest vetting record has the licence checked and the review date is today or later (Kerala calendar). A review defaults to a year after the visit and may be at most two years out; the visit cannot be in the future (also SQL checks). | AC9.1. Insurance is recorded but does not decide it: the plan names the licence as the check. |
+| 2026-12-15 | **Unchecked vendors are refused only for new additions**; items already on a trip stay when a record lapses. Library, Explore, places and the AI planner list checked vendors' items only; a place stays visible with nothing to add. | Pulling confirmed items off live trips would be worse than a lapsed review. |
+| 2026-12-15 | **The "checked in person" claim turns on by itself** once every bookable vendor (active, with an active item) is checked; approving it in `claims.ts` still forces it on. | AC9.2 offers either; the data route keeps the claim true without a deploy. |
+| 2026-12-15 | **Standards are data, not claims**: the `ourStandards` holding claim is removed; `StandardSummary` rows are published one by one. Saving refuses medical claims and the words GDPR, DPDP, HIPAA, compliant, compliance, certified. | CLAUDE.md §4 forbids compliance claims; staff write the text. |
+| 2026-12-15 | **Complaint deadline 5 days** by default (holding, `DEFAULT_RESPONSE_DAYS`), editable per complaint. The complaint wording guard is narrower than the incident guard ("doctor", "clinic", "results" allowed) because agencies read complaints. | The complaints SOP is not written yet. |
+| 2026-12-15 | **The serious-findings checklist holds two booleans and no text**, staff only, never in agency or traveller projections. | AC9.4; the protocol with MediVision is still being agreed. |
+| 2026-12-15 | **Seed standards are published only in the full local seed**, never in content-only seeds. | Demo text must not appear on a deployed site. |
 | 2026-12-14 | Component prices stay in their own currency (EUR for the older inventory, INR for new); quotes convert to GBP with the newest `FxRate` (EUR and INR rows seeded). No mass migration of prices. | Rewriting every price is lossy and irreversible; conversion at quote time is what AC4 needs anyway. |
 | 2026-12-14 | New module "Stays & Transfers" for STAY and TRANSFER components; one `SalesChannel` enum (DIRECT, AGENCY) serves fees now and the client channel in AC3. | Keeps the module list meaning "what kind of thing", and one channel vocabulary. |
 | 2026-12-14 | Listing consent: every module except Heritage & Culture (public places) needs consent to be named. A masked vendor also loses its slug (opaque `p-<id>`), description, highlights and website, and its feed posts are hidden. | Any of those would name the vendor by another route. |
@@ -485,6 +508,10 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 
 | Raised | Task | Question | Answer |
 | --- | --- | --- | --- |
+| 2026-12-15 | AC9.1 | **Vet the real partners before AC9 deploys:** once this ships, nothing from a vendor without a current vetting record can be added to a trip (health days included). Staff need to record a visit for each live vendor first. | |
+| 2026-12-15 | AC9.3 | **The six procedure texts** (partner onboarding, provider vetting, client journey, serious findings, data handling, complaints): nothing is published until staff paste an agreed summary. | |
+| 2026-12-15 | AC9.4 | **Serious-findings protocol with MediVision**: who gives the referral letter, when the agency is told. The checklist only records the two steps. | |
+| 2026-12-15 | AC9.5 | **Complaint response deadline** from the complaints SOP (5 days is a placeholder). | |
 | 2026-12-15 | AC8.5 | **Feedback consent wording** (with a lawyer): travellers consent under holding version `2026-12-holding` (quote with first name and town; photos next to the words; GP answer without a name to agencies). Replace the copy in `src/content/portal/feedback.ts` and bump `FEEDBACK_CONSENT_VERSION`. | |
 | 2026-12-15 | AC8.2 | **Who to call on the day**: Today shows the case manager's name and email; a phone needs `CONTACT_PHONE` or staff phones (2026-10-23 question). | |
 | 2026-12-15 | AC7.1 | **Footer line under an agency's brand** (with a lawyer): holding wording "{agency} arranges your trip, and Aal Care coordinates it with independent providers in Kerala; it does not provide medical advice…". | |
@@ -532,6 +559,24 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 ## Session log
 
 Append one short entry per working session: date, branch, tasks touched, test status, next step.
+
+- **2026-12-15 (AC9 built)** · `feat/ac9-standards` (from `feat/ac2-package`). All five tasks built. Migration
+  `standards_vetting_complaints` (`VendorVetting`, `StandardSummary`, `SeriousFindingCheck`, `Complaint`, SQL checks).
+  Seed: every demo vendor checked except Periyar Wellness House (demo), so the trust line stays off until a visit is
+  recorded; two standards published locally; an answered complaint on George's agency trip and an open one on
+  Hannah's. Tests: unit + integration 388 passed (new `standards` suites); test vendors now carry a vetting record.
+  Browser (admin, agency owner, site, 375 px): recording Periyar's visit turned the trust line on; a compliance claim
+  and a review date before the visit were refused; a complaint with health wording was refused with the text kept.
+  Fixed on the way: `ActionForm` now has `method="post"` (a click before hydration sent the fields as a GET query
+  string); direct trips no longer offer "The agency" as a complaint source; complaint wording errors show once.
+  E2E (full run): 17 passed, 2 failed. `inventory.spec` failed on a link click that never navigated (the AC8 flake;
+  passed on three re-runs). `standards.spec` assumed the seed's Periyar was the only unchecked vendor, but vendors
+  other specs create are unchecked too, so the line rightly stayed off; the spec now records a visit for every
+  unchecked vendor. Re-runs then showed two harness issues, both fixed: a dropped mid-hydration click (the spec
+  follows the href) and the site cache surviving the e2e database reset (`e2e-db.mjs` now clears
+  `.next/cache/fetch-cache`). Each standards step has passed in some run, but **the spec has not yet passed end to end in
+  one run**: the last re-runs could not build because the machine ran out of memory (other processes). Next: re-run
+  `npx playwright test tests/e2e/standards.spec.ts`, then ACX.
 
 - **2026-12-15 (AC8 built)** · `feat/ac2-package`. All seven tasks built (checkboxes above). Seed: Hannah Lee
   (demo traveller, direct) is on day 3 of a trip in Kerala today (Kerala dates, so "today" holds after 18:30 UTC),

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Band, BookButton, ClosingCta, Faq, frame, PageHero, Points } from "@/components/site/blocks";
 import { BanyanMark, RealFace, TakeHomePack, ThreePlusFourBar, TrustStrip, TwoNumbers } from "@/components/site/cues";
+import { loadSiteTrust } from "@/lib/services/standards";
 import { claim } from "@/content/claims";
 import { HEALTH_QUESTIONS, HOW_TESTS_HAPPEN, OPTIONAL_CONSULTATIONS } from "@/content/site/health-check";
 import { HOME } from "@/content/site/home";
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
  */
 export default async function HealthCheckPage() {
   const seriousFindings = claim("seriousFindings");
-  const pkg = await loadSitePackage();
+  const [pkg, { providersChecked }] = await Promise.all([loadSitePackage(), loadSiteTrust()]);
   return (
     <>
       <PageHero title={PAGE.title} intro={PAGE.intro} photo={PHOTOS.palms} short>
@@ -43,7 +44,7 @@ export default async function HealthCheckPage() {
         <div className="space-y-6 md:col-span-7 md:col-start-6">
           <p className="site-lead">{PAGE.whatItIs}</p>
           <p className="leading-relaxed text-night-muted">{PAGE.whoDoesIt}</p>
-          <TrustStrip className="pt-4" />
+          <TrustStrip className="pt-4" providersChecked={providersChecked} />
         </div>
       </section>
 

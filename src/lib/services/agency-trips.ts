@@ -6,7 +6,7 @@ import { conflict, forbidden, notFound, validation } from "@/lib/errors";
 import type { CurrentAgencyUser } from "@/lib/auth/guards";
 import { hashAccessToken, looksLikeAccessToken, newAccessToken } from "@/lib/auth/access-token";
 import { ACTIVITY_ACTIONS, logActivity } from "@/lib/services/activity-log";
-import { confirmItinerary } from "@/lib/services/itinerary-blocks";
+import { assertVendorsVetted, confirmItinerary } from "@/lib/services/itinerary-blocks";
 import { currentFxRates, feeInForce, healthDaysOf, loadPackage } from "@/lib/services/health-check-package";
 import { sendProposalConfirmedNotice } from "@/lib/services/notifications";
 import { planHealthDays } from "@/domain/health-check/schedule";
@@ -178,11 +178,12 @@ export async function placeHealthDays(tripId: string, healthStart: string | null
       status: "ACTIVE",
       ...(pkg.clinicalPartnerVendorId ? { vendorId: pkg.clinicalPartnerVendorId } : {}),
     },
-    select: { id: true, name: true, price: true, currency: true, vendor: { select: { branches: { where: { status: "ACTIVE" }, select: { id: true } } } } },
+    select: { id: true, name: true, price: true, currency: true, vendorId: true, vendor: { select: { branches: { where: { status: "ACTIVE" }, select: { id: true } } } } },
   });
   const byName = new Map(components.map((c) => [c.name, c]));
   const missing = names.filter((n) => !byName.has(n));
   if (missing.length > 0) throw conflict("The health day appointments are not set up yet. Please contact Aal Care.");
+  await assertVendorsVetted(components.map((c) => ({ vendorId: c.vendorId, name: c.name })));
 
   await prisma.$transaction(async (tx) => {
     await tx.itineraryItem.deleteMany({ where: { itineraryId: trip.itinerary.id, source: "PACKAGE" } });

@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { createAdmin, prisma, resetDatabase } from "./helpers";
+import { createAdmin, prisma, resetDatabase, vetted } from "./helpers";
 import { seedPackage } from "../../prisma/seed-package";
 import {
   addFee,
@@ -19,7 +19,7 @@ async function setup() {
   const admin = await createAdmin();
   const module = await prisma.module.create({ data: { name: "Health & Medical", sortOrder: 0 } });
   await prisma.vendor.create({
-    data: { name: "MediVision (demo)", slug: "medivision-demo", hqCity: "Kochi", phone: "+91 000", moduleId: module.id },
+    data: { ...vetted(), name: "MediVision (demo)", slug: "medivision-demo", hqCity: "Kochi", phone: "+91 000", moduleId: module.id },
   });
   await seedPackage(prisma);
   const pkg = (await loadPackage())!;

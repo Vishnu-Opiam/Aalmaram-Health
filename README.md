@@ -33,7 +33,12 @@ A public homepage and two interfaces over one data model:
   logistics only: the agency sees one fixed line, and a referral to MediVision
   carries no note. **Feedback** (`/admin/feedback`) approves consented quotes for
   the homepage; **Reports** (`/admin/reports`) shows trips, conversion, fee
-  revenue and on-time bookings by channel.
+  revenue and on-time bookings by channel. **Standards** (`/admin/standards`,
+  AC9) publishes summaries of the written procedures and shows whether every
+  bookable provider is checked in person; vendors record vetting visits on
+  their page, and a vendor without a current one cannot be added to a trip.
+  Trips carry **complaints** (owner, respond-by date, response) and, staff only,
+  a two-step serious-findings checklist with no clinical detail.
 - **Traveller portal** (`/trip`) — designed for older travellers (reasoning and
   stress test in [`docs/platform/portal-ux.md`](docs/platform/portal-ux.md)).
   Travellers sign in with their email and a password staff set for them. The
@@ -56,7 +61,8 @@ A public homepage and two interfaces over one data model:
   agency or the team.
 
 Agencies (`/agency`) see each trip's booking progress, their Aal Care contact
-and a timeline, refreshed every minute, and after the trip a summary
+and a timeline, refreshed every minute, the complaints on their trips with our
+response, our published standards, and after the trip a summary
 (`/agency/trips/<id>/summary`, also as PDF) with no medical content.
 
 ---

@@ -27,7 +27,8 @@ import { isMedicalQuestion, MEDICAL_DEFLECTION, safeText } from "@/domain/ai/saf
 import { normaliseMix } from "@/domain/trips/module-mix";
 import { blockDay, blockPrice, toBlockStart } from "@/domain/trips/blocks";
 import { assertItineraryEditable } from "@/domain/trips/status";
-import { addDays, daysBetweenInclusive, formatDateRange, toDateInputValue } from "@/domain/shared/dates";
+import { addDays, daysBetweenInclusive, formatDateRange, keralaDay, toDateInputValue } from "@/domain/shared/dates";
+import { currentVettingWhere } from "@/domain/vendors/vetting";
 import { addBlock, assertTravellerMayEdit, loadTripForMutation, type BlockScope } from "./itinerary-blocks";
 
 /**
@@ -70,7 +71,8 @@ async function loadPlanningContext(tripId: string, scope: BlockScope) {
       },
     }),
     prisma.component.findMany({
-      where: { status: "ACTIVE", vendor: { status: "ACTIVE" }, catalogue: { status: "ACTIVE", module: { status: "ACTIVE" } } },
+      // Only providers checked in person (AC9.1): the AI never suggests what could not be added.
+      where: { status: "ACTIVE", vendor: { status: "ACTIVE", vettings: { some: currentVettingWhere(keralaDay(new Date())) } }, catalogue: { status: "ACTIVE", module: { status: "ACTIVE" } } },
       select: {
         id: true,
         name: true,

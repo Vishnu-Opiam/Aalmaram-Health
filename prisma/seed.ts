@@ -17,6 +17,7 @@ import { seedPackage } from "./seed-package";
 import { seedWeekTemplates } from "./seed-weeks";
 import { seedAgencies } from "./seed-agencies";
 import { seedAfterTrip } from "./seed-after-trip";
+import { seedStandards } from "./seed-standards";
 
 const prisma = new PrismaClient();
 
@@ -158,6 +159,8 @@ async function main() {
   await seedClientsAndTrips(prisma, { adminId: admin.id, adminName: admin.name, passwordHash, daysFromToday });
   await seedAgencies(prisma, { adminId: admin.id, passwordHash, daysFromToday });
   await seedAfterTrip(prisma, { adminId: admin.id, passwordHash, daysFromToday });
+  // Demo SOP text is published only locally, never on a shared database.
+  await seedStandards(prisma, { adminId: admin.id, publishStandards: !CONTENT_ONLY });
 
   console.log("\nDone.");
   if (!CONTENT_ONLY) {

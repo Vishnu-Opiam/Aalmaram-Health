@@ -19,6 +19,7 @@ import {
   Sparkles,
   Package,
   Users,
+  ShieldCheck,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -33,6 +34,7 @@ const NAV = [
   { href: "/admin/feedback", label: "Feedback", icon: MessageSquareQuote },
   { href: "/admin/reports", label: "Reports", icon: BarChart3 },
   { href: "/admin/health-check", label: "Health check", icon: HeartPulse },
+  { href: "/admin/standards", label: "Standards", icon: ShieldCheck },
   { href: "/admin/vendors", label: "Vendors", icon: Building2 },
   { href: "/admin/modules", label: "Modules", icon: Layers },
   { href: "/admin/catalogues", label: "Catalogues", icon: Boxes },

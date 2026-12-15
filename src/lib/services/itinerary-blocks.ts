@@ -4,6 +4,8 @@ import { prisma } from "@/lib/db";
 import { conflict, forbidden, notFound, validation } from "@/lib/errors";
 import { blockPrice, placementProblems, toBlockStart } from "@/domain/trips/blocks";
 import { assertItineraryEditable, assertTransition } from "@/domain/trips/status";
+import { keralaDay } from "@/domain/shared/dates";
+import { currentVettingWhere, NOT_VETTED_MESSAGE } from "@/domain/vendors/vetting";
 
 /**
  * Block mutations shared by the admin builder and the client portal.
@@ -96,6 +98,22 @@ async function resolveComponentAndBranch(componentId: string, branchId: string |
   return { component, branch };
 }
 
+/**
+ * AC9.1: a provider without a current in-person check cannot be added to a trip,
+ * whoever adds it. Items already on a trip stay; only new additions are refused.
+ */
+export async function assertVendorsVetted(components: { vendorId: string; name: string }[], db: Tx | typeof prisma = prisma) {
+  const vendorIds = [...new Set(components.map((c) => c.vendorId))];
+  const vetted = await db.vendorVetting.findMany({
+    where: { vendorId: { in: vendorIds }, ...currentVettingWhere(keralaDay(new Date())) },
+    select: { vendorId: true },
+    distinct: ["vendorId"],
+  });
+  const ok = new Set(vetted.map((v) => v.vendorId));
+  const first = components.find((c) => !ok.has(c.vendorId));
+  if (first) throw conflict(`"${first.name}" ${NOT_VETTED_MESSAGE}`);
+}
+
 function assertPlacement(
   trip: { startDate: Date; endDate: Date },
   startsAt: Date,
@@ -127,6 +145,7 @@ export async function addBlock(input: {
   assertTravellerMayEdit(trip, input.scope);
   assertItineraryEditable(trip.status, trip.itinerary.confirmedAt);
   const { component, branch } = await resolveComponentAndBranch(input.componentId, input.branchId);
+  await assertVendorsVetted([component]);
   // Health-day blocks come only from the package scheduler (agency-trips.ts).
   if (component.kind === "HEALTH_CHECK" && input.scope.kind !== "staff") {
     throw forbidden("The health days are placed by the package, not added one by one.");

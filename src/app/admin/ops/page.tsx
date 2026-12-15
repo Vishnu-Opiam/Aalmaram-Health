@@ -4,10 +4,12 @@ import { TASK_LABELS } from "@/components/admin/trip-operations";
 import { TripStatusBadge } from "@/components/admin/status-badges";
 import { AppLink as Link, Badge, Card, CardHeader, EmptyState, PageHeader } from "@/components/ui/primitives";
 import { bookingStatusLabel } from "@/domain/bookings/status";
-import { formatDateRange, formatLongDate, formatRelative, parseDateInput } from "@/domain/shared/dates";
+import { formatDateRange, formatLongDate, formatRelative, keralaDay, parseDateInput } from "@/domain/shared/dates";
 import { tripStatusLabel } from "@/domain/trips/status";
 import { requireUserPage } from "@/lib/auth/guards";
 import { loadOpsBoard } from "@/lib/services/operations";
+import { listOpenComplaints } from "@/lib/services/complaints";
+import { COMPLAINT_SOURCE_LABELS, isComplaintOverdue } from "@/domain/trips/complaints";
 import { param } from "@/lib/utils";
 import { completeTaskAction } from "./actions";
 
@@ -17,7 +19,9 @@ export const metadata: Metadata = { title: "Operations" };
 export default async function OpsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requireUserPage("/admin/ops");
   const mine = param(await searchParams, "mine") === "1";
-  const board = await loadOpsBoard(new Date(), { mine: mine ? user.id : undefined });
+  const [board, allComplaints] = await Promise.all([loadOpsBoard(new Date(), { mine: mine ? user.id : undefined }), listOpenComplaints()]);
+  const complaints = mine ? allComplaints.filter((c) => c.ownerId === user.id) : allComplaints;
+  const today = keralaDay(new Date());
   const byPerson = new Map<string, typeof board.tasks>();
   for (const t of board.tasks) {
     const key = t.assignee?.name ?? "Unassigned";
@@ -89,6 +93,30 @@ export default async function OpsPage({ searchParams }: { searchParams: Promise<
           )}
         </Card>
       </div>
+
+      <Card>
+        <CardHeader title="Complaints awaiting a response" description="Earliest deadline first." />
+        {complaints.length === 0 ? (
+          <p className="p-5 text-sm text-ink-500">No open complaints.</p>
+        ) : (
+          <ul aria-label="Open complaints" className="divide-y divide-sand-200 text-sm">
+            {complaints.map((c) => (
+              <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
+                <span>
+                  {COMPLAINT_SOURCE_LABELS[c.raisedBy]} ·{" "}
+                  <Link href={`/admin/trips/${c.tripId}#complaints`} prefetch={false} className="underline">
+                    {c.trip.name}
+                  </Link>
+                  <span className="text-ink-500"> · {c.trip.client.name} · {c.owner.name}</span>
+                </span>
+                <Badge tone={isComplaintOverdue(c, today) ? "danger" : "warning"}>
+                  {isComplaintOverdue(c, today) ? "Overdue" : "Respond by"} {formatLongDate(c.responseDueOn)}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
 
       <Card>
         <CardHeader title="Open tasks" description="By person." />

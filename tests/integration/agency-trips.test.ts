@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { createAdmin, prisma, resetDatabase, utcDay } from "./helpers";
+import { createAdmin, prisma, resetDatabase, utcDay, vetted } from "./helpers";
 import { seedPackage } from "../../prisma/seed-package";
 
 const mail = vi.hoisted(() => ({ invites: [] as { link: string }[], confirmed: [] as { to: string | null }[] }));
@@ -44,12 +44,12 @@ async function activeAgency(name: string, email: string, staff: { id: string; na
 /** The clinical partner and a culture catalogue, then the package (fees, FX, health-day components). */
 async function inventory() {
   const partner = await prisma.vendor.create({
-    data: { name: "MediVision (demo)", slug: "medivision-demo", hqCity: "Kochi", phone: "+91 000", branches: { create: { name: "Centre (demo)", city: "Kochi" } } },
+    data: { ...vetted(), name: "MediVision (demo)", slug: "medivision-demo", hqCity: "Kochi", phone: "+91 000", branches: { create: { name: "Centre (demo)", city: "Kochi" } } },
   });
   await seedPackage(prisma);
   const culture = await prisma.module.create({ data: { name: "Heritage & Culture", sortOrder: 1 } });
   const catalogue = await prisma.catalogue.create({ data: { moduleId: culture.id, name: "Walking Tours" } });
-  const guide = await prisma.vendor.create({ data: { name: "Fort Walks (demo)", slug: "fort-walks-demo", hqCity: "Kochi", phone: "+91 111", listingConsentAt: new Date() } });
+  const guide = await prisma.vendor.create({ data: { ...vetted(), name: "Fort Walks (demo)", slug: "fort-walks-demo", hqCity: "Kochi", phone: "+91 111", listingConsentAt: new Date() } });
   const walk = await prisma.component.create({
     data: {
       vendorId: guide.id,

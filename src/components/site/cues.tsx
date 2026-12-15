@@ -1,5 +1,5 @@
 import { AppLink as Link } from "@/components/ui/primitives";
-import { claim } from "@/content/claims";
+import { claim, vettingClaim } from "@/content/claims";
 import { CONVERSATION_LINE, COORDINATOR } from "@/content/site/shared";
 import { cn } from "@/lib/utils";
 
@@ -25,8 +25,9 @@ export function BanyanMark({ className, title }: { className?: string; title?: s
 }
 
 /** Next to the main call to action on Home, The Health Check, Is it safe? and For travel agencies. */
-export function TrustStrip({ tone = "night", className }: { tone?: "night" | "mist"; className?: string }) {
-  const items = [claim("trustStripLab"), claim("trustStripPartner"), claim("trustStripVetting")].filter((t): t is string => !!t);
+/** `providersChecked` comes from the vetting records (loadSiteTrust); without it the vetting line waits for approval. */
+export function TrustStrip({ tone = "night", className, providersChecked = false }: { tone?: "night" | "mist"; className?: string; providersChecked?: boolean }) {
+  const items = [claim("trustStripLab"), claim("trustStripPartner"), vettingClaim(providersChecked)].filter((t): t is string => !!t);
   return (
     <div data-cue="trust-strip" className={cn("flex flex-wrap items-start gap-x-6 gap-y-3 text-[16px] leading-snug", tone === "mist" ? "text-mist-ink" : "text-night-ink", className)}>
       <BanyanMark className="mt-0.5 h-7 w-7 shrink-0" />

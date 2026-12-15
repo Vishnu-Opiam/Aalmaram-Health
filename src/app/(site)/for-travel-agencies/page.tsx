@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Band, BookButton, frame, PageHero, Points } from "@/components/site/blocks";
 import { ThreePlusFourBar, TrustStrip } from "@/components/site/cues";
+import { StandardsList } from "@/components/site/standards";
 import { claim } from "@/content/claims";
 import { AGENCIES_PAGE as PAGE } from "@/content/site/pages";
 import { PHOTOS } from "@/content/site/photos";
+import { loadSiteTrust } from "@/lib/services/standards";
 import { cn } from "@/lib/utils";
 import { PartnerForm } from "./partner-form";
 
@@ -12,14 +14,17 @@ export const metadata: Metadata = {
   description: PAGE.intro,
 };
 
+// Vetting and published standards come from the database (AC9.2, AC9.3).
+export const revalidate = 300;
+
 /**
  * Turns an agency's look at the site into a conversation (Brief §6 "For travel
  * agencies"). Must not say "we send you clients", anything about fees, or "we
  * never undercut you". The portal screenshot and the case manager's face wait
  * on assets (Brief §10).
  */
-export default function ForTravelAgenciesPage() {
-  const standards = claim("ourStandards");
+export default async function ForTravelAgenciesPage() {
+  const { providersChecked, standards } = await loadSiteTrust();
   return (
     <>
       <PageHero title={PAGE.title} intro={PAGE.intro} photo={PHOTOS.kochi} short>
@@ -27,7 +32,7 @@ export default function ForTravelAgenciesPage() {
       </PageHero>
 
       <section aria-label="Accreditation" className={cn(frame, "bg-night-raised py-10")}>
-        <TrustStrip />
+        <TrustStrip providersChecked={providersChecked} />
       </section>
 
       {/* The offer, in the words of Part B §7, and the shape of the week. */}
@@ -62,9 +67,9 @@ export default function ForTravelAgenciesPage() {
         </ol>
       </section>
 
-      {standards && (
+      {standards.length > 0 && (
         <Band id="standards" title="Our standards" tone="mist">
-          <p className="site-lead">{standards}</p>
+          <StandardsList standards={standards} tone="mist" />
         </Band>
       )}
 

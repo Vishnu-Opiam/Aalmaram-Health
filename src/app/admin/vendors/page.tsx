@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { Plus } from "lucide-react";
 import {
   AppLink as Link,
+  Badge,
   ButtonLink,
   Card,
   EmptyState,
@@ -14,6 +15,9 @@ import {
 } from "@/components/ui/primitives";
 import { FilterBar } from "@/components/admin/filter-bar";
 import { RecordStatusBadge } from "@/components/admin/status-badges";
+import { VETTING_TONES } from "@/components/admin/vendor-vetting";
+import { vettingState, VETTING_STATE_LABELS } from "@/domain/vendors/vetting";
+import { keralaDay } from "@/domain/shared/dates";
 import { requireUserPage } from "@/lib/auth/guards";
 import { prisma } from "@/lib/db";
 import { param, pluralise } from "@/lib/utils";
@@ -55,6 +59,7 @@ export default async function VendorsPage({
       orderBy: { name: "asc" },
       include: {
         _count: { select: { components: true, branches: true, practitioners: true } },
+        vettings: { select: { licenceChecked: true, nextReviewDue: true } },
       },
     }),
     prisma.module.findMany({
@@ -63,6 +68,7 @@ export default async function VendorsPage({
     }),
   ]);
 
+  const today = keralaDay(new Date());
   return (
     <div className="space-y-5">
       <PageHeader
@@ -133,6 +139,7 @@ export default async function VendorsPage({
                 <Th className="text-right">Practitioners</Th>
                 <Th className="text-right">Components</Th>
                 <Th>Profile</Th>
+                <Th>Vetting</Th>
                 <Th>Status</Th>
               </tr>
             </thead>
@@ -163,6 +170,9 @@ export default async function VendorsPage({
                   </Td>
                   <Td className={missing ? "text-warning-700" : "text-ink-500"}>
                     {missing ? `${missing} missing` : "Complete"}
+                  </Td>
+                  <Td>
+                    <Badge tone={VETTING_TONES[vettingState(vendor.vettings, today)]}>{VETTING_STATE_LABELS[vettingState(vendor.vettings, today)]}</Badge>
                   </Td>
                   <Td>
                     <RecordStatusBadge status={vendor.status} />

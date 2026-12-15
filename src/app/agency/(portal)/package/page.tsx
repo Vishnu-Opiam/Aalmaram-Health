@@ -5,13 +5,15 @@ import { siteHealthDays, siteTestTables } from "@/domain/health-check/site-view"
 import { VARIANT_LABELS } from "@/domain/quotes/labels";
 import { requireAgencyPage } from "@/lib/auth/guards";
 import { feeInForce, loadPackage } from "@/lib/services/health-check-package";
+import { loadPublishedStandards } from "@/lib/services/standards";
+import { formatLongDate, parseDateInput } from "@/domain/shared/dates";
 
 export const metadata: Metadata = { title: "The package" };
 
 /** The package as agencies sell it (AC4.1): what is included, how the days run, and what it costs them. Read-only. */
 export default async function AgencyPackagePage() {
   const user = await requireAgencyPage();
-  const [pkg, fee] = await Promise.all([loadPackage(), feeInForce("AGENCY", user.agency.id)]);
+  const [pkg, fee, standards] = await Promise.all([loadPackage(), feeInForce("AGENCY", user.agency.id), loadPublishedStandards()]);
   if (!pkg) {
     return (
       <div className="space-y-6">
@@ -108,6 +110,23 @@ export default async function AgencyPackagePage() {
           </Table>
         </Card>
       ))}
+
+      {standards.length > 0 && (
+        <Card id="standards" className="scroll-mt-6">
+          <CardHeader title="Our standards" description="How Aal Care works with providers and travellers. You may share these with your clients." />
+          <dl className="divide-y divide-sand-200">
+            {standards.map((s) => (
+              <div key={s.key} className="px-5 py-4 text-sm">
+                <dt className="font-medium text-ink-900">{s.title}</dt>
+                <dd className="mt-1 whitespace-pre-line text-ink-600">{s.summary}</dd>
+                <dd className="mt-1 text-xs text-ink-500">
+                  Version {s.version}, published {formatLongDate(parseDateInput(s.publishedOn))}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
+      )}
     </div>
   );
 }
