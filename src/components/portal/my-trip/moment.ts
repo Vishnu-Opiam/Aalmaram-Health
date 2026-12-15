@@ -111,15 +111,23 @@ export function nextStep(input: {
   tripId: string;
   todayKey: string | null;
   contact: string;
+  /** False for an agency's traveller: they never shape or confirm the plan themselves (AC7.4). */
+  editable?: boolean;
 }): { primary: Action; secondary: Action | null } {
   const q = `trip=${encodeURIComponent(input.tripId)}`;
   const days = `/trip/itinerary?${q}`;
   if (input.status === "CANCELLED") return { primary: { label: `Ask ${input.contact}`, href: `/trip/chat?${q}` }, secondary: null };
   if ((input.phase === "during" || input.phase === "lastDay") && input.todayKey)
-    return { primary: { label: "Today's plan", href: `${days}&day=${input.todayKey}#day-${input.todayKey}` }, secondary: null };
-  if (input.phase === "after" || input.status === "COMPLETED") return { primary: { label: "Look back at your days", href: days }, secondary: null };
+    return {
+      primary: { label: "Today's plan", href: `/trip/today?${q}` },
+      // From the last day, feedback opens (AC8.5).
+      secondary: input.phase === "lastDay" ? { label: "How was your trip?", href: `/trip/feedback?${q}` } : null,
+    };
+  if (input.phase === "after" || input.status === "COMPLETED")
+    return { primary: { label: "How was your trip?", href: `/trip/feedback?${q}` }, secondary: { label: "Look back at your days", href: days } };
   switch (input.status) {
     case "PLANNING":
+      if (input.editable === false) return { primary: { label: "See your days", href: days }, secondary: { label: "Your health days", href: `/trip/health?${q}` } };
       return {
         primary: { label: "Shape your days", href: days },
         secondary: input.blockCount > 0 ? { label: "Review and confirm", href: `/trip/itinerary/confirm?${q}` } : null,
@@ -138,8 +146,11 @@ export function whereWeAre(
   status: TripStatus,
   counts: { activities: number },
   contact: string,
+  agency: string | null = null,
 ): { step: number; title: string; text: string } | null {
   const Contact = capitalise(contact);
+  if (status === "PLANNING" && agency)
+    return { step: 0, title: "Your trip is being prepared", text: `${agency} and ${contact} are arranging your days. To change anything, send ${agency} a note from Day by day.` };
   switch (status) {
     case "PLANNING":
       return counts.activities === 0

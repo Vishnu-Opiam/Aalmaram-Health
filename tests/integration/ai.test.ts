@@ -1,9 +1,10 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
-import { createClientRecord, createInventory, createTrip, prisma, resetDatabase } from "./helpers";
+import { createAdmin, createClientRecord, createInventory, createTrip, prisma, resetDatabase } from "./helpers";
 import { addBlock } from "@/lib/services/itinerary-blocks";
 import {
+  approveAiSuggestions,
   draftItinerary,
   extractRequirements,
   loadChat,
@@ -12,7 +13,8 @@ import {
   suggestionsForSlot,
 } from "@/lib/services/ai-planning";
 import { confirmItinerary } from "@/lib/services/itinerary-blocks";
-import { setBookingStatus } from "@/lib/services/bookings";
+import { assignCaseManager, setBookingStatusForItem, startBooking } from "@/lib/services/operations";
+import { setDepositWaived } from "@/lib/services/billing";
 import { loadBuilderTrip } from "@/domain/trips/queries";
 import { generateStructured } from "@/lib/ai";
 import { blockEndsAt } from "@/domain/trips/blocks";
@@ -119,6 +121,27 @@ describe("AI layer with the fake provider (integration)", () => {
     }
   });
 
+  it("holds a direct traveller's confirm until staff approve the AI's suggestions (ACX.8)", async () => {
+    const { client, trip } = await setup();
+    const scope = { kind: "client" as const, clientId: client.id };
+    await extractRequirements(trip.id, { scope: { kind: "staff" } }, { overwrite: true });
+    const { added } = await draftItinerary(trip.id, { scope });
+
+    expect((await loadBuilderTrip(trip.id, scope))!.aiAwaitingReview).toBe(added);
+    await expect(confirmItinerary(trip.id, scope)).rejects.toThrow(/still checking the suggested activities/);
+
+    expect((await approveAiSuggestions(trip.id)).approved).toBe(added);
+    expect((await loadBuilderTrip(trip.id, scope))!.aiAwaitingReview).toBe(0);
+    await expect(approveAiSuggestions(trip.id)).rejects.toThrow(/no new suggestions/);
+
+    // A fresh draft replaces the approved items, so it needs a new check.
+    await new Promise((r) => setTimeout(r, 5));
+    await draftItinerary(trip.id, { scope });
+    await expect(confirmItinerary(trip.id, scope)).rejects.toMatchObject({ code: "CONFLICT" });
+    await approveAiSuggestions(trip.id);
+    await expect(confirmItinerary(trip.id, scope)).resolves.toMatchObject({ blocks: expect.any(Number) });
+  });
+
   it("refuses to draft into a confirmed itinerary or another client's trip", async () => {
     const { trip } = await setup();
     const other = await createClientRecord({ email: "other@example.com" });
@@ -142,7 +165,7 @@ describe("AI layer with the fake provider (integration)", () => {
     expect(first.messages.map((m) => m.role)).toEqual(["client", "assistant"]);
     await sendChatMessage(trip.id, client.id, "Is it safe to do the MRI with my medication?");
     const chat = await loadChat(trip.id, client.id);
-    expect(chat.at(-1)?.text).toMatch(/can't give medical advice/);
+    expect(chat.at(-1)?.text).toMatch(/ask your MediVision doctor/);
     expect(await prisma.conversation.count({ where: { tripId: trip.id, channel: "AI_CHAT" } })).toBe(1);
 
     const other = await createClientRecord({ email: "intruder@example.com" });
@@ -177,18 +200,23 @@ describe("AI layer with the fake provider (integration)", () => {
     await expect(placeOnDay(trip.id, scope, kathakali.id, "2026-03-03")).rejects.toMatchObject({ code: "CONFLICT" });
   });
 
-  it("records bookings once confirmed and shows the client ✓✓ then the green tick", async () => {
+  it("records bookings once booking starts and shows the client ✓✓ then the green tick", async () => {
     const { client, trip, core } = await setup();
+    const admin = await createAdmin();
     const scope = { kind: "client" as const, clientId: client.id };
-    await expect(setBookingStatus(core.id, "CONFIRMED")).rejects.toMatchObject({ code: "CONFLICT" });
+    await expect(setBookingStatusForItem(core.id, "CONFIRMED", admin)).rejects.toMatchObject({ code: "CONFLICT" });
     expect((await loadBuilderTrip(trip.id, scope))!.days[0].blocks[0].progress).toBe("planned");
 
     await confirmItinerary(trip.id, scope);
     expect((await loadBuilderTrip(trip.id, scope))!.days[0].blocks[0].progress).toBe("confirmed");
+    await expect(setBookingStatusForItem(core.id, "CONFIRMED", admin)).rejects.toMatchObject({ code: "CONFLICT" });
+    await assignCaseManager(trip.id, { caseManagerId: admin.id, assistantIds: [] }, admin);
+    await setDepositWaived(trip.id, true, admin);
+    await startBooking(trip.id, admin);
 
-    await setBookingStatus(core.id, "REQUESTED");
-    await setBookingStatus(core.id, "CONFIRMED");
-    await expect(setBookingStatus(core.id, "REQUESTED")).rejects.toMatchObject({ code: "CONFLICT" });
+    await setBookingStatusForItem(core.id, "REQUESTED", admin);
+    await setBookingStatusForItem(core.id, "CONFIRMED", admin);
+    await expect(setBookingStatusForItem(core.id, "REQUESTED", admin)).rejects.toMatchObject({ code: "CONFLICT" });
     const seen = (await loadBuilderTrip(trip.id, scope))!.days[0].blocks[0];
     expect(seen.progress).toBe("booked");
     expect(seen.bookingStatus).toBeNull();

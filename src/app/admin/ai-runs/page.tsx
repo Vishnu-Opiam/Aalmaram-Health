@@ -12,12 +12,35 @@ const TASK_LABELS = {
   ITINERARY_DRAFT: "Itinerary draft",
   CLIENT_CHAT: "Client chat reply",
   FEED_CURATION: "Feed: Instagram post picks",
+  BOOKING_REQUEST: "Booking request email",
 } as const;
 
 /** Every model call, for debugging and cost. Holds ids and counts only — no prompts or client text. */
 export default async function AiRunsPage() {
   await requireUserPage("/admin/ai-runs");
-  const runs = await prisma.aiRun.findMany({ orderBy: { createdAt: "desc" }, take: 100 });
+  const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  const [runs, usage] = await Promise.all([
+    prisma.aiRun.findMany({ orderBy: { createdAt: "desc" }, take: 100 }),
+    // ACX.4: the cost view. Tokens, not money: per-model prices live in the AI Gateway dashboard.
+    prisma.aiRun.groupBy({
+      by: ["task", "model", "status"],
+      where: { createdAt: { gte: since } },
+      _count: { _all: true },
+      _sum: { inputTokens: true, outputTokens: true },
+    }),
+  ]);
+  const byTaskModel = new Map<string, { task: keyof typeof TASK_LABELS; model: string; runs: number; failed: number; input: number; output: number }>();
+  for (const row of usage) {
+    const key = `${row.task}|${row.model}`;
+    const entry = byTaskModel.get(key) ?? { task: row.task, model: row.model, runs: 0, failed: 0, input: 0, output: 0 };
+    entry.runs += row._count._all;
+    if (row.status !== "SUCCEEDED") entry.failed += row._count._all;
+    entry.input += row._sum.inputTokens ?? 0;
+    entry.output += row._sum.outputTokens ?? 0;
+    byTaskModel.set(key, entry);
+  }
+  const summary = [...byTaskModel.values()].sort((a, b) => b.input + b.output - (a.input + a.output));
+  const n = new Intl.NumberFormat("en-GB");
 
   return (
     <div className="space-y-5">
@@ -26,6 +49,35 @@ export default async function AiRunsPage() {
         title="AI runs"
         description={`Provider: ${env().AI_PROVIDER === "fake" ? "fake (deterministic, offline)" : "Vercel AI Gateway"}. Latest 100 calls.`}
       />
+      {summary.length > 0 && (
+        <Card>
+          <Table>
+            <caption className="px-4 pt-3 text-left text-sm font-semibold text-ink-900">Usage in the last 30 days</caption>
+            <thead>
+              <tr>
+                <Th>Task</Th>
+                <Th>Model</Th>
+                <Th className="text-right">Calls</Th>
+                <Th className="text-right">Failed</Th>
+                <Th className="text-right">Tokens in</Th>
+                <Th className="text-right">Tokens out</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {summary.map((row) => (
+                <Tr key={`${row.task}|${row.model}`}>
+                  <Td>{TASK_LABELS[row.task]}</Td>
+                  <Td className="text-xs text-ink-500">{row.model}</Td>
+                  <Td className="text-right tabular-nums">{n.format(row.runs)}</Td>
+                  <Td className="text-right tabular-nums text-ink-500">{row.failed ? n.format(row.failed) : "—"}</Td>
+                  <Td className="text-right tabular-nums text-ink-500">{n.format(row.input)}</Td>
+                  <Td className="text-right tabular-nums text-ink-500">{n.format(row.output)}</Td>
+                </Tr>
+              ))}
+            </tbody>
+          </Table>
+        </Card>
+      )}
       {runs.length === 0 ? (
         <EmptyState title="No AI calls yet" description="They appear here when staff or clients use an AI feature." />
       ) : (

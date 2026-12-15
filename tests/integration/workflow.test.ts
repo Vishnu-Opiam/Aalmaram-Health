@@ -140,7 +140,7 @@ describe("trip workflow (integration)", () => {
     expect(JSON.stringify(library)).not.toContain(componentA.id);
   });
 
-  it("shows every trip day, flags overlaps and measures the module mix", async () => {
+  it("shows every trip day and flags overlaps", async () => {
     const { componentA, componentB } = await createInventory();
     const client = await createClientRecord();
     const trip = await createTrip(client.id, { startDate: utcDay("2026-03-01"), endDate: utcDay("2026-03-03") });
@@ -150,7 +150,7 @@ describe("trip workflow (integration)", () => {
     const view = (await loadBuilderTrip(trip.id, STAFF))!;
     expect(view.days.map((d) => d.key)).toEqual(["2026-03-01", "2026-03-02", "2026-03-03"]);
     expect(view.days[0].blocks.every((b) => b.overlaps)).toBe(true);
-    expect(view.mix).toEqual([{ moduleName: "Health & Medical", target: null, actual: 100 }]);
+    expect(view).not.toHaveProperty("mix");
   });
 
   it("generates a report from stored itinerary data only", async () => {

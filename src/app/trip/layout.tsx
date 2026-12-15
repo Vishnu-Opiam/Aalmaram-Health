@@ -1,11 +1,19 @@
 import type { Metadata } from "next";
 import { gambarino, generalSans } from "../fonts";
+import { loadPortalBrand } from "@/domain/trips/portal";
+import { getCurrentClient } from "@/lib/auth/guards";
+import { BRAND } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: { default: "Your trip", template: "%s · Aal Care" },
-  robots: { index: false, follow: false, nocache: true },
-};
+/** Page titles carry the traveller's brand once signed in (AC7.1): their agency's, or ours. */
+export async function generateMetadata(): Promise<Metadata> {
+  const client = await getCurrentClient();
+  const name = client ? (await loadPortalBrand(client.id)).displayName : BRAND;
+  return {
+    title: { default: "Your trip", template: `%s · ${name}` },
+    robots: { index: false, follow: false, nocache: true },
+  };
+}
 
 // Runs before the first paint: a page's intro motion (hero shutter, numeral
 // settle) plays once per browser session, so moving between tabs (full page

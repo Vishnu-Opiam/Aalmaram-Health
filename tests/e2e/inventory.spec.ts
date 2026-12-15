@@ -51,7 +51,7 @@ test("inventory: vendor and catalogue and component CRUD with status toggles", a
     await page.goto("/admin/vendors/new");
     await page.getByLabel("Vendor name").fill(VENDOR_NAME);
     await page.getByLabel("Point of contact").fill("Test Contact");
-    await page.getByLabel("Email").fill(`vendor.${RUN}@example.com`);
+    await page.getByLabel("Email", { exact: true }).fill(`vendor.${RUN}@example.com`);
     await page.getByLabel("Phone").fill("+91 484 000 9999");
     await page.getByLabel("HQ city").fill("Kochi");
     await page.getByLabel("Languages spoken").fill("English\nMalayalam");

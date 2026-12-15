@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Field, Input, Select, Textarea } from "@/components/ui/primitives";
 import { FormFeedback, SubmitButton, useActionRedirect } from "@/components/ui/form-status";
 import { idleState, type FormState } from "@/lib/validation/form";
+import { INTERESTS } from "@/domain/trips/interests";
 import { cn } from "@/lib/utils";
 
 type Action = (prev: FormState, formData: FormData) => Promise<FormState>;
@@ -68,11 +69,9 @@ export function TripForm({
 
 export function RequirementsForm({
   action,
-  modules,
   initial,
 }: {
   action: Action;
-  modules: { id: string; name: string }[];
   initial: {
     summary: string;
     budgetAmount: string;
@@ -80,15 +79,10 @@ export function RequirementsForm({
     pace: string;
     mustHaves: string;
     avoid: string;
-    mix: Record<string, string>;
+    interests: string[];
   };
 }) {
   const { state, dispatch, value } = useForm(action);
-  const [mix, setMix] = useState<Record<string, string>>(() =>
-    Object.fromEntries(modules.map((m) => [m.id, value(`mix.${m.id}`, initial.mix[m.id] ?? "")])),
-  );
-  const total = Object.values(mix).reduce((sum, v) => sum + (Number(v) || 0), 0);
-  const blank = Object.values(mix).every((v) => v.trim() === "");
 
   return (
     <form action={dispatch} className="space-y-4" noValidate>
@@ -104,34 +98,22 @@ export function RequirementsForm({
       </Field>
 
       <fieldset>
-        <legend className="text-[13px] font-medium text-ink-700">Module mix (%)</legend>
-        <p className="text-xs text-ink-500">How the trip divides between modules. Leave all blank if not known yet.</p>
-        <div className="mt-2 grid gap-3 sm:grid-cols-3">
-          {modules.map((m) => (
-            <label key={m.id} className="space-y-1 text-xs text-ink-600">
-              <span>{m.name}</span>
-              <Input
-                name={`mix.${m.id}`}
-                type="number"
-                min={0}
-                max={100}
-                value={mix[m.id]}
-                onChange={(event) => setMix((current) => ({ ...current, [m.id]: event.target.value }))}
+        <legend className="text-[13px] font-medium text-ink-700">Interests</legend>
+        <p className="text-xs text-ink-500">What the days around the health check should hold. The health days are fixed by the package.</p>
+        <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
+          {INTERESTS.map((interest) => (
+            <label key={interest.key} className="flex items-center gap-2 text-sm text-ink-700">
+              <input
+                type="checkbox"
+                name="interests"
+                value={interest.key}
+                defaultChecked={initial.interests.includes(interest.key)}
+                className="h-4 w-4 rounded border-sand-300"
               />
+              {interest.label}
             </label>
           ))}
         </div>
-        <p
-          className={cn("mt-1 text-xs", blank || total === 100 ? "text-ink-500" : "text-danger-600")}
-          aria-live="polite"
-        >
-          {blank ? "No mix set." : `Total ${total}%${total === 100 ? "" : " — must be 100%"}`}
-        </p>
-        {state.fieldErrors.moduleMix && (
-          <p role="alert" className="text-xs text-danger-600">
-            {state.fieldErrors.moduleMix.join(" ")}
-          </p>
-        )}
       </fieldset>
 
       <div className="grid gap-4 sm:grid-cols-3">

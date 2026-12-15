@@ -14,6 +14,8 @@ const schema = z.object({
     .min(32, "SESSION_SECRET must be at least 32 characters"),
   APP_URL: z.string().url().default("http://localhost:3000"),
   EMAIL_TRANSPORT: z.enum(["log", "smtp"]).default("log"),
+  // How payers pay (AC6.4): "manual" = bank transfer recorded by staff; "fake" = tests only.
+  PAYMENT_PROVIDER: z.enum(["manual", "fake"]).default("manual"),
   EMAIL_FROM: z.string().default("Aal Care <no-reply@aalmaram.example>"),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   // AI: "fake" (deterministic, offline) unless explicitly switched to the gateway.
@@ -27,6 +29,12 @@ const schema = z.object({
   INSTAGRAM_BUSINESS_ACCOUNT_ID: z.string().optional(),
   // Vercel Cron sends it as a bearer token; the cron route refuses without it.
   CRON_SECRET: z.string().min(16).optional(),
+  // MediVision's online health questionnaire (AC5.9). We link to it and record
+  // only that it is done; answers stay with the clinic. Unset: no link shown.
+  MEDIVISION_QUESTIONNAIRE_URL: z.url().optional(),
+}).refine((e) => !(e.NODE_ENV === "production" && e.PAYMENT_PROVIDER === "fake"), {
+  message: "The fake payment provider is for tests only.",
+  path: ["PAYMENT_PROVIDER"],
 });
 
 let cached: z.infer<typeof schema> | null = null;

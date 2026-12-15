@@ -1,8 +1,12 @@
 import "server-only";
 import { prisma } from "@/lib/db";
-import { forbidden, validation } from "@/lib/errors";
+import { conflict, forbidden, validation } from "@/lib/errors";
+import { env } from "@/lib/env";
 import { dayNumberFor, isWithinRange, parseDateInput } from "@/domain/shared/dates";
+import { ACTIVITY_ACTIONS, logActivity } from "./activity-log";
 import { loadTripForMutation } from "./itinerary-blocks";
+import { sendTravellerChangeRequest } from "./notifications";
+import { agencyInbox } from "./operations";
 
 /**
  * What a client's "Ask <coordinator> about this" refers to. Every id comes from
@@ -93,4 +97,30 @@ export async function personRequestLabels(
     if (about) labels.set(id, about);
   }
   return labels;
+}
+
+/**
+ * An agency's traveller asks their agency for a change (AC7.4): emailed to the
+ * agency's inbox and logged by ids and length only; the note itself is not kept.
+ */
+export async function requestAgencyChange(client: { id: string; name: string }, tripId: string, message: string) {
+  const trip = await loadTripForMutation(tripId, { kind: "client", clientId: client.id });
+  if (!trip.agencyId) throw conflict("Your trip is arranged with us directly. Ask your case manager instead.");
+  const to = await agencyInbox(trip.agencyId);
+  if (!to) throw conflict("We couldn't reach your travel agency just now. Please contact them directly.");
+  await sendTravellerChangeRequest({
+    to,
+    travellerName: client.name,
+    tripName: trip.name,
+    message,
+    link: `${env().APP_URL.replace(/\/$/, "")}/agency/trips/${trip.id}`,
+  });
+  await logActivity({
+    action: ACTIVITY_ACTIONS.TRAVELLER_CHANGE_REQUESTED,
+    entityType: "Trip",
+    entityId: trip.id,
+    actorLabel: client.name,
+    metadata: { agencyId: trip.agencyId, length: message.length },
+  });
+  return trip;
 }

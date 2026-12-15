@@ -7,7 +7,13 @@ import { AT_A_GLANCE } from "@/content/site/health-check";
 import { HOME } from "@/content/site/home";
 import { PHOTOS } from "@/content/site/photos";
 import { FAQ, PLACE_NAMES, RIGHT_FOR_YOU } from "@/content/site/shared";
+import { loadSitePackage } from "@/lib/services/site-package";
+import { loadSiteTestimonials } from "@/lib/services/feedback";
+import { loadSiteTrust } from "@/lib/services/standards";
 import { cn } from "@/lib/utils";
+
+// The price comes from the package once confirmed (AC2.9), refreshed in the background.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: { absolute: `${HOME.metaTitle} · Aal Care` },
@@ -19,8 +25,8 @@ export const metadata: Metadata = {
  * trust it. Then what's tested, the week, the price, who does what, what you take
  * home, whether it suits you, Kerala, agencies, questions and a person.
  */
-export default function HomePage() {
-  const showPrice = claim("healthCheckPrice") !== null;
+export default async function HomePage() {
+  const [{ prices }, testimonials, { providersChecked }] = await Promise.all([loadSitePackage(), loadSiteTestimonials(), loadSiteTrust()]);
   return (
     <>
       {/* Hero: the calm traveller (placeholder: the lake at dawn until our own photograph), the one line, the trust strip. */}
@@ -43,7 +49,7 @@ export default function HomePage() {
           </div>
         </div>
         <div className={cn(frame, "pb-8 pt-6")}>
-          <TrustStrip />
+          <TrustStrip providersChecked={providersChecked} />
         </div>
       </section>
 
@@ -77,10 +83,10 @@ export default function HomePage() {
       </section>
 
       {/* The two numbers, once our price is confirmed. */}
-      {showPrice && (
+      {prices && (
         <section aria-labelledby="cost-title" className={cn(frame, "py-28 md:py-36")}>
           <h2 id="cost-title" className="site-head">{HOME.twoNumbers.title}</h2>
-          <TwoNumbers tone="night" className="mt-14" />
+          <TwoNumbers prices={prices} tone="night" className="mt-14" />
         </section>
       )}
 
@@ -121,6 +127,29 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Travellers' own words (AC8.5): approved, consented quotes only; never invented. */}
+      {testimonials.length > 0 && (
+        <section aria-labelledby="travellers-title" className={cn(frame, "py-28 md:py-36")}>
+          <h2 id="travellers-title" className="site-head">{HOME.travellers.title}</h2>
+          <ul className="mt-12 grid gap-12 md:grid-cols-3 md:gap-x-6">
+            {testimonials.map((t) => (
+              <li key={t.id}>
+                <figure>
+                  {t.photoIds[0] && (
+                    // Served only while consent stands; a plain img so a withdrawn photo is never kept by the image optimiser.
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={`/testimonials/photos/${t.photoIds[0]}`} alt={`From ${t.attribution}'s trip`} loading="lazy" className="mb-6 aspect-[4/3] w-full object-cover" />
+                  )}
+                  <blockquote className="site-lead whitespace-pre-line">{t.quote}</blockquote>
+                  <figcaption className="mt-4 text-night-muted">{t.attribution}</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-10 text-sm text-night-muted">{HOME.travellers.note}</p>
+        </section>
+      )}
 
       {/* Is this right for you: an honest filter. */}
       <section aria-labelledby="fit-title" className={cn(frame, "grid gap-12 bg-mist py-28 text-mist-ink md:grid-cols-12 md:gap-x-6 md:py-36")}>

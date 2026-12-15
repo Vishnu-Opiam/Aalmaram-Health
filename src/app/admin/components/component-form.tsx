@@ -28,6 +28,8 @@ export type ComponentFormValues = {
   price: string;
   currency: string;
   priceUnit: string;
+  kind: string;
+  specialty: string;
   durationMinutes: string;
   recoveryTimeMinutes: string;
   practitionerIds: string[];
@@ -415,6 +417,38 @@ export function ComponentForm({
               <option value="PER_PERSON">Per person</option>
               <option value="FOR_TWO">For two</option>
               <option value="PER_GROUP">Per group</option>
+            </Select>
+          </Field>
+
+          <Field
+            label="Kind"
+            htmlFor="kind"
+            required
+            hint="Consultations only: no procedure or treatment can be part of a trip."
+            errors={state.fieldErrors.kind}
+          >
+            <Select id="kind" name="kind" defaultValue={initial("kind", "EXPERIENCE")}>
+              <option value="EXPERIENCE">Experience (history, culture, food)</option>
+              <option value="WELLNESS">Wellness or Ayurveda</option>
+              <option value="STAY">Stay</option>
+              <option value="TRANSFER">Transfer</option>
+              <option value="CONSULTATION">Consultation</option>
+              <option value="HEALTH_CHECK">Health check block (package)</option>
+            </Select>
+          </Field>
+
+          <Field
+            label="Consultation specialty"
+            htmlFor="specialty"
+            hint="Only for consultations."
+            errors={state.fieldErrors.specialty}
+          >
+            <Select id="specialty" name="specialty" defaultValue={initial("specialty", "")}>
+              <option value="">None</option>
+              <option value="HEART">Heart</option>
+              <option value="JOINTS">Joints</option>
+              <option value="DENTAL">Dental</option>
+              <option value="EYES">Eyes</option>
             </Select>
           </Field>
 

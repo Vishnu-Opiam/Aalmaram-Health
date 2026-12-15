@@ -8,7 +8,7 @@
  * deliverable), a Fort Kochi walking tour (a guide), a multi-branch lab, a
  * restaurant priced for two, and one deliberately incomplete vendor.
  */
-import type { PriceUnit, PrismaClient } from "@prisma/client";
+import type { ComponentKind, ConsultationSpecialty, PriceUnit, PrismaClient, RecordStatus } from "@prisma/client";
 import { Prisma } from "@prisma/client";
 import { PHOTOS, type Photo } from "../src/content/site/photos";
 import { slugify } from "../src/domain/vendors/slug";
@@ -32,6 +32,9 @@ type VendorSpec = {
   equipment?: string[];
   owners?: string[];
   notes?: string;
+  /** Set = the vendor agreed to be named outside admin (pivot rule). */
+  listingConsent?: boolean;
+  publicName?: string;
   branches?: { name: string; addressLine?: string; city: string; postcode?: string }[];
   practitioners?: {
     name: string;
@@ -259,6 +262,42 @@ export const VENDORS: VendorSpec[] = [
     phone: "+91 486 000 0808",
     notes: "Demo vendor. Profile not yet filled in.",
   },
+  {
+    name: "MediVision (demo)",
+    description:
+      "The clinical partner for the Aal Care Preventive Health Check: a diagnostic group with an accredited referral laboratory in Kochi. Demo record standing in for the real partner.",
+    phone: "+91 484 000 0100",
+    email: "international@medivision.example",
+    contactName: "International desk (demo)",
+    hqLine: "Ravipuram",
+    hqCity: "Kochi",
+    hqCountry: "India",
+    accreditations: ["NABL"],
+    languages: ["English", "Malayalam", "Hindi"],
+    listingConsent: true,
+    branches: [{ name: "Kochi referral centre (demo)", addressLine: "Ravipuram", city: "Kochi", postcode: "682016" }],
+  },
+  {
+    name: "Harbour House Kochi (demo)",
+    description: "A quiet heritage hotel in Fort Kochi, walking distance from the harbour and the old town.",
+    phone: "+91 484 000 0200",
+    email: "stay@harbourhouse.example",
+    hqLine: "Bastion Street",
+    hqCity: "Fort Kochi",
+    hqCountry: "India",
+    languages: ["English", "Malayalam"],
+    publicName: "Heritage hotel, Fort Kochi",
+  },
+  {
+    name: "Coastline Transfers (demo)",
+    description: "Private cars with English-speaking drivers for airport transfers and day travel across Kerala.",
+    phone: "+91 484 000 0300",
+    email: "bookings@coastline.example",
+    hqCity: "Kochi",
+    hqCountry: "India",
+    languages: ["English", "Malayalam"],
+    publicName: "Private car service, Kochi",
+  },
 ];
 
 type ComponentSpec = {
@@ -274,6 +313,11 @@ type ComponentSpec = {
   whatsIncluded: string;
   clientDeliverable?: string;
   practitioners?: string[];
+  kind?: ComponentKind;
+  specialty?: ConsultationSpecialty;
+  /** Retired by the Aal Care pivot: diagnostics are the package's; skin work is a procedure. */
+  status?: RecordStatus;
+  currency?: string;
 };
 
 export const COMPONENTS: ComponentSpec[] = [
@@ -281,6 +325,7 @@ export const COMPONENTS: ComponentSpec[] = [
     vendor: "Backwater Diagnostics Centre (demo)",
     catalogue: "Diagnostics",
     name: "Comprehensive Blood Panel",
+    status: "INACTIVE",
     tags: ["bloodwork", "fasting", "morning", "diagnostics", "blood test"],
     price: "185.00",
     durationMinutes: 30,
@@ -295,6 +340,7 @@ export const COMPONENTS: ComponentSpec[] = [
     vendor: "Backwater Diagnostics Centre (demo)",
     catalogue: "Diagnostics",
     name: "Full-Body MRI Screening",
+    status: "INACTIVE",
     tags: ["imaging", "mri", "diagnostics", "half-day"],
     price: "620.00",
     durationMinutes: 120,
@@ -309,6 +355,7 @@ export const COMPONENTS: ComponentSpec[] = [
     vendor: "Backwater Diagnostics Centre (demo)",
     catalogue: "Diagnostics",
     name: "Cardiac Health Assessment",
+    status: "INACTIVE",
     tags: ["cardiac", "ecg", "diagnostics", "heart"],
     price: "295.00",
     durationMinutes: 90,
@@ -321,6 +368,7 @@ export const COMPONENTS: ComponentSpec[] = [
     vendor: "Nila Speciality Clinic (demo)",
     catalogue: "Consultations",
     name: "Internal Medicine Consultation",
+    kind: "CONSULTATION",
     tags: ["consultation", "english-speaking", "report review", "check-up"],
     price: "120.00",
     durationMinutes: 60,
@@ -335,6 +383,7 @@ export const COMPONENTS: ComponentSpec[] = [
     vendor: "Nila Speciality Clinic (demo)",
     catalogue: "Dermatology",
     name: "Dermatology Skin Assessment",
+    status: "INACTIVE",
     tags: ["dermatology", "skin", "consultation"],
     price: "140.00",
     durationMinutes: 45,
@@ -498,6 +547,67 @@ export const COMPONENTS: ComponentSpec[] = [
       "A private table in the courtyard with a set seven-course Kerala menu, for a special evening.",
     whatsIncluded: "Seven-course set menu\nPrivate courtyard table\nWelcome drink",
   },
+  // ---- Optional consultations: consultations only, never procedures
+  ...(
+    [
+      ["Heart consultation", "HEART", "A consultation with a cardiologist, after your health check results."],
+      ["Joints consultation", "JOINTS", "A consultation with an orthopaedic doctor about your joints and mobility."],
+      ["Dental check-up and consultation", "DENTAL", "A dental check-up and a consultation. No treatment is part of the trip."],
+      ["Eye consultation", "EYES", "A consultation with an eye doctor."],
+    ] as const
+  ).map(([name, specialty, text]) => ({
+    vendor: "Nila Speciality Clinic (demo)",
+    catalogue: "Consultations",
+    name,
+    tags: ["consultation", specialty.toLowerCase()],
+    price: "4500.00",
+    currency: "INR",
+    durationMinutes: 45,
+    clientFacingDescription: text,
+    whatsIncluded: "Consultation in English\nWritten summary of what was discussed",
+    kind: "CONSULTATION" as ComponentKind,
+    specialty: specialty as ConsultationSpecialty,
+  })),
+  // ---- Stays and transfers
+  {
+    vendor: "Harbour House Kochi (demo)",
+    catalogue: "Stays",
+    name: "Heritage room, one night",
+    tags: ["stay", "fort kochi", "heritage"],
+    price: "9500.00",
+    currency: "INR",
+    priceUnit: "FOR_TWO",
+    durationMinutes: 1440,
+    clientFacingDescription: "A quiet room in a restored harbour house in Fort Kochi, breakfast included.",
+    whatsIncluded: "One night\nBreakfast\nWi-Fi",
+    kind: "STAY" as ComponentKind,
+  },
+  {
+    vendor: "Coastline Transfers (demo)",
+    catalogue: "Transfers",
+    name: "Airport transfer, Kochi",
+    tags: ["transfer", "airport", "car"],
+    price: "2200.00",
+    currency: "INR",
+    priceUnit: "PER_GROUP",
+    durationMinutes: 75,
+    clientFacingDescription: "A private car with an English-speaking driver between Kochi airport and your hotel.",
+    whatsIncluded: "Private car\nMeet and greet at arrivals\nBottled water",
+    kind: "TRANSFER" as ComponentKind,
+  },
+  {
+    vendor: "Coastline Transfers (demo)",
+    catalogue: "Transfers",
+    name: "Day car with driver",
+    tags: ["transfer", "day trip", "car"],
+    price: "4800.00",
+    currency: "INR",
+    priceUnit: "PER_GROUP",
+    durationMinutes: 480,
+    clientFacingDescription: "A private car and driver for up to eight hours of day travel.",
+    whatsIncluded: "Private car for eight hours\nFuel and tolls",
+    kind: "TRANSFER" as ComponentKind,
+  },
 ];
 
 /**
@@ -573,12 +683,31 @@ export const DEMO_PLACES: Record<string, { module: string; placeType: string; ph
     photos: [MORE_PHOTOS.thali, PHOTOS.sadya],
   },
   "Thekkady Trail Guides (demo)": { module: "Heritage & Culture", placeType: "Trail guides", photos: [] },
+  "MediVision (demo)": { module: "Health & Medical", placeType: "Diagnostic group", photos: [MORE_PHOTOS.lounge, MORE_PHOTOS.reception] },
+  "Harbour House Kochi (demo)": { module: "Stays & Transfers", placeType: "Heritage hotel", photos: [PHOTOS.canal] },
+  "Coastline Transfers (demo)": { module: "Stays & Transfers", placeType: "Car service", photos: [] },
 };
 
 export const EXTRA_CATALOGUES = [
   { module: "Heritage & Culture", name: "Walking Tours", sortOrder: 3, description: "Guided walks through towns and villages." },
   { module: "Heritage & Culture", name: "Restaurants", sortOrder: 4, description: "Places to eat, priced from the average for two." },
+  { module: "Health & Medical", name: "Health check", sortOrder: 3, description: "The health-day blocks of the Aal Care Preventive Health Check." },
+  { module: "Stays & Transfers", name: "Stays", sortOrder: 0, description: "Hotels and homestays, per night." },
+  { module: "Stays & Transfers", name: "Transfers", sortOrder: 1, description: "Airport transfers and cars with drivers." },
 ];
+
+/** A component's kind when its spec does not say: from its catalogue. */
+const KIND_BY_CATALOGUE: Record<string, ComponentKind> = {
+  "Ayurveda Programmes": "WELLNESS",
+  "Therapeutic Bodywork": "WELLNESS",
+  "Yoga & Movement": "WELLNESS",
+  Consultations: "CONSULTATION",
+  Diagnostics: "CONSULTATION",
+  Dermatology: "CONSULTATION",
+  "Health check": "HEALTH_CHECK",
+  Stays: "STAY",
+  Transfers: "TRANSFER",
+};
 
 /** Upserts vendors, branches, practitioners and components. Idempotent. */
 export async function seedInventory(
@@ -589,14 +718,15 @@ export async function seedInventory(
   const vendors: Record<string, string> = {};
   const practitioners: Record<string, string> = {};
 
-  for (const { branches = [], practitioners: people = [], ...spec } of VENDORS) {
+  for (const { branches = [], practitioners: people = [], listingConsent, ...spec } of VENDORS) {
     const place = DEMO_PLACES[spec.name];
+    const consent = { listingConsentAt: listingConsent ? sourceDate : null };
     // The primary module, so Explore files every place, even one without experiences yet.
     const module = place ? { connect: { name: place.module } } : undefined;
     const vendor = await prisma.vendor.upsert({
       where: { name: spec.name },
-      update: { ...spec, placeType: place?.placeType ?? null, module },
-      create: { ...spec, slug: slugify(spec.name), placeType: place?.placeType ?? null, module },
+      update: { ...spec, ...consent, placeType: place?.placeType ?? null, module },
+      create: { ...spec, ...consent, slug: slugify(spec.name), placeType: place?.placeType ?? null, module },
     });
     vendors[spec.name] = vendor.id;
 
@@ -634,9 +764,13 @@ export async function seedInventory(
     }
   }
 
-  for (const { vendor, catalogue, practitioners: people = [], price, ...spec } of COMPONENTS) {
+  for (const { vendor, catalogue, practitioners: people = [], price, currency = "EUR", ...spec } of COMPONENTS) {
     const data = {
       ...spec,
+      kind: spec.kind ?? KIND_BY_CATALOGUE[catalogue] ?? "EXPERIENCE",
+      specialty: spec.specialty ?? null,
+      status: spec.status ?? "ACTIVE",
+      currency,
       catalogueId: catalogues[catalogue],
       price: new Prisma.Decimal(price),
       priceUnit: spec.priceUnit ?? "PER_PERSON",
@@ -648,7 +782,7 @@ export async function seedInventory(
     const component = await prisma.component.upsert({
       where: { vendorId_name: { vendorId: vendors[vendor], name: spec.name } },
       update: data,
-      create: { ...data, vendorId: vendors[vendor], currency: "EUR" },
+      create: { ...data, vendorId: vendors[vendor] },
     });
     await prisma.componentPractitioner.createMany({
       data: people.map((name) => ({ componentId: component.id, practitionerId: practitioners[name] })),

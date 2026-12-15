@@ -1,12 +1,18 @@
 import "server-only";
+import { env } from "@/lib/env";
+import { sendSuggestionsApprovedNotice } from "@/lib/services/notifications";
+import { aiItemsAwaitingReview } from "@/domain/itineraries/ai-review";
 import { prisma } from "@/lib/db";
 import { conflict } from "@/lib/errors";
 import { generateStructured } from "@/lib/ai";
 import * as requirementsPrompt from "@/lib/ai/prompts/requirements";
 import * as draftPrompt from "@/lib/ai/prompts/itinerary-draft";
 import * as chatPrompt from "@/lib/ai/prompts/client-chat";
+import * as weekPrompt from "@/lib/ai/prompts/week-draft";
 import { heuristicRequirements, requirementsDraftSchema } from "@/domain/ai/extraction";
 import {
+  candidateComponents,
+  weekDraftInput,
   draftPicksSchema,
   draftPlan,
   freeGaps,
@@ -20,12 +26,13 @@ import {
 } from "@/domain/ai/planner";
 import { appendToTranscript, chatReplySchema, parseTranscript, scriptedReply, type ChatMessage } from "@/domain/ai/chat";
 import { minimisePii } from "@/domain/ai/pii";
-import { MEDICAL_DEFLECTION, safeText } from "@/domain/ai/safety";
+import { isMedicalQuestion, MEDICAL_DEFLECTION, safeText } from "@/domain/ai/safety";
 import { normaliseMix } from "@/domain/trips/module-mix";
 import { blockDay, blockPrice, toBlockStart } from "@/domain/trips/blocks";
 import { assertItineraryEditable } from "@/domain/trips/status";
-import { addDays, daysBetweenInclusive, formatDateRange, toDateInputValue } from "@/domain/shared/dates";
-import { addBlock, loadTripForMutation, type BlockScope } from "./itinerary-blocks";
+import { addDays, daysBetweenInclusive, formatDateRange, keralaDay, toDateInputValue } from "@/domain/shared/dates";
+import { currentVettingWhere } from "@/domain/vendors/vetting";
+import { addBlock, assertTravellerMayEdit, loadTripForMutation, type BlockScope } from "./itinerary-blocks";
 
 /**
  * The AI layer on top of the model (class diagram: "the agent is not an
@@ -57,6 +64,7 @@ async function loadPlanningContext(tripId: string, scope: BlockScope) {
                 id: true,
                 startsAt: true,
                 addedBy: true,
+                source: true,
                 componentId: true,
                 component: { select: { durationMinutes: true, recoveryTimeMinutes: true, catalogue: { select: { moduleId: true } } } },
               },
@@ -66,7 +74,8 @@ async function loadPlanningContext(tripId: string, scope: BlockScope) {
       },
     }),
     prisma.component.findMany({
-      where: { status: "ACTIVE", vendor: { status: "ACTIVE" }, catalogue: { status: "ACTIVE", module: { status: "ACTIVE" } } },
+      // Only providers checked in person (AC9.1): the AI never suggests what could not be added.
+      where: { status: "ACTIVE", vendor: { status: "ACTIVE", vettings: { some: currentVettingWhere(keralaDay(new Date())) } }, catalogue: { status: "ACTIVE", module: { status: "ACTIVE" } } },
       select: {
         id: true,
         name: true,
@@ -197,6 +206,7 @@ export async function extractRequirements(tripId: string, actor: Actor, opts: { 
 
 export async function draftItinerary(tripId: string, actor: Actor) {
   const ctx = await loadPlanningContext(tripId, actor.scope);
+  assertTravellerMayEdit(ctx.trip, actor.scope);
   assertItineraryEditable(ctx.trip.status, ctx.trip.itinerary.confirmedAt);
   const input = plannerInput(ctx, { excludeAi: true });
   const proposal = draftPlan(input).map((p) => ({ componentId: p.componentId, day: p.day, time: minutesToTime(p.start), reason: p.reason }));
@@ -228,6 +238,12 @@ export async function draftItinerary(tripId: string, actor: Actor) {
   // Anything the model invented (unknown ids, clashes, outside the day) is dropped.
   let picks = validatePicks(data.picks, input);
   if (picks.length === 0) picks = validatePicks(proposal, input);
+  const result = await writeAiPicks(ctx, picks);
+  return { ...result, trip: ctx.trip };
+}
+
+/** Replaces earlier AI suggestions with these picks, all labelled "Suggested". */
+async function writeAiPicks(ctx: Ctx, picks: ReturnType<typeof validatePicks>) {
   const components = new Map(ctx.components.map((c) => [c.id, c]));
 
   const result = await prisma.$transaction(async (tx) => {
@@ -250,7 +266,79 @@ export async function draftItinerary(tripId: string, actor: Actor) {
     }
     return { removed: removed.count, added: picks.length };
   });
-  return { ...result, trip: ctx.trip };
+  return result;
+}
+
+/**
+ * "Draft the week" for an agency (AC4.4): fills the free days around the
+ * placed health days from the traveller's interests and pace. Everything it
+ * adds is a "Suggested" draft the agency keeps item by item (removing what it
+ * does not want) or all at once; a proposal cannot be shared until it has.
+ */
+export async function draftAgencyWeek(tripId: string, agencyId: string) {
+  const scope = { kind: "agency", agencyId } as const;
+  const ctx = await loadPlanningContext(tripId, scope);
+  assertItineraryEditable(ctx.trip.status, ctx.trip.itinerary.confirmedAt);
+  const healthDays = [
+    ...new Set((ctx.details.itinerary?.items ?? []).filter((i) => i.source === "PACKAGE").map((i) => blockDay(i.startsAt))),
+  ];
+  if (healthDays.length === 0) throw conflict("Place the health days first; the week is drafted around them.");
+
+  const interests = ctx.details.requirements?.interests ?? [];
+  const input = weekDraftInput(plannerInput(ctx, { excludeAi: true }), {
+    healthDays,
+    arrivalDay: toDateInputValue(ctx.trip.startDate),
+    interests,
+  });
+  const proposal = draftPlan(input).map((p) => ({ componentId: p.componentId, day: p.day, time: minutesToTime(p.start), reason: p.reason }));
+
+  const { data } = await generateStructured({
+    task: "ITINERARY_DRAFT",
+    schema: draftPicksSchema,
+    system: weekPrompt.SYSTEM,
+    prompt: weekPrompt.buildPrompt({
+      pace: input.pace,
+      interests,
+      avoid: input.avoid,
+      gaps: input.days.map((day) => ({ day, free: freeGaps(day, input.existing).map((g) => `${minutesToTime(g.start)}-${minutesToTime(g.end)}`) })),
+      candidates: candidateComponents(input),
+      proposal,
+    }),
+    promptVersion: weekPrompt.PROMPT_VERSION,
+    model: "reasoning",
+    fake: () => ({ picks: proposal }),
+    logOutput: (d) => ({ picks: d.picks.length }),
+    entity: { type: "Trip", id: ctx.trip.id },
+  });
+
+  let picks = validatePicks(data.picks, input);
+  if (picks.length === 0) picks = validatePicks(proposal, input);
+  return writeAiPicks(ctx, picks);
+}
+
+/**
+ * ACX.8: a person has checked the AI's suggestions on a direct trip, so the traveller may confirm.
+ * The items stay the AI's (the traveller can still move or remove them); only the approval time moves.
+ */
+export async function approveAiSuggestions(tripId: string) {
+  const trip = await loadTripForMutation(tripId, { kind: "staff" });
+  if (trip.agencyId) throw conflict("The agency approves suggestions on its own trips.");
+  assertItineraryEditable(trip.status, trip.itinerary.confirmedAt);
+  const ai = await prisma.itineraryItem.findMany({ where: { itineraryId: trip.itinerary.id, addedBy: "AI" }, select: { addedBy: true, createdAt: true } });
+  const pending = aiItemsAwaitingReview(ai, trip.itinerary.aiReviewedAt);
+  if (pending === 0) throw conflict("There are no new suggestions to approve.");
+  await prisma.itinerary.update({ where: { id: trip.itinerary.id }, data: { aiReviewedAt: new Date() } });
+  const client = await prisma.client.findUniqueOrThrow({ where: { id: trip.clientId }, select: { email: true } });
+  await sendSuggestionsApprovedNotice({ to: client.email, tripName: trip.name, link: `${env().APP_URL.replace(/\/$/, "")}/trip/itinerary?trip=${trip.id}` });
+  return { trip, approved: pending };
+}
+
+/** The agency keeps every remaining suggestion in one action: they become its own items. */
+export async function keepAgencySuggestions(tripId: string, agencyId: string) {
+  const trip = await loadTripForMutation(tripId, { kind: "agency", agencyId });
+  assertItineraryEditable(trip.status, trip.itinerary.confirmedAt);
+  const kept = await prisma.itineraryItem.updateMany({ where: { itineraryId: trip.itinerary.id, addedBy: "AI" }, data: { addedBy: "AGENCY" } });
+  return kept.count;
 }
 
 // ---------------------------------------------------------------------------
@@ -259,6 +347,7 @@ export async function draftItinerary(tripId: string, actor: Actor) {
 
 export async function suggestionsForSlot(tripId: string, scope: BlockScope, day: string, time: string): Promise<SlotSuggestion[]> {
   const ctx = await loadPlanningContext(tripId, scope);
+  assertTravellerMayEdit(ctx.trip, scope);
   const m = /^(\d{2}):(\d{2})$/.exec(time);
   if (!m) return [];
   return suggestForSlot(plannerInput(ctx, { excludeAi: false }), day, Number(m[1]) * 60 + Number(m[2]));
@@ -313,28 +402,34 @@ export async function sendChatMessage(tripId: string, clientId: string, text: st
   const transcript = appendToTranscript(existing?.transcript ?? "", { role: "client", text });
   const messages = parseTranscript(transcript);
 
-  // What the assistant may offer: experiences not yet in the trip, never health.
+  // What the assistant may offer: experiences not yet in the trip, never health;
+  // nothing for an agency's traveller, whose agency owns the plan (AC7.4).
   const input = plannerInput(ctx, { excludeAi: false });
   const inTrip = new Set(input.existing.map((b) => b.componentId));
-  const offered = input.components.filter((c) => !inTrip.has(c.id) && !/health|medical/i.test(c.moduleName));
+  const offered = trip.agencyId
+    ? []
+    : input.components.filter((c) => !inTrip.has(c.id) && !/health|medical/i.test(c.moduleName));
   const matches = interestMatches([text], offered);
 
-  const { data } = await generateStructured({
-    task: "CLIENT_CHAT",
-    schema: chatReplySchema,
-    system: chatPrompt.SYSTEM,
-    prompt: chatPrompt.buildPrompt({
-      tripName: trip.name,
-      dates: formatDateRange(trip.startDate, trip.endDate),
-      transcript: minimisePii(transcript, [ctx.details.client.name]),
-      experiences: offered.map((c) => ({ id: c.id, name: c.name, tags: c.tags })),
-    }),
-    promptVersion: chatPrompt.PROMPT_VERSION,
-    model: "fast",
-    fake: () => scriptedReply(messages, matches.map((m) => m.componentId)),
-    logOutput: (d) => ({ readyToBuild: d.readyToBuild, suggestions: d.suggestions, turn: messages.length }),
-    entity: { type: "Trip", id: trip.id },
-  });
+  // A health question never reaches the model: the answer is always "ask your MediVision doctor" (AC7.7).
+  const { data } = isMedicalQuestion(text)
+    ? { data: { reply: MEDICAL_DEFLECTION, readyToBuild: false, suggestions: [] as string[] } }
+    : await generateStructured({
+        task: "CLIENT_CHAT",
+        schema: chatReplySchema,
+        system: chatPrompt.SYSTEM,
+        prompt: chatPrompt.buildPrompt({
+          tripName: trip.name,
+          dates: formatDateRange(trip.startDate, trip.endDate),
+          transcript: minimisePii(transcript, [ctx.details.client.name]),
+          experiences: offered.map((c) => ({ id: c.id, name: c.name, tags: c.tags })),
+        }),
+        promptVersion: chatPrompt.PROMPT_VERSION,
+        model: "fast",
+        fake: () => scriptedReply(messages, matches.map((m) => m.componentId)),
+        logOutput: (d) => ({ readyToBuild: d.readyToBuild, suggestions: d.suggestions, turn: messages.length }),
+        entity: { type: "Trip", id: trip.id },
+      });
 
   const reply = safeText(data.reply, MEDICAL_DEFLECTION);
   const updated = appendToTranscript(transcript, { role: "assistant", text: reply });

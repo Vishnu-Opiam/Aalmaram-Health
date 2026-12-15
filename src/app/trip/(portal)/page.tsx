@@ -23,7 +23,7 @@ import { loadClientFeed } from "@/domain/feed/queries";
 import type { BuilderBlock } from "@/domain/trips/builder-view";
 import { tripCountdown } from "@/domain/trips/countdown";
 import { loadBuilderTrip } from "@/domain/trips/queries";
-import { loadPortalTrips, pickTrip } from "@/domain/trips/portal";
+import { loadPortalBrand, loadPortalContact, loadPortalTrips, pickTrip } from "@/domain/trips/portal";
 import { keralaDay, toDateInputValue } from "@/domain/shared/dates";
 import { prisma } from "@/lib/db";
 import { param } from "@/lib/utils";
@@ -51,12 +51,11 @@ export default async function MyTripPage({
   const query = await searchParams;
   const trips = await loadPortalTrips(client.id);
   const current = pickTrip(trips, param(query, "trip") || undefined);
-  const [trip, record, extras, posts] = await Promise.all([
+  const [trip, manager, brand, extras, posts] = await Promise.all([
     current ? loadBuilderTrip(current.id, { kind: "client", clientId: client.id }) : null,
-    prisma.client.findUnique({
-      where: { id: client.id },
-      select: { relationshipManager: { select: { name: true, email: true } } },
-    }),
+    // The trip's case manager first, then the client's relationship manager (AC7.2).
+    loadPortalContact(client.id, current?.id ?? null),
+    loadPortalBrand(client.id),
     current
       ? prisma.itinerary.findUnique({
           where: { tripId: current.id },
@@ -68,7 +67,6 @@ export default async function MyTripPage({
 
   const now = new Date();
   const todayKey = toDateInputValue(keralaDay(now));
-  const manager = record?.relationshipManager ?? null;
   const first = manager ? firstName(manager.name) : null;
   const name = firstName(client.name);
   const report = extras?.report?.status === "PUBLISHED" ? extras.report : null;
@@ -93,12 +91,12 @@ export default async function MyTripPage({
   const ownPhotos = (todayDay?.blocks.length ? todayDay.blocks : blocks).flatMap((b) => b.place.photos.slice(0, 1));
   const heroPhoto = pickHeroPhoto(ownPhotos, KERALA, dayIndexOf(keralaDay(now)));
   const places = trip ? tripPlaces(trip.days) : [];
-  const where = trip && countdown.phase !== "during" && countdown.phase !== "lastDay" && countdown.phase !== "after" ? whereWeAre(trip.status, { activities: blocks.length }, first ?? "your coordinator") : null;
+  const where = trip && countdown.phase !== "during" && countdown.phase !== "lastDay" && countdown.phase !== "after" ? whereWeAre(trip.status, { activities: blocks.length }, first ?? "your coordinator", trip.byAgency ? brand.displayName : null) : null;
   const requestedDay = param(query, "day");
   const focusKey =
     trip?.days.find((d) => d.key === requestedDay)?.key ?? (todayDay && trip ? todayDay.key : trip?.days[0]?.key ?? "");
 
-  const step = trip ? nextStep({ status: trip.status, phase: countdown.phase, blockCount: trip.blockCount, tripId: trip.id, todayKey: todayDay?.key ?? null, contact: first ?? "us" }) : null;
+  const step = trip ? nextStep({ status: trip.status, phase: countdown.phase, blockCount: trip.blockCount, tripId: trip.id, todayKey: todayDay?.key ?? null, contact: first ?? "us", editable: trip.editable }) : null;
 
   return (
     <>
@@ -116,7 +114,9 @@ export default async function MyTripPage({
                 cells: [
                   { value: String(trip.travellers), label: trip.travellers === 1 ? "Traveller" : "Travellers" },
                   { value: String(trip.days.length), label: "Days" },
-                  { value: wholeMoney(trip.total, trip.currency), label: trip.editable ? "So far" : "Total" },
+                  trip.total !== null
+                    ? { value: wholeMoney(trip.total, trip.currency), label: trip.editable ? "So far" : "Total" }
+                    : { value: String(trip.blockCount), label: trip.blockCount === 1 ? "Activity" : "Activities" },
                 ],
                 primary: step.primary,
                 secondary: step.secondary,

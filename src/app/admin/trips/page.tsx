@@ -18,7 +18,10 @@ import { itineraryTotal } from "@/domain/trips/blocks";
 import { TRIP_STATUS_OPTIONS } from "@/domain/trips/status";
 import { requireUserPage } from "@/lib/auth/guards";
 import { prisma } from "@/lib/db";
+import { loadAgencyOptions } from "@/lib/services/staff";
 import { param, pluralise } from "@/lib/utils";
+import { Pager } from "@/components/admin/pager";
+import { pageOf, pageRequest } from "@/domain/shared/pagination";
 
 export const metadata: Metadata = { title: "Trips" };
 
@@ -31,6 +34,8 @@ export default async function TripsPage({
   const params = await searchParams;
   const q = param(params, "q").trim();
   const status = param(params, "status");
+  const owner = param(params, "owner");
+  const agencies = await loadAgencyOptions();
 
   const where: Prisma.TripWhereInput = {
     ...(q
@@ -43,16 +48,21 @@ export default async function TripsPage({
         }
       : {}),
     ...(TRIP_STATUS_OPTIONS.some((o) => o.value === status) ? { status: status as TripStatus } : {}),
+    ...(owner === "direct" ? { agencyId: null } : owner === "agency" ? { agencyId: { not: null } } : owner ? { agencyId: owner } : {}),
   };
 
-  const trips = await prisma.trip.findMany({
+  const paging = pageRequest(param(params, "page"));
+  const { rows: trips, page, hasNext } = pageOf(await prisma.trip.findMany({
     where,
-    orderBy: { startDate: "asc" },
+    orderBy: [{ startDate: "asc" }, { id: "asc" }],
+    skip: paging.skip,
+    take: paging.take,
     include: {
       client: { select: { id: true, name: true } },
+      agency: { select: { name: true } },
       itinerary: { select: { items: { select: { price: true, currency: true, addedBy: true } } } },
     },
-  });
+  }), paging);
 
   return (
     <div className="space-y-5">
@@ -74,12 +84,24 @@ export default async function TripsPage({
             value: status,
             options: [{ value: "", label: "All statuses" }, ...TRIP_STATUS_OPTIONS],
           },
+          {
+            name: "owner",
+            label: "Owned by",
+            value: owner,
+            options: [
+              { value: "", label: "Everyone" },
+              { value: "direct", label: "Aal Care (direct)" },
+              { value: "agency", label: "Any agency" },
+              ...agencies.map((a) => ({ value: a.id, label: a.name })),
+            ],
+          },
         ]}
       />
 
+      {trips.length === 0 && page > 1 && <Pager path="/admin/trips" page={page} hasNext={false} query={{ q, status, owner }} />}
       {trips.length === 0 ? (
         <EmptyState
-          title={q || status ? "No trips match those filters" : "No trips yet"}
+          title={q || status || owner ? "No trips match those filters" : "No trips yet"}
           description="Open a client and create their first trip."
         />
       ) : (
@@ -111,6 +133,7 @@ export default async function TripsPage({
                       <Link href={`/admin/clients/${trip.client.id}`} className="text-ink-600 hover:underline">
                         {trip.client.name}
                       </Link>
+                      {trip.agency ? <span className="block text-xs text-ink-400">Via {trip.agency.name}</span> : null}
                     </Td>
                     <Td className="text-ink-500">{formatDateRange(trip.startDate, trip.endDate)}</Td>
                     <Td className="text-right tabular-nums">
@@ -126,7 +149,7 @@ export default async function TripsPage({
               })}
             </tbody>
           </Table>
-          <p className="px-4 py-2.5 text-xs text-ink-400">{pluralise(trips.length, "trip")}</p>
+          <Pager path="/admin/trips" page={page} hasNext={hasNext} query={{ q, status, owner }} summary={pluralise(trips.length, "trip")} />
         </Card>
       )}
     </div>

@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "@/lib/db";
 import { env } from "@/lib/env";
 import { ACTIVITY_ACTIONS, logActivity } from "@/lib/services/activity-log";
-import { sendStaffWebsiteRequestNotice } from "@/lib/services/notifications";
+import { sendAgencyReturnClientNotice, sendStaffWebsiteRequestNotice } from "@/lib/services/notifications";
 import type { TalkRequestInput } from "@/lib/validation/schemas";
 
 /**
@@ -11,6 +11,11 @@ import type { TalkRequestInput } from "@/lib/validation/schemas";
  *
  * The visitor is not signed in, so an existing client's record is never
  * changed from here: their request is only attached as a new conversation.
+ *
+ * If the email belongs to an agency's traveller (AC3.9), the request stays
+ * linked to that agency: staff are told it is an agency traveller, the agency
+ * is notified, and nothing is sold to them directly. New website leads are
+ * always direct clients.
  */
 export async function recordWebsiteRequest(input: TalkRequestInput) {
   const interests = (["health", "wellness", "culture"] as const).filter((key) => input[key]);
@@ -25,12 +30,15 @@ export async function recordWebsiteRequest(input: TalkRequestInput) {
     .join("\n");
 
   const result = await prisma.$transaction(async (tx) => {
-    const existing = await tx.client.findUnique({ where: { email: input.email }, select: { id: true, name: true } });
+    const existing = await tx.client.findUnique({
+      where: { email: input.email },
+      select: { id: true, name: true, agency: { select: { id: true, name: true, replyToEmail: true, users: { where: { role: "OWNER", status: "ACTIVE" }, select: { email: true }, take: 1 } } } },
+    });
     const client =
       existing ??
       (await tx.client.create({
-        data: { name: input.name, email: input.email, phone: input.phone, country: input.country, status: "LEAD" },
-        select: { id: true, name: true },
+        data: { name: input.name, email: input.email, phone: input.phone, country: input.country, status: "LEAD", ownerChannel: "DIRECT" },
+        select: { id: true, name: true, agency: { select: { id: true, name: true, replyToEmail: true, users: { select: { email: true } } } } },
       }));
     const conversation = await tx.conversation.create({
       data: { clientId: client.id, channel: "WEBSITE", occurredAt: new Date(), transcript },
@@ -38,18 +46,32 @@ export async function recordWebsiteRequest(input: TalkRequestInput) {
     });
     await logActivity(
       {
-        action: ACTIVITY_ACTIONS.WEBSITE_REQUEST_RECEIVED,
+        action: client.agency ? ACTIVITY_ACTIONS.AGENCY_CLIENT_CONTACTED_DIRECT : ACTIVITY_ACTIONS.WEBSITE_REQUEST_RECEIVED,
         entityType: "Client",
         entityId: client.id,
         actorLabel: "Website",
-        metadata: { conversationId: conversation.id, newClient: !existing },
+        metadata: { conversationId: conversation.id, newClient: !existing, ...(client.agency ? { agencyId: client.agency.id } : {}) },
       },
       tx,
     );
-    return { clientId: client.id, newClient: !existing };
+    return { clientId: client.id, clientName: client.name, newClient: !existing, agency: client.agency };
   });
+  const { agency, clientName, ...outcome } = result;
 
-  await sendStaffWebsiteRequestNotice({ name: input.name, adminUrl: `${env().APP_URL}/admin/clients/${result.clientId}` });
+  const appUrl = env().APP_URL;
+  await sendStaffWebsiteRequestNotice({
+    name: agency ? `${input.name} (a traveller of ${agency.name}: do not sell directly)` : input.name,
+    adminUrl: `${appUrl}/admin/clients/${result.clientId}`,
+  });
+  const agencyInbox = agency?.replyToEmail ?? agency?.users[0]?.email;
+  if (agency && agencyInbox) {
+    await sendAgencyReturnClientNotice({
+      to: agencyInbox,
+      agencyName: agency.name,
+      clientName,
+      link: `${appUrl}/agency/travellers/${result.clientId}`,
+    });
+  }
 
-  return result;
+  return outcome;
 }

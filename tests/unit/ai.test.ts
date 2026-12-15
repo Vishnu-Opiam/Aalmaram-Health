@@ -12,7 +12,7 @@ import {
 import { heuristicRequirements, parseBudget, requirementsDraftSchema } from "@/domain/ai/extraction";
 import { minimisePii } from "@/domain/ai/pii";
 import { findMedicalClaims, isMedicalQuestion, MEDICAL_DEFLECTION, safeText } from "@/domain/ai/safety";
-import { appendToTranscript, CHAT_GREETING, parseTranscript, scriptedReply } from "@/domain/ai/chat";
+import { appendToTranscript, chatGreeting, parseTranscript, scriptedReply } from "@/domain/ai/chat";
 
 const comp = (id: string, moduleId: string, extra: Partial<PlannerComponent> = {}): PlannerComponent => ({
   id,
@@ -211,7 +211,7 @@ describe("medical safety", () => {
   });
 
   it("keeps every fixed assistant line free of medical claims", () => {
-    const lines = [CHAT_GREETING, MEDICAL_DEFLECTION];
+    const lines = [chatGreeting(true), chatGreeting(false), MEDICAL_DEFLECTION];
     for (let i = 1; i <= 5; i++) {
       lines.push(scriptedReply(Array.from({ length: i }, () => ({ role: "client" as const, text: "ok" }))).reply);
     }

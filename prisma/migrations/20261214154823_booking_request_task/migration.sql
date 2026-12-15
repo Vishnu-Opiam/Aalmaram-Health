@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "AiTask" ADD VALUE 'BOOKING_REQUEST';

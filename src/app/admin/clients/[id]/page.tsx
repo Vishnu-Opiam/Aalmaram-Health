@@ -11,6 +11,9 @@ import {
   PageHeader,
 } from "@/components/ui/primitives";
 import { PortalAccessPanel } from "./portal-access-panel";
+import { ActionButton } from "@/components/admin/action-button";
+import { eraseClientAction } from "../actions";
+import { erasedEmail } from "@/domain/clients/privacy";
 import { env } from "@/lib/env";
 import {
   ClientStatusBadge,
@@ -30,6 +33,7 @@ import { prisma } from "@/lib/db";
 import { activityLabel } from "@/lib/services/activity-log";
 import { personRequestLabels } from "@/lib/services/person-request";
 import { pluralise } from "@/lib/utils";
+import { heldByAgency, staffMaySeeContact } from "@/domain/agencies/channel";
 
 export const metadata: Metadata = { title: "Client" };
 
@@ -38,13 +42,14 @@ export default async function ClientDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await requireUserPage("/admin/clients");
+  const user = await requireUserPage("/admin/clients");
   const { id } = await params;
 
   const client = await prisma.client.findUnique({
     where: { id },
     include: {
       relationshipManager: { select: { name: true } },
+      agency: { select: { id: true, name: true } },
       trips: {
         orderBy: { startDate: "asc" },
         include: { itinerary: { select: { _count: { select: { items: true } } } } },
@@ -76,7 +81,12 @@ export default async function ClientDetailPage({
   const askedAbout = await personRequestLabels(activity);
 
   const suggestedStart = addDays(new Date(), 30);
-  const address = [client.addressLine, client.city, client.postcode, client.country].filter(Boolean).join(", ");
+  // AC3.7: an agency's traveller's contact details only while a trip of theirs is upcoming or under way.
+  const showContact = staffMaySeeContact(client);
+  const held = heldByAgency(client.agency?.name);
+  const address = showContact
+    ? [client.addressLine, client.city, client.postcode, client.country].filter(Boolean).join(", ")
+    : held;
 
   return (
     <div className="space-y-6">
@@ -87,7 +97,7 @@ export default async function ClientDetailPage({
           </Link>
         }
         title={client.name}
-        description={`${client.email}${client.country ? ` · ${client.country}` : ""}`}
+        description={`${showContact ? client.email : held}${client.country ? ` · ${client.country}` : ""}`}
         actions={
           <>
             <ButtonLink
@@ -117,15 +127,25 @@ export default async function ClientDetailPage({
                     term: "Status",
                     detail: <ClientStatusBadge status={client.status} />,
                   },
-                  { term: "Email", detail: client.email },
-                  { term: "Phone", detail: client.phone ?? "—" },
+                  {
+                    term: "Owned by",
+                    detail: client.agency ? (
+                      <Link href={`/admin/agencies/${client.agency.id}`} className="hover:underline">
+                        {client.agency.name}
+                      </Link>
+                    ) : (
+                      "Aal Care (direct)"
+                    ),
+                  },
+                  { term: "Email", detail: showContact ? client.email : held },
+                  { term: "Phone", detail: showContact ? (client.phone ?? "—") : held },
                   {
                     term: "Date of birth",
                     detail: client.dateOfBirth ? formatShortDate(client.dateOfBirth) : "—",
                   },
                   { term: "Address", detail: address || "—" },
                   {
-                    term: "Relationship manager",
+                    term: "Case manager",
                     detail: client.relationshipManager?.name ?? "Not assigned",
                   },
                 ]}
@@ -216,7 +236,7 @@ export default async function ClientDetailPage({
             <div className="p-5">
               <PortalAccessPanel
                 clientId={client.id}
-                clientEmail={client.email}
+                clientEmail={showContact ? client.email : held}
                 signInUrl={`${env().APP_URL.replace(/\/$/, "")}/trip/sign-in`}
                 passwordSetAt={
                   client.passwordSetAt
@@ -229,6 +249,32 @@ export default async function ClientDetailPage({
                     : null
                 }
               />
+            </div>
+          </Card>
+
+          <Card>
+            <CardHeader title="Privacy" description="Their data on request. Invoices and payments are kept either way." />
+            <div className="space-y-3 px-5 py-4 text-[13px]">
+              {client.email === erasedEmail(client.id) ? (
+                <p className="text-ink-500">This client's personal data has been erased.</p>
+              ) : (
+                <>
+                  <ButtonLink href={`/admin/clients/${client.id}/export`} variant="secondary" size="sm">
+                    Download their data
+                  </ButtonLink>
+                  {user.roles.includes("ADMIN") && (
+                    <ActionButton
+                      action={eraseClientAction}
+                      fields={{ clientId: client.id }}
+                      variant="danger"
+                      pendingLabel="Erasing…"
+                      confirm={`Erase ${client.name}'s personal data? Name, contact details, conversations, notes, feedback words and photos, and travel documents are removed for good. Invoices and payments stay. This cannot be undone.`}
+                    >
+                      Erase personal data
+                    </ActionButton>
+                  )}
+                </>
+              )}
             </div>
           </Card>
 

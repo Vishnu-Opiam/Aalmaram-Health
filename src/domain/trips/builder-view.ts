@@ -1,4 +1,4 @@
-import type { AddedBy, BookingStatus, TripStatus } from "@prisma/client";
+import type { AddedBy, BookingStatus, ComponentKind, TripStatus } from "@prisma/client";
 import type { BlockProgress } from "@/domain/bookings/status";
 
 /**
@@ -66,9 +66,12 @@ export type BuilderBlock = {
   spanDays: number;
   addedBy: AddedBy;
   canEdit: boolean;
-  price: string;
+  /** Null for an agency's traveller: the agency owns the price (AC7.5). */
+  price: string | null;
   currency: string;
   priceUnitLabel: string;
+  /** A TRANSFER's time is its pickup time (AC8.2). */
+  kind: ComponentKind;
   moduleName: string;
   catalogueName: string;
   description: string;
@@ -95,7 +98,6 @@ export type BuilderDay = {
   blocks: BuilderBlock[];
 };
 
-export type MixRow = { moduleName: string; target: number | null; actual: number };
 
 export type BuilderTrip = {
   id: string;
@@ -104,14 +106,19 @@ export type BuilderTrip = {
   endDate: string;
   travellers: number;
   status: TripStatus;
+  /** Whether this viewer may change the plan: never an agency's traveller (AC7.4). */
   editable: boolean;
+  /** Booked through a travel agency. */
+  byAgency: boolean;
   confirmedAt: string | null;
-  total: string;
+  /** ACX.8: AI suggestions a person has not approved yet; a direct traveller confirms only at 0. */
+  aiAwaitingReview: number;
+  /** Null for an agency's traveller (AC7.5). */
+  total: string | null;
   currency: string;
   mixedCurrencies: boolean;
   blockCount: number;
   days: BuilderDay[];
-  mix: MixRow[];
 };
 
 export type LibraryComponent = {

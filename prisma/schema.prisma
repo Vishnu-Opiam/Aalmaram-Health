@@ -27,9 +27,31 @@ datasource db {
 // Enums
 // ---------------------------------------------------------------------------
 
+// CASE_MANAGER was RELATIONSHIP_MANAGER (renamed in place, AC3.1); the Client
+// column keeps its old name, relationshipManagerId, to avoid a churn rename.
 enum StaffRole {
   ADMIN
-  RELATIONSHIP_MANAGER
+  CASE_MANAGER
+  ASSISTANT
+}
+
+enum AgencyStatus {
+  PROSPECT
+  ONBOARDING
+  ACTIVE
+  PAUSED
+  ENDED
+}
+
+// OWN_BRAND: travellers see only the agency. CO_BRANDED: "Agency, with Aal Care".
+enum BrandingMode {
+  OWN_BRAND
+  CO_BRANDED
+}
+
+enum AgencyRole {
+  OWNER
+  AGENT
 }
 
 enum RecordStatus {
@@ -80,6 +102,125 @@ enum BookingStatus {
   CANCELLED
 }
 
+enum BookingEventType {
+  CREATED
+  DRAFTED
+  SENT
+  VENDOR_REPLIED
+  CONFIRMED
+  DECLINED
+  CHANGED
+  CANCELLED
+  NOTE
+  OVERDUE
+}
+
+// The live timeline. Titles are written by code from fixed wording, never typed
+// by staff, so nothing internal or medical can reach an agency or traveller.
+enum TripEventType {
+  CASE_MANAGER_ASSIGNED
+  BOOKING_STARTED
+  ITEM_CONFIRMED
+  ITEM_REPLACING
+  TRIP_READY
+  QUESTIONNAIRE_COMPLETE
+  ARRIVED
+  HEALTH_DAY_DONE
+  CONSULTATION_DONE
+  DEPARTED
+  // AC8: the daily run moves trips by date; incidents show as a summary line.
+  TRIP_STARTED
+  TRIP_COMPLETED
+  INCIDENT_LOGGED
+  INCIDENT_RESOLVED
+}
+
+enum TaskKind {
+  FOLLOW_UP_BOOKING
+  REPLACE_ITEM
+  PLAN_NEXT_TRIP
+  OTHER
+}
+
+// No medical purpose exists, on purpose: results and reports stay with the clinic.
+enum FilePurpose {
+  AGENCY_LOGO
+  TRAVEL_DOCUMENT
+  VENDOR_CONFIRMATION
+  INVOICE_PDF
+  // A traveller's own trip photos, sent with feedback and quote consent (AC8.5).
+  FEEDBACK_PHOTO
+}
+
+// Logistics only (AC8.3). A health matter is recorded as REFERRED_TO_MEDIVISION
+// and nothing more: there is no field for what happened.
+enum IncidentKind {
+  LATE_TRANSFER
+  ROOM_CHANGE
+  ITEM_RESCHEDULED
+  ITEM_MISSED
+  VENDOR_ISSUE
+  LOST_PROPERTY
+  TRAVEL_DISRUPTION
+  REFERRED_TO_MEDIVISION
+  OTHER_LOGISTICS
+}
+
+enum IncidentResolution {
+  RESOLVED
+  REPLACED
+  REFUNDED
+  NO_ACTION_NEEDED
+  REFERRED
+}
+
+enum InvoiceKind {
+  INVOICE
+  CREDIT_NOTE
+}
+
+enum InvoiceStatus {
+  ISSUED
+  PART_PAID
+  PAID
+  VOID
+  CREDITED
+}
+
+enum BillTo {
+  AGENCY
+  CLIENT
+}
+
+enum InvoiceLineKind {
+  PACKAGE_PARTNER_COST
+  ADDON_VENDOR_COST
+  FEE
+  ADJUSTMENT
+}
+
+enum PaymentScheduleKind {
+  DEPOSIT
+  BALANCE
+}
+
+enum PaymentMethod {
+  BANK_TRANSFER
+  CARD
+  OTHER
+}
+
+enum MoneyOutKind {
+  VENDOR_PAYMENT
+  REFUND
+}
+
+enum CancellationQuoteStatus {
+  PROPOSED
+  APPROVED
+  DISCARDED
+}
+
 enum Pace {
   RELAXED
   BALANCED
@@ -102,6 +243,29 @@ enum AddedBy {
   TEAM
   CLIENT
   AI
+  AGENCY
+}
+
+/// Where an itinerary item came from. PACKAGE items are the health days,
+/// placed by the scheduler and locked for agencies and travellers.
+enum ItemSource {
+  PACKAGE
+  CATALOGUE
+}
+
+/// Sex, kept only to show the indicative test list and pick the package
+/// variant. Never a health detail.
+enum Sex {
+  MALE
+  FEMALE
+}
+
+/// A proposal sent to a traveller by token link (AC4.6, AC4.7).
+enum ProposalStatus {
+  SENT
+  CONFIRMED
+  APPROVED
+  WITHDRAWN
 }
 
 enum FeedSource {
@@ -115,6 +279,7 @@ enum AiTask {
   ITINERARY_DRAFT
   CLIENT_CHAT
   FEED_CURATION
+  BOOKING_REQUEST
 }
 
 enum AiRunStatus {
@@ -124,6 +289,77 @@ enum AiRunStatus {
 }
 
 // FOR_TWO = restaurants, priced from Google's "average for two".
+// What a component is. No PROCEDURE: no procedure or treatment may be part of a
+// package or trip. HEALTH_CHECK components are the package's own health-day blocks.
+enum ComponentKind {
+  EXPERIENCE
+  STAY
+  TRANSFER
+  WELLNESS
+  CONSULTATION
+  HEALTH_CHECK
+}
+
+enum ConsultationSpecialty {
+  HEART
+  JOINTS
+  DENTAL
+  EYES
+}
+
+enum PackageStatus {
+  DRAFT
+  ACTIVE
+  RETIRED
+}
+
+enum TestTier {
+  ESSENTIAL
+  BY_AGE_SEX_HISTORY
+  SUPPORTING
+}
+
+enum TestArea {
+  MEASURE
+  BLOOD
+  URINE_GUT
+  HEART
+  LUNGS
+  SENSES
+  SCANS
+}
+
+enum TestPlace {
+  HOTEL_COLLECTION
+  CENTRE_QUICK
+  CENTRE_SCAN
+  CENTRE_SECOND_DAY
+}
+
+enum RuleSex {
+  ANY
+  MALE
+  FEMALE
+}
+
+// ASSUMED prices are planning figures: never shown publicly or in a proposal.
+enum PriceStatus {
+  ASSUMED
+  CONFIRMED
+}
+
+enum PackageVariant {
+  CORE
+  MALE
+  FEMALE
+}
+
+// Who brought the client: we sell direct and through travel agencies.
+enum SalesChannel {
+  DIRECT
+  AGENCY
+}
+
 enum PriceUnit {
   PER_PERSON
   FOR_TWO
@@ -146,7 +382,14 @@ model User {
 
   activityLogs   ActivityLog[]
   managedClients Client[]       @relation("RelationshipManager")
+  managedTrips   Trip[]         @relation("TripCaseManager")
+  assistedTrips  Trip[]         @relation("TripAssistants")
+  tasks          Task[]
+  agencyInvites  AgencyUser[]   @relation("AgencyUserInvitedBy")
   conversations  Conversation[]
+  payments       Payment[]
+  moneyOut       MoneyOut[]
+  complaints     Complaint[]    @relation("ComplaintOwner")
 }
 
 // ---------------------------------------------------------------------------
@@ -160,39 +403,53 @@ model User {
 // `moduleId` is the place's primary module: real partners are listed before
 // they have any components to derive it from.
 model Vendor {
-  id              String       @id @default(cuid())
-  name            String       @unique
-  slug            String       @unique
-  moduleId        String?
-  placeType       String?
-  highlights      String[]     @default([])
-  description     String?
-  contactName     String?
-  email           String?
-  phone           String?
-  hqLine          String?
-  hqCity          String?
-  hqPostcode      String?
-  hqCountry       String?
-  website         String?
-  socialLinks     String[]     @default([])
-  accreditations  String[]     @default([])
-  languages       String[]     @default([])
-  yearEstablished Int?
-  staffCount      Int?
-  equipment       String[]     @default([])
-  owners          String[]     @default([])
-  status          RecordStatus @default(ACTIVE)
-  notes           String?
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
+  id                            String       @id @default(cuid())
+  name                          String       @unique
+  slug                          String       @unique
+  moduleId                      String?
+  placeType                     String?
+  highlights                    String[]     @default([])
+  description                   String?
+  contactName                   String?
+  email                         String?
+  phone                         String?
+  hqLine                        String?
+  hqCity                        String?
+  hqPostcode                    String?
+  hqCountry                     String?
+  website                       String?
+  socialLinks                   String[]     @default([])
+  accreditations                String[]     @default([])
+  languages                     String[]     @default([])
+  yearEstablished               Int?
+  staffCount                    Int?
+  equipment                     String[]     @default([])
+  owners                        String[]     @default([])
+  // INTERNAL: where booking requests go (falls back to `email`), and the terms
+  // copied onto each booking when it is created.
+  bookingEmail                  String?
+  cancellationTerms             String?
+  // The terms as numbers, for the cancellation calculator (AC6.6): free to cancel
+  // until this many hours before; after that the vendor keeps this percentage.
+  freeCancellationHours         Int?
+  lateCancellationChargePercent Int?
+  status                        RecordStatus @default(ACTIVE)
+  notes                         String?
+  // Outside admin, a health or wellness vendor is named only once it has agreed
+  // to be listed; until then `publicName` (a generic label) stands in.
+  listingConsentAt              DateTime?
+  publicName                    String?
+  createdAt                     DateTime     @default(now())
+  updatedAt                     DateTime     @updatedAt
 
-  module        Module?        @relation(fields: [moduleId], references: [id], onDelete: Restrict)
+  module        Module?              @relation(fields: [moduleId], references: [id], onDelete: Restrict)
   components    Component[]
   branches      Branch[]
   practitioners Practitioner[]
   feedPosts     FeedPost[]
   photos        VendorPhoto[]
+  packages      HealthCheckPackage[]
+  vettings      VendorVetting[]
 
   @@index([status])
   @@index([moduleId])
@@ -308,25 +565,28 @@ model Catalogue {
 }
 
 model Component {
-  id                      String       @id @default(cuid())
+  id                      String                 @id @default(cuid())
   vendorId                String
   catalogueId             String
   name                    String
-  tags                    String[]     @default([])
-  price                   Decimal      @db.Decimal(10, 2)
-  currency                String       @default("EUR")
-  priceUnit               PriceUnit    @default(PER_PERSON)
+  // There is deliberately no PROCEDURE kind: consultations only (pivot rule).
+  kind                    ComponentKind          @default(EXPERIENCE)
+  specialty               ConsultationSpecialty?
+  tags                    String[]               @default([])
+  price                   Decimal                @db.Decimal(10, 2)
+  currency                String                 @default("EUR")
+  priceUnit               PriceUnit              @default(PER_PERSON)
   durationMinutes         Int
   recoveryTimeMinutes     Int?
-  costStatus              CostStatus   @default(ESTIMATED)
+  costStatus              CostStatus             @default(ESTIMATED)
   clientFacingDescription String
   whatsIncluded           String?
   clientDeliverable       String?
   source                  String?
   sourceDate              DateTime?
-  status                  RecordStatus @default(ACTIVE)
-  createdAt               DateTime     @default(now())
-  updatedAt               DateTime     @updatedAt
+  status                  RecordStatus           @default(ACTIVE)
+  createdAt               DateTime               @default(now())
+  updatedAt               DateTime               @updatedAt
 
   vendor         Vendor                  @relation(fields: [vendorId], references: [id], onDelete: Restrict)
   catalogue      Catalogue               @relation(fields: [catalogueId], references: [id], onDelete: Restrict)
@@ -338,6 +598,7 @@ model Component {
   @@index([vendorId])
   @@index([status])
   @@index([name])
+  @@index([kind])
 }
 
 // ---------------------------------------------------------------------------
@@ -362,6 +623,16 @@ model Client {
 
   relationshipManagerId String?
 
+  // Who brought the client (AC3). An AGENCY client always has agencyId and
+  // never receives our marketing: the database refuses marketingOptIn for them.
+  ownerChannel   SalesChannel @default(DIRECT)
+  agencyId       String?
+  marketingOptIn Boolean      @default(false)
+
+  // For the indicative test list only (AC4.2). No health details are kept.
+  sex     Sex?
+  ageBand String?
+
   // Portal login: staff set the password and share it with the client.
   // Sessions issued before passwordSetAt are rejected, so resetting the
   // password signs the client out everywhere.
@@ -373,12 +644,14 @@ model Client {
   updatedAt DateTime @updatedAt
 
   relationshipManager User?          @relation("RelationshipManager", fields: [relationshipManagerId], references: [id], onDelete: SetNull)
+  agency              Agency?        @relation(fields: [agencyId], references: [id], onDelete: Restrict)
   trips               Trip[]
   conversations       Conversation[]
 
   @@index([status])
   @@index([name])
   @@index([relationshipManagerId])
+  @@index([agencyId, status])
 }
 
 // ---------------------------------------------------------------------------
@@ -386,23 +659,58 @@ model Client {
 // ---------------------------------------------------------------------------
 
 model Trip {
-  id         String     @id @default(cuid())
-  clientId   String
-  name       String
-  startDate  DateTime   @db.Date
-  endDate    DateTime   @db.Date
-  travellers Int        @default(1)
-  status     TripStatus @default(PLANNING)
-  createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @updatedAt
+  id                       String           @id @default(cuid())
+  clientId                 String
+  name                     String
+  startDate                DateTime         @db.Date
+  endDate                  DateTime         @db.Date
+  travellers               Int              @default(1)
+  status                   TripStatus       @default(PLANNING)
+  // Copied from the client (never set from input) so agency lists scope and index on it.
+  agencyId                 String?
+  // Flight times as Kerala wall-clock "HH:MM"; flights themselves are a note only.
+  arrivalTime              String?
+  departureTime            String?
+  // Day 1 of the health days, once placed (AC2.4 scheduler).
+  healthStartDate          DateTime?        @db.Date
+  // One package variant per traveller (CORE, MALE, FEMALE).
+  packageVariants          PackageVariant[] @default([])
+  stayNotes                String?
+  // The agency's (or direct client's) single contact at Aal Care; required before booking.
+  caseManagerId            String?
+  // An admin may let booking start before the deposit arrives (AC6.3); audited.
+  depositWaivedAt          DateTime?
+  depositWaivedById        String?
+  // MediVision's questionnaire: only whether it is done. No field can hold answers.
+  questionnaireCompletedAt DateTime?
+  createdAt                DateTime         @default(now())
+  updatedAt                DateTime         @updatedAt
 
-  client        Client            @relation(fields: [clientId], references: [id], onDelete: Cascade)
-  itinerary     Itinerary?
-  requirements  TripRequirements?
-  conversations Conversation[]
+  client             Client               @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  caseManager        User?                @relation("TripCaseManager", fields: [caseManagerId], references: [id], onDelete: Restrict)
+  assistants         User[]               @relation("TripAssistants")
+  events             TripEvent[]
+  tasks              Task[]
+  agency             Agency?              @relation(fields: [agencyId], references: [id], onDelete: Restrict)
+  itinerary          Itinerary?
+  requirements       TripRequirements?
+  conversations      Conversation[]
+  supplierLines      AgencySupplierLine[]
+  quotes             TripQuote[]
+  agencyPrice        AgencyPrice?
+  proposals          Proposal[]
+  invoices           Invoice[]
+  moneyOut           MoneyOut[]
+  cancellationQuotes CancellationQuote[]
+  incidents          Incident[]
+  feedback           TripFeedback?
+  complaints         Complaint[]
+  seriousFindings    SeriousFindingCheck?
 
   @@index([clientId])
   @@index([status])
+  @@index([agencyId, status])
+  @@index([caseManagerId, status])
 }
 
 /// What the client wants for THIS trip (lasting preferences live on the client).
@@ -415,6 +723,8 @@ model TripRequirements {
   pace           Pace?
   mustHaves      String[] @default([])
   avoid          String[] @default([])
+  // What the non-health days are drafted from (history, culture, Ayurveda, ...).
+  interests      String[] @default([])
   updatedAt      DateTime @updatedAt
 
   trip      Trip              @relation(fields: [tripId], references: [id], onDelete: Cascade)
@@ -466,6 +776,9 @@ model Itinerary {
   id          String    @id @default(cuid())
   tripId      String    @unique
   confirmedAt DateTime?
+  /// ACX.8: when staff last approved the AI's suggestions. A direct traveller cannot confirm
+  /// while an AI-added item is newer than this (agency trips are approved by the agency).
+  aiReviewedAt DateTime?
   adminNotes  String?
   clientNotes String?
   createdAt   DateTime  @default(now())
@@ -481,19 +794,20 @@ model Itinerary {
 /// component price times its unit for the trip's travellers: recomputed while
 /// planning, frozen at confirm.
 model ItineraryItem {
-  id                String   @id @default(cuid())
+  id                String     @id @default(cuid())
   itineraryId       String
   componentId       String
   branchId          String?
   startsAt          DateTime
   addedBy           AddedBy
-  price             Decimal  @db.Decimal(10, 2)
+  price             Decimal    @db.Decimal(10, 2)
   currency          String
+  source            ItemSource @default(CATALOGUE)
   customTitle       String?
   clientFacingNotes String?
   internalNotes     String?
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
 
   itinerary      Itinerary       @relation(fields: [itineraryId], references: [id], onDelete: Cascade)
   component      Component       @relation(fields: [componentId], references: [id], onDelete: Restrict)
@@ -507,20 +821,247 @@ model ItineraryItem {
 }
 
 /// One booking per block (class diagram v1). The client sees only the status
-/// (green tick on CONFIRMED); vendorReference is INTERNAL. Created when staff
-/// first record an outcome; cascades with its block.
+/// (green tick on CONFIRMED); everything else here is INTERNAL. Created for every
+/// block when booking starts (AC5.2); cascades with its block.
 model Booking {
-  id              String        @id @default(cuid())
-  itineraryItemId String        @unique
-  status          BookingStatus @default(PENDING)
-  confirmedTime   DateTime?
-  vendorReference String?
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  id                        String        @id @default(cuid())
+  itineraryItemId           String        @unique
+  status                    BookingStatus @default(PENDING)
+  confirmedTime             DateTime?
+  vendorReference           String?
+  // When the vendor should have confirmed by; the daily ops run flags it after.
+  dueBy                     DateTime?
+  overdueFlaggedAt          DateTime?
+  // The request a person reviewed and sent (AI-drafted, edited by staff).
+  requestSubject            String?
+  requestBody               String?
+  sentAt                    DateTime?
+  bookedByUserId            String?
+  // The vendor's cancellation terms when the booking was made: later edits to the vendor don't rewrite history.
+  cancellationTermsSnapshot Json?
+  createdAt                 DateTime      @default(now())
+  updatedAt                 DateTime      @updatedAt
 
-  itineraryItem ItineraryItem @relation(fields: [itineraryItemId], references: [id], onDelete: Cascade)
+  itineraryItem ItineraryItem  @relation(fields: [itineraryItemId], references: [id], onDelete: Cascade)
+  events        BookingEvent[]
+  tasks         Task[]
 
-  @@index([status])
+  @@index([status, dueBy])
+}
+
+/// What happened to a booking, in order. `note` is INTERNAL (staff only).
+model BookingEvent {
+  id          String           @id @default(cuid())
+  bookingId   String
+  type        BookingEventType
+  actorUserId String?
+  note        String?
+  at          DateTime         @default(now())
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([bookingId, at])
+}
+
+/// The trip's live timeline (AC5.7). See TripEventType for why titles are code-written.
+model TripEvent {
+  id                 String        @id @default(cuid())
+  tripId             String
+  type               TripEventType
+  title              String
+  visibleToAgency    Boolean       @default(true)
+  visibleToTraveller Boolean       @default(false)
+  actorUserId        String?
+  at                 DateTime      @default(now())
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, at])
+}
+
+/// Staff work items. INTERNAL.
+model Task {
+  id         String    @id @default(cuid())
+  tripId     String?
+  bookingId  String?
+  assigneeId String?
+  kind       TaskKind
+  dueAt      DateTime
+  doneAt     DateTime?
+  note       String?
+  createdAt  DateTime  @default(now())
+
+  trip     Trip?    @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  booking  Booking? @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  assignee User?    @relation(fields: [assigneeId], references: [id], onDelete: SetNull)
+
+  @@index([assigneeId, doneAt])
+  @@index([tripId])
+  @@index([bookingId])
+}
+
+/// A logistics incident during a trip (AC8.3). INTERNAL, except the kind and
+/// resolution, which the agency sees as fixed wording. `note` is staff-only,
+/// refused when it carries medical wording, and always empty for a referral.
+model Incident {
+  id           String              @id @default(cuid())
+  tripId       String
+  kind         IncidentKind
+  occurredOn   DateTime            @db.Date
+  note         String?
+  resolution   IncidentResolution?
+  resolvedAt   DateTime?
+  loggedById   String
+  resolvedById String?
+  createdAt    DateTime            @default(now())
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, occurredOn])
+}
+
+/// The traveller's feedback after the trip (AC8.5), one per trip. Each consent
+/// carries the wording version it was given under; withdrawing one clears it and
+/// any approval that relied on it. The GP free text is staff-only: never shown
+/// on the site, never sent to a model, never logged.
+model TripFeedback {
+  id             String    @id @default(cuid())
+  tripId         String    @unique
+  clientId       String
+  score          Int
+  comment        String?
+  gpResponse     String?
+  consentVersion String?
+  quoteConsentAt DateTime?
+  photoConsentAt DateTime?
+  gpConsentAt    DateTime?
+  approvedAt     DateTime?
+  approvedById   String?
+  // How the site credits the quote, e.g. "Maya, Bristol"; set by staff on approval.
+  attribution    String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([approvedAt])
+}
+
+// AC9.1: an in-person visit and licence check. INTERNAL: agencies, travellers and
+// the site learn only whether a vendor is checked (the trust strip), never these
+// fields. A vendor keeps its history; the latest unexpired record counts.
+// Cascades with the vendor (a child record), unlike the inventory relations.
+model VendorVetting {
+  id                String   @id @default(cuid())
+  vendorId          String
+  visitedInPersonAt DateTime @db.Date
+  // A name, not a staff account: the visit may be made by someone without a login.
+  visitedBy         String
+  licenceChecked    Boolean
+  licenceReference  String?
+  insuranceSeen     Boolean
+  notes             String?
+  nextReviewDue     DateTime @db.Date
+  recordedById      String
+  createdAt         DateTime @default(now())
+
+  vendor Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@index([vendorId, nextReviewDue])
+}
+
+// AC9.3: the six standard operating procedures, summarised for the public pages
+// and the agency portal. Hidden until published.
+enum StandardKey {
+  PARTNER_ONBOARDING
+  PROVIDER_VETTING
+  CLIENT_JOURNEY
+  SERIOUS_FINDINGS
+  DATA_HANDLING
+  COMPLAINTS
+}
+
+model StandardSummary {
+  id          String      @id @default(cuid())
+  key         StandardKey @unique
+  title       String
+  summary     String
+  version     String
+  publishedAt DateTime?
+  updatedById String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+// AC9.4: the case manager's checklist when MediVision reports a serious finding.
+// Holds no clinical detail and has no free-text field, on purpose. Staff only:
+// never in an agency, traveller or timeline view.
+model SeriousFindingCheck {
+  id                  String    @id @default(cuid())
+  tripId              String    @unique
+  referralLetterGiven Boolean   @default(false)
+  agencyInformed      Boolean   @default(false)
+  openedById          String
+  openedAt            DateTime  @default(now())
+  completedAt         DateTime?
+  updatedAt           DateTime  @updatedAt
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+}
+
+// AC9.5: complaints about a trip. The agency sees its own trips' complaints, so
+// the summary and response are written for it (no health details).
+enum ComplaintSource {
+  TRAVELLER
+  AGENCY
+  VENDOR
+  OTHER
+}
+
+enum ComplaintStatus {
+  OPEN
+  RESPONDED
+  CLOSED
+}
+
+model Complaint {
+  id            String          @id @default(cuid())
+  tripId        String
+  raisedBy      ComplaintSource
+  summary       String
+  status        ComplaintStatus @default(OPEN)
+  ownerId       String
+  responseDueOn DateTime        @db.Date
+  response      String?
+  respondedAt   DateTime?
+  closedAt      DateTime?
+  createdById   String
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  trip  Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  owner User @relation("ComplaintOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+
+  @@index([tripId])
+  @@index([status, responseDueOn])
+}
+
+/// A file in private storage (src/lib/storage.ts). Owner is polymorphic
+/// (`Booking`, `Trip`, …) so files outlive no table by accident: services delete
+/// them with their owner. Agency logos predate this table (`Agency.logoKey`).
+model StoredFile {
+  id               String      @id @default(cuid())
+  ownerType        String
+  ownerId          String
+  key              String      @unique
+  fileName         String
+  contentType      String
+  size             Int
+  purpose          FilePurpose
+  uploadedByUserId String?
+  createdAt        DateTime    @default(now())
+
+  @@index([ownerType, ownerId])
 }
 
 model Report {
@@ -657,6 +1198,532 @@ model AgencyEnquiry {
   createdAt    DateTime            @default(now())
   updatedAt    DateTime            @updatedAt
 
+  agency Agency?
+
   @@index([status, createdAt])
   @@index([email])
+}
+
+// ---------------------------------------------------------------------------
+// Agencies (AC3): a travel agency is a tenant. Its users see only its own
+// clients and trips; everything agency-side is scoped by agencyId from the
+// session (src/lib/services/agency-scope.ts), never from the browser.
+// ---------------------------------------------------------------------------
+
+model Agency {
+  id               String       @id @default(cuid())
+  name             String
+  tradingName      String?
+  slug             String       @unique
+  abtaNumber       String?
+  website          String?
+  country          String       @default("GB")
+  status           AgencyStatus @default(ONBOARDING)
+  brandingMode     BrandingMode @default(CO_BRANDED)
+  // Storage key of the logo (private store, served through a signed route).
+  logoKey          String?
+  // #RRGGBB, checked for contrast before use.
+  brandColour      String?
+  clientFacingName String
+  replyToEmail     String?
+  enquiryId        String?      @unique
+  notes            String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  enquiry    AgencyEnquiry?    @relation(fields: [enquiryId], references: [id], onDelete: SetNull)
+  users      AgencyUser[]
+  agreements AgencyAgreement[]
+  clients    Client[]
+  trips      Trip[]
+  fees       FeeSchedule[]
+  prices     AgencyPrice[]
+  invoices   Invoice[]
+
+  @@index([status])
+}
+
+model AgencyUser {
+  id              String       @id @default(cuid())
+  agencyId        String
+  name            String
+  email           String       @unique
+  // Null until the invite is accepted and a password set.
+  passwordHash    String?
+  passwordSetAt   DateTime?
+  role            AgencyRole   @default(AGENT)
+  status          RecordStatus @default(ACTIVE)
+  // SHA-256 of the one-time invite or reset token; the token itself is never stored.
+  inviteTokenHash String?      @unique
+  inviteExpiresAt DateTime?
+  invitedById     String?
+  lastLoginAt     DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  agency    Agency            @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  invitedBy User?             @relation("AgencyUserInvitedBy", fields: [invitedById], references: [id], onDelete: SetNull)
+  accepted  AgencyAgreement[]
+
+  @@index([agencyId, status])
+  @@index([invitedById])
+}
+
+/// A version of the agency agreement accepted by one of its users. The text
+/// itself comes from the lawyer; until then the version names a holding text.
+model AgencyAgreement {
+  id                     String   @id @default(cuid())
+  agencyId               String
+  version                String
+  acceptedByAgencyUserId String
+  acceptedAt             DateTime @default(now())
+  documentKey            String?
+
+  agency     Agency     @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  acceptedBy AgencyUser @relation(fields: [acceptedByAgencyUserId], references: [id], onDelete: Restrict)
+
+  @@unique([agencyId, version])
+  @@index([acceptedByAgencyUserId])
+}
+
+// --- Aal Care: the health check package (AC2) -------------------------------
+
+/// The Aal Care Preventive Health Check as data. The site, the agency builder,
+/// invoices and the traveller portal all read from here.
+model HealthCheckPackage {
+  id                          String        @id @default(cuid())
+  code                        String        @unique
+  name                        String
+  version                     Int           @default(1)
+  status                      PackageStatus @default(DRAFT)
+  clinicalPartnerVendorId     String?
+  healthDays                  Int           @default(3)
+  summary                     String
+  approvedByClinicalPartnerAt DateTime?
+  createdAt                   DateTime      @default(now())
+  updatedAt                   DateTime      @updatedAt
+
+  clinicalPartner Vendor?             @relation(fields: [clinicalPartnerVendorId], references: [id], onDelete: Restrict)
+  tests           PackageTest[]
+  prices          PackagePrice[]
+  healthDayPlans  HealthDayTemplate[]
+
+  @@index([clinicalPartnerVendorId])
+}
+
+/// One test in the package. Holds no traveller data: who gets it is decided by
+/// its rules against an age and a sex, and the MediVision doctor confirms.
+model PackageTest {
+  id                String    @id @default(cuid())
+  packageId         String
+  name              String
+  plainName         String
+  whatItTellsYou    String
+  tier              TestTier
+  area              TestArea
+  place             TestPlace
+  typicalMinutes    Int?
+  preparation       String?
+  needsFasting      Boolean   @default(false)
+  doctorAdvisedOnly Boolean   @default(false)
+  sortOrder         Int       @default(0)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  package HealthCheckPackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  rules   PackageTestRule[]
+  price   PackageTestPrice?
+
+  @@unique([packageId, name])
+  @@index([packageId, sortOrder])
+}
+
+/// Who a test is for. No rule = everyone. A history flag is never stored per
+/// traveller: it only makes the test read "if your doctor advises".
+model PackageTestRule {
+  id          String  @id @default(cuid())
+  testId      String
+  sex         RuleSex @default(ANY)
+  minAge      Int?
+  maxAge      Int?
+  historyFlag String?
+  note        String?
+
+  test PackageTest @relation(fields: [testId], references: [id], onDelete: Cascade)
+
+  @@index([testId])
+}
+
+/// The comparison prices behind "the same tests in the UK". `inComparison`
+/// marks the tests the package document totals (£2,560 / ₹27,473 core).
+model PackageTestPrice {
+  id                   String    @id @default(cuid())
+  testId               String    @unique
+  ukPrivatePriceGbp    Decimal?  @db.Decimal(10, 2)
+  ukSourceName         String?
+  ukSourceUrl          String?
+  partnerPriceInr      Decimal?  @db.Decimal(10, 2)
+  partnerPriceListedAt DateTime? @db.Date
+  partnerSourceUrl     String?
+  inComparison         Boolean   @default(false)
+
+  test PackageTest @relation(fields: [testId], references: [id], onDelete: Cascade)
+}
+
+/// MediVision's international price per variant, effective-dated: a changed
+/// price is a new row, so issued quotes and invoices keep their history.
+model PackagePrice {
+  id             String         @id @default(cuid())
+  packageId      String
+  variant        PackageVariant
+  partnerCostGbp Decimal        @db.Decimal(10, 2)
+  status         PriceStatus    @default(ASSUMED)
+  effectiveFrom  DateTime
+  note           String?
+  createdById    String?
+  createdAt      DateTime       @default(now())
+
+  package HealthCheckPackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+
+  @@index([packageId, variant, effectiveFrom])
+}
+
+/// Our fee per traveller, by channel, effective-dated like package prices.
+/// `agencyId` set = a trade fee agreed with one agency.
+model FeeSchedule {
+  id            String       @id @default(cuid())
+  channel       SalesChannel
+  amountGbp     Decimal      @db.Decimal(10, 2)
+  status        PriceStatus  @default(ASSUMED)
+  effectiveFrom DateTime
+  agencyId      String?
+  createdById   String?
+  createdAt     DateTime     @default(now())
+
+  agency Agency? @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+
+  @@index([channel, effectiveFrom])
+  @@index([agencyId])
+}
+
+/// A health day's sample timetable. `items` is [{ time, place, what, durationMinutes, fasting? }].
+model HealthDayTemplate {
+  id          String   @id @default(cuid())
+  packageId   String
+  dayNumber   Int
+  title       String
+  description String
+  items       Json
+  updatedAt   DateTime @updatedAt
+
+  package HealthCheckPackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+
+  @@unique([packageId, dayNumber])
+}
+
+/// A sample week around the health days: the site's "Your week" and the AI
+/// drafter's starting point. `days` is [{ day, title, componentIds, note }].
+model WeekTemplate {
+  id             String       @id @default(cuid())
+  name           String       @unique
+  totalDays      Int
+  healthStartDay Int
+  description    String
+  days           Json
+  status         RecordStatus @default(ACTIVE)
+  sortOrder      Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([status, sortOrder])
+}
+
+/// One pound in another currency (`quote`: INR, EUR). The newest row per quote
+/// is the rate in use; a trip's quote freezes the row it used.
+model FxRate {
+  id      String   @id @default(cuid())
+  base    String   @default("GBP")
+  quote   String
+  rate    Decimal  @db.Decimal(12, 4)
+  source  String
+  takenAt DateTime @default(now())
+
+  @@index([quote, takenAt])
+}
+
+/// A line the agency books itself with its own supplier (AC4.3): shown in the
+/// plan and the agency's pricing, never invoiced by us.
+model AgencySupplierLine {
+  id          String   @id @default(cuid())
+  tripId      String
+  day         DateTime @db.Date
+  time        String?
+  name        String
+  description String?
+  costGbp     Decimal  @db.Decimal(10, 2)
+  createdAt   DateTime @default(now())
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, day])
+}
+
+/// A frozen price of a trip (AC4.5). A new version supersedes the last; the
+/// one a proposal points at is what the traveller confirmed.
+model TripQuote {
+  id              String           @id @default(cuid())
+  tripId          String
+  version         Int
+  travellers      Int
+  variants        PackageVariant[]
+  partnerCostGbp  Decimal          @db.Decimal(10, 2)
+  feeGbp          Decimal          @db.Decimal(10, 2)
+  addOnsCostGbp   Decimal          @db.Decimal(10, 2)
+  supplierCostGbp Decimal          @db.Decimal(10, 2)
+  // What the agency (or a direct traveller) pays us: partner + fee + add-ons.
+  totalCostGbp    Decimal          @db.Decimal(10, 2)
+  sellPriceGbp    Decimal?         @db.Decimal(10, 2)
+  inrPerGbp       Decimal?         @db.Decimal(12, 4)
+  // The priced lines as frozen, for the invoice (AC6.2): { travellers: [{ variant,
+  // partnerCostGbp, feeGbp }], addOns: [{ itemId, gbp }], rates: { INR: "..." } }.
+  breakdown       Json?
+  createdAt       DateTime         @default(now())
+  supersededAt    DateTime?
+
+  trip      Trip       @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  proposals Proposal[]
+  invoices  Invoice[]
+
+  @@unique([tripId, version])
+}
+
+/// The agency's selling price for a trip. Agency-only: never shown to the
+/// traveller as a breakdown, and never to anyone else.
+model AgencyPrice {
+  id             String   @id @default(cuid())
+  tripId         String   @unique
+  agencyId       String
+  sellPriceGbp   Decimal  @db.Decimal(10, 2)
+  // Whether the proposal shows this price, or no price at all.
+  showOnProposal Boolean  @default(true)
+  updatedAt      DateTime @updatedAt
+
+  trip   Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  agency Agency @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+
+  @@index([agencyId])
+}
+
+/// A proposal shared by a link the agency sends itself (hashed token only).
+model Proposal {
+  id                     String         @id @default(cuid())
+  tripId                 String
+  quoteId                String
+  status                 ProposalStatus @default(SENT)
+  shareTokenHash         String         @unique
+  expiresAt              DateTime
+  sentAt                 DateTime       @default(now())
+  viewedAt               DateTime?
+  clientConfirmedAt      DateTime?
+  termsVersion           String?
+  approvedAt             DateTime?
+  approvedByAgencyUserId String?
+  approvedByUserId       String?
+
+  trip  Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  quote TripQuote @relation(fields: [quoteId], references: [id], onDelete: Restrict)
+
+  @@index([tripId, status])
+}
+
+// ---------------------------------------------------------------------------
+// Money (AC6): invoices, payments, client money. Financial records RESTRICT:
+// a trip, agency or client with invoices cannot be deleted.
+// ---------------------------------------------------------------------------
+
+/// Company details and payment policy. One row ("default"); figures stay ASSUMED until decided.
+model BillingSettings {
+  id                       String      @id @default("default")
+  depositPercent           Int
+  balanceWeeksBeforeTravel Int
+  invoicePrefix            String
+  companyName              String
+  companyAddress           String
+  companyEmail             String
+  // How to pay by bank transfer, printed on invoices (manual provider).
+  bankDetails              String
+  status                   PriceStatus @default(ASSUMED)
+  updatedAt                DateTime    @updatedAt
+}
+
+/// Gap-free invoice numbers: incremented in the issuing transaction, so a rollback leaves no hole.
+model InvoiceCounter {
+  year Int @id
+  last Int
+}
+
+/// An invoice or a credit note. Everything printed is copied at issue, so
+/// later changes to fees, prices, rates or names never alter it.
+model Invoice {
+  id               String        @id @default(cuid())
+  number           String        @unique
+  year             Int
+  sequence         Int
+  kind             InvoiceKind   @default(INVOICE)
+  tripId           String
+  quoteId          String?
+  creditsInvoiceId String?
+  billTo           BillTo
+  agencyId         String?
+  clientId         String
+  // { name, lines: string[] } and the company's details as printed.
+  billToSnapshot   Json
+  companySnapshot  Json
+  currency         String        @default("GBP")
+  // One pound in each currency used, as frozen with the quote.
+  rates            Json
+  totalGbp         Decimal       @db.Decimal(10, 2)
+  status           InvoiceStatus @default(ISSUED)
+  issuedAt         DateTime      @default(now())
+  dueAt            DateTime
+  issuedById       String?
+  voidedAt         DateTime?
+
+  trip          Trip                @relation(fields: [tripId], references: [id], onDelete: Restrict)
+  quote         TripQuote?          @relation(fields: [quoteId], references: [id], onDelete: Restrict)
+  agency        Agency?             @relation(fields: [agencyId], references: [id], onDelete: Restrict)
+  credits       Invoice?            @relation("CreditNotes", fields: [creditsInvoiceId], references: [id], onDelete: Restrict)
+  creditNotes   Invoice[]           @relation("CreditNotes")
+  lines         InvoiceLine[]
+  schedule      PaymentSchedule[]
+  payments      Payment[]
+  cancellations CancellationQuote[]
+
+  @@unique([year, sequence])
+  @@index([tripId])
+  @@index([agencyId, issuedAt])
+}
+
+model InvoiceLine {
+  id              String          @id @default(cuid())
+  invoiceId       String
+  position        Int
+  kind            InvoiceLineKind
+  description     String
+  vendorId        String?
+  itineraryItemId String?
+  quantity        Int
+  // The vendor's own price and currency (INR, EUR) behind a cost line.
+  unitCostLocal   Decimal?        @db.Decimal(12, 2)
+  costCurrency    String?
+  unitAmountGbp   Decimal         @db.Decimal(10, 2)
+  amountGbp       Decimal         @db.Decimal(10, 2)
+  // Paid on to a vendor at cost (true) or our own fee (false).
+  isPureAgentCost Boolean
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@unique([invoiceId, position])
+}
+
+model PaymentSchedule {
+  id        String              @id @default(cuid())
+  invoiceId String
+  kind      PaymentScheduleKind
+  amountGbp Decimal             @db.Decimal(10, 2)
+  dueAt     DateTime
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@unique([invoiceId, kind])
+}
+
+/// Money received against an invoice. All of it is client money for the trip until paid out (AC6.7).
+model Payment {
+  id                String        @id @default(cuid())
+  invoiceId         String
+  amountGbp         Decimal       @db.Decimal(10, 2)
+  method            PaymentMethod
+  provider          String
+  providerReference String?
+  receivedAt        DateTime
+  recordedById      String?
+  createdAt         DateTime      @default(now())
+
+  invoice    Invoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  recordedBy User?   @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+
+  @@unique([provider, providerReference])
+  @@index([invoiceId])
+}
+
+/// Money paid out of a trip's client money: to a vendor, or back to the payer.
+model MoneyOut {
+  id           String       @id @default(cuid())
+  tripId       String
+  kind         MoneyOutKind
+  vendorId     String?
+  amountGbp    Decimal      @db.Decimal(10, 2)
+  paidAt       DateTime
+  reference    String?
+  recordedById String?
+  createdAt    DateTime     @default(now())
+
+  trip       Trip  @relation(fields: [tripId], references: [id], onDelete: Restrict)
+  recordedBy User? @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+
+  @@index([tripId])
+}
+
+/// What cancelling the whole trip would refund, from each vendor's terms as copied at booking.
+model CancellationQuote {
+  id          String                  @id @default(cuid())
+  tripId      String
+  invoiceId   String
+  computedAt  DateTime                @default(now())
+  // [{ position, description, amountGbp, refundGbp, reason }]
+  lines       Json
+  totalGbp    Decimal                 @db.Decimal(10, 2)
+  status      CancellationQuoteStatus @default(PROPOSED)
+  decidedById String?
+  decidedAt   DateTime?
+
+  trip    Trip    @relation(fields: [tripId], references: [id], onDelete: Restrict)
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  @@index([tripId, status])
+}
+
+// ---------------------------------------------------------------------------
+// Rate limits (ACX.2): shared by every server instance, unlike the old in-memory map.
+// `key` is a SHA-256 of the limiter key, so emails and IP addresses are never stored.
+// Expired rows are deleted by the daily ops run.
+// ---------------------------------------------------------------------------
+
+enum NotificationStatus {
+  SENT
+  FAILED
+}
+
+/// ACX.1: one row per message handed to the email transport. Holds no address, subject or
+/// body: the recipient is a SHA-256 of the lower-cased address, enough to answer "did we email
+/// this person" and to match a provider's bounce report later. Deleted by the retention run.
+model NotificationLog {
+  id            String             @id @default(cuid())
+  template      String
+  transport     String
+  recipientHash String
+  status        NotificationStatus
+  createdAt     DateTime           @default(now())
+
+  @@index([recipientHash, createdAt])
+  @@index([createdAt])
+}
+
+model RateLimitBucket {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
 }

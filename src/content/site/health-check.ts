@@ -1,42 +1,14 @@
 /**
  * The Aal Care Preventive Health Check, in plain language, from the package
  * document of 10 Dec 2026 (inputs/aal-care/aal-care-preventive-health-check.md).
- * AC2 moves this into the database; until then this file is the one source the
- * site reads.
+ * The test tables and the health-day timetable now come from the package
+ * (src/lib/services/site-package.ts, editable in /admin/health-check); this
+ * file keeps the page copy around them.
  *
  * Wording rules: no age label for the package ("aged 50 and over" only for a
  * test rule); the whole package is not called "guideline-based" (open point 2),
  * only the essential and age-based tests follow UK screening practice.
  */
-
-export const ESSENTIAL_TESTS = [
-  { name: "Blood pressure", tells: "The main risk factor for heart attack and stroke" },
-  { name: "Fasting blood sugar and HbA1c", tells: "Whether you have, or are heading towards, diabetes" },
-  { name: "Cholesterol (lipid profile)", tells: "Heart and circulation risk" },
-  { name: "10-year heart risk score", tells: "Your chance of heart disease, worked out by the doctor from your results" },
-  { name: "Height, weight and BMI", tells: "Weight-related health risk" },
-  { name: "Kidney function", tells: "How well your kidneys are working" },
-  { name: "Liver function", tells: "How well your liver is working" },
-  { name: "FIT stool test", tells: "Early signs of bowel cancer" },
-];
-
-export const TESTS_BY_AGE_AND_SEX = [
-  { name: "PSA blood test", forWhom: "Men aged 50 and over, after a talk with the doctor" },
-  { name: "HPV test or smear test", forWhom: "Women up to 64" },
-  { name: "Mammogram", forWhom: "Women aged 50 to 71" },
-  { name: "Bone density scan (DEXA)", forWhom: "Women aged 65 and over, or younger women at higher risk" },
-  { name: "Abdominal aortic ultrasound", forWhom: "Men aged 65 and over" },
-  { name: "Low-dose CT scan of the chest", forWhom: "Current or former heavy smokers" },
-];
-
-export const SUPPORTING_TESTS = [
-  { area: "Blood", tests: "Full blood count, thyroid, vitamin D, vitamin B12, folic acid, ferritin and iron, uric acid, calcium, CRP, homocysteine, lipoprotein(a)" },
-  { area: "Urine and gut", tests: "Urine test, urine microalbumin, H. pylori stool test" },
-  { area: "Heart", tests: "ECG, 2D echo, carotid Doppler; a treadmill test if the doctor advises" },
-  { area: "Lungs", tests: "Lung function test, chest X-ray" },
-  { area: "Senses", tests: "Eye check, hearing test" },
-  { area: "Scans", tests: "Abdominal and pelvic ultrasound" },
-];
 
 /** Three short lines for the homepage, each pointing to the full lists. */
 export const AT_A_GLANCE = [
@@ -63,35 +35,6 @@ export const HOW_TESTS_HAPPEN = [
     what: "Ultrasound, 2D echo and carotid Doppler, plus a mammogram, smear test, DEXA or CT scan where they apply to you.",
     time: "15 to 30 minutes each",
     prep: "The abdominal ultrasound needs you to have fasted, so it follows the blood draw the same morning.",
-  },
-];
-
-/** A sample timetable. Typical times, confirmed with MediVision for each traveller. */
-export const HEALTH_DAYS = [
-  {
-    day: "Health day 1",
-    title: "Samples and scans",
-    items: [
-      { time: "7:00", text: "Blood draw and samples in your hotel room" },
-      { time: "8:30", text: "To the MediVision centre: ultrasound first, then scans and quick checks" },
-      { time: "12:00", text: "Back to your hotel. The afternoon is yours" },
-    ],
-  },
-  {
-    day: "Health day 2",
-    title: "Further tests, only if advised",
-    items: [
-      { time: "Morning", text: "A treadmill test, DEXA or CT scan, if the doctor advises one" },
-      { time: "Otherwise", text: "A free day" },
-    ],
-  },
-  {
-    day: "Health day 3",
-    title: "Your results, with a doctor",
-    items: [
-      { time: "10:00", text: "Your results consultation with a MediVision doctor" },
-      { time: "After", text: "Time for a repeat test or a specialist visit, if anything needs a closer look" },
-    ],
   },
 ];
 

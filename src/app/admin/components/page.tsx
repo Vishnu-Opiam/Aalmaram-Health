@@ -23,6 +23,8 @@ import { PRICE_UNIT_LABELS } from "@/domain/vendors/profile";
 import { formatMoney } from "@/domain/itineraries/pricing";
 import { requireUserPage } from "@/lib/auth/guards";
 import { param, pluralise } from "@/lib/utils";
+import { Pager } from "@/components/admin/pager";
+import { pageOf, pageRequest } from "@/domain/shared/pagination";
 
 export const metadata: Metadata = { title: "Components" };
 
@@ -43,10 +45,12 @@ export default async function ComponentsPage({
     sort: param(params, "sort") || "name_asc",
   };
 
-  const [{ modules, catalogues, vendors }, components] = await Promise.all([
+  const paging = pageRequest(param(params, "page"));
+  const [{ modules, catalogues, vendors }, found] = await Promise.all([
     loadComponentFilterOptions(),
-    searchComponents(filters),
+    searchComponents(filters, paging),
   ]);
+  const { rows: components, page, hasNext } = pageOf(found, paging);
 
   const visibleCatalogues = filters.moduleId
     ? catalogues.filter((c) => c.moduleId === filters.moduleId)
@@ -124,6 +128,7 @@ export default async function ComponentsPage({
         ]}
       />
 
+      {components.length === 0 && page > 1 && <Pager path="/admin/components" page={page} hasNext={false} query={filters} />}
       {components.length === 0 ? (
         <EmptyState
           title="No components match those filters"
@@ -193,9 +198,13 @@ export default async function ComponentsPage({
               ))}
             </tbody>
           </Table>
-          <p className="px-4 py-2.5 text-xs text-ink-400">
-            {pluralise(components.length, "component")}
-          </p>
+          <Pager
+            path="/admin/components"
+            page={page}
+            hasNext={hasNext}
+            query={filters}
+            summary={pluralise(components.length, "component")}
+          />
         </Card>
       )}
     </div>

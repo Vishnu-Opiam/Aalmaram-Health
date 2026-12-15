@@ -33,3 +33,6 @@ docs/platform/inputs/
 # Demo video: renders, frames and voiceover stay local (demo/script.md)
 demo/out/
 demo/vo/
+
+# Local file store (src/lib/storage.ts)
+.storage/

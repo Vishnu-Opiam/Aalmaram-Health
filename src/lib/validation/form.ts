@@ -24,6 +24,8 @@ export type FormState = {
    * useActionRedirect().
    */
   redirectTo?: string;
+  /** A value to show once on the same page, such as a share link. Never secrets of other users. */
+  data?: Record<string, string>;
 };
 
 export const idleState: FormState = {

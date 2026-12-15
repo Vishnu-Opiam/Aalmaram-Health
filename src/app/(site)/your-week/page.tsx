@@ -3,7 +3,12 @@ import { BookButton, ClosingCta, frame, PageHero, Photo } from "@/components/sit
 import { RealFace, ThreePlusFourBar } from "@/components/site/cues";
 import { YOUR_WEEK_PAGE as PAGE } from "@/content/site/pages";
 import { PHOTOS, type Photo as PhotoData } from "@/content/site/photos";
+import { weekEntries } from "@/domain/health-check/site-view";
+import { loadSitePackage } from "@/lib/services/site-package";
 import { cn } from "@/lib/utils";
+
+// Sample weeks come from /admin/health-check when staff have set them up (AC2.8).
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Your week",
@@ -15,7 +20,11 @@ export const metadata: Metadata = {
  * taking. Sample weeks carry no prices and only kinds of experience, never a
  * named provider (Part B §7: no vendor named until it agrees to be listed).
  */
-export default function YourWeekPage() {
+export default async function YourWeekPage() {
+  const { weeks } = await loadSitePackage();
+  const samples = weeks
+    ? weeks.map((w) => ({ title: w.name, days: weekEntries(w).map((e, i) => ({ ...e, photo: pickPhoto(e.photo, e.health, i) })) }))
+    : PAGE.sampleWeeks;
   return (
     <>
       <PageHero title={PAGE.title} intro={PAGE.intro} photo={PHOTOS.river}>
@@ -45,10 +54,10 @@ export default function YourWeekPage() {
       <section aria-labelledby="samples-title" className={cn(frame, "bg-mist py-28 text-mist-ink md:py-36")}>
         <h2 id="samples-title" className="site-head max-w-[36rem]">How a week can look</h2>
         <p className="mt-6 max-w-[40rem] leading-relaxed text-mist-muted">
-          Two examples. Every week is planned with you, around your three health days.
+          {samples.length === 1 ? "An example." : "Some examples."} Every week is planned with you, around your three health days.
         </p>
         <div className="mt-16 space-y-20">
-          {PAGE.sampleWeeks.map((week) => (
+          {samples.map((week) => (
             <article key={week.title}>
               <h3 className="site-display text-[clamp(1.9rem,1.4rem+1.5vw,2.75rem)] leading-tight">{week.title}</h3>
               <ol className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
@@ -69,6 +78,15 @@ export default function YourWeekPage() {
       <ClosingCta photo={PHOTOS.tea} text="Tell us what you would like to see and do, and we plan the week around your health days." />
     </>
   );
+}
+
+const ROTATION: PhotoData[] = [PHOTOS.nets, PHOTOS.kochi, PHOTOS.river, PHOTOS.tea, PHOTOS.houseboat, PHOTOS.coast, PHOTOS.sadya];
+
+/** The photograph staff chose for a day, else one from a fixed rotation; the health days always show the palms. */
+function pickPhoto(key: string | null, health: boolean, index: number): PhotoData {
+  if (health) return PHOTOS.palms;
+  if (key && key in PHOTOS) return PHOTOS[key as keyof typeof PHOTOS];
+  return ROTATION[index % ROTATION.length];
 }
 
 /** Photographs at uneven sizes, alternating sides. */

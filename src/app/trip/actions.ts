@@ -7,11 +7,16 @@ import { requireClient } from "@/lib/auth/guards";
 import { verifyPasswordSafely } from "@/lib/auth/password";
 import { createClientSession, destroyClientSession } from "@/lib/auth/session";
 import { env } from "@/lib/env";
-import { AppError } from "@/lib/errors";
+import { AppError, validation } from "@/lib/errors";
+import { FEEDBACK_COPY } from "@/content/portal/feedback";
+import { addFeedbackPhoto, refreshSiteTestimonials, removeFeedbackPhoto, saveFeedback } from "@/lib/services/feedback";
+import { requestNextTrip } from "@/lib/services/after-trip";
 import {
   blockAddSchema,
   blockMoveSchema,
   blockPlaceSchema,
+  agencyChangeRequestSchema,
+  feedbackSchema,
   blockRemoveSchema,
   loginSchema,
   personRequestSchema,
@@ -41,7 +46,7 @@ import { OPS_INBOX, sendStaffTripNotice } from "@/lib/services/notifications";
 import { refreshUrl } from "@/lib/refresh-url";
 import { safePortalReturn } from "@/domain/trips/return-to";
 import { blockDay, formatTime } from "@/domain/trips/blocks";
-import { describePersonRequest, resolvePersonRequest } from "@/lib/services/person-request";
+import { describePersonRequest, requestAgencyChange, resolvePersonRequest } from "@/lib/services/person-request";
 
 /**
  * Client portal writes. The client comes from the session; every trip and
@@ -222,7 +227,7 @@ async function notifyManager(clientId: string, trip: { id: string; name: string 
 /**
  * Chat → requirements (unless the team has already written them) → AI
  * blocks around the health core. The result is a draft the client edits and
- * must still confirm; the relationship manager is told so they can review it.
+ * must still confirm; the case manager is told so they can review it.
  */
 export async function buildMyItineraryAction(_prev: FormState, formData: FormData): Promise<FormState> {
   return runAction("portal.ai.build", formData, async () => {
@@ -240,7 +245,7 @@ export async function buildMyItineraryAction(_prev: FormState, formData: FormDat
       actorLabel: client.name,
       metadata: { added, by: "client" },
     });
-    await notifyManager(client.id, trip, "AI draft ready", `${client.name} asked the assistant for an itinerary: ${added} suggested activities were added around the health core. Please review.`);
+    await notifyManager(client.id, trip, "AI draft ready", `${client.name} asked the assistant for an itinerary: ${added} suggested activities were added around the health core. Approve them on the trip page so they can confirm.`);
     return successState(`${added} suggestions added to your itinerary.`, itineraryUrl(trip.id));
   });
 }
@@ -277,7 +282,7 @@ export async function talkToPersonAction(_prev: FormState, formData: FormData): 
     );
     const back = returnTo ? safePortalReturn(returnTo, { asked: "1" }) : null;
     return successState(
-      "We've let your relationship manager know — they will be in touch shortly.",
+      "We've let your case manager know — they will be in touch shortly.",
       refreshUrl(back ?? `/trip/chat?trip=${encodeURIComponent(trip.id)}&asked=1`),
     );
   });
@@ -289,8 +294,8 @@ export async function clientSignInAction(_prev: FormState, formData: FormData): 
     const input = parseForm(loginSchema, formData);
     const h = await headers();
     const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
-    enforceRateLimit(`${ip}:portal-login`, 10, 5 * 60_000);
-    enforceRateLimit(`client-account:${input.email}`, 5, 5 * 60_000);
+    await enforceRateLimit(`${ip}:portal-login`, 10, 5 * 60_000);
+    await enforceRateLimit(`client-account:${input.email}`, 5, 5 * 60_000);
 
     const client = await prisma.client.findUnique({
       where: { email: input.email },
@@ -319,4 +324,63 @@ export async function clientSignInAction(_prev: FormState, formData: FormData): 
 export async function signOutClientAction() {
   await destroyClientSession();
   redirect("/trip/sign-in?error=signed_out");
+}
+
+/** An agency's traveller asks their agency for a change (AC7.4). */
+export async function requestAgencyChangeAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("portal.change_request", formData, async () => {
+    const client = await requireClient();
+    await enforceRateLimit(`change:${client.id}`, 5, 60 * 60_000);
+    const { returnTo, ...input } = parseForm(agencyChangeRequestSchema, formData);
+    const trip = await requestAgencyChange(client, input.tripId, input.message);
+    const back = returnTo ? safePortalReturn(returnTo, { asked: "agency" }) : null;
+    return successState("Sent to your travel agency.", refreshUrl(back ?? `/trip/itinerary?trip=${encodeURIComponent(trip.id)}&asked=agency`));
+  });
+}
+
+// --- AC8: feedback and another trip --------------------------------------------
+
+const feedbackUrl = (tripId: string, marker = "") => refreshUrl(`/trip/feedback?trip=${encodeURIComponent(tripId)}${marker}`);
+
+export async function saveFeedbackAction(tripId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("trip.feedback", formData, async () => {
+    const client = await requireClient();
+    const input = parseForm(feedbackSchema, formData);
+    await saveFeedback(client, tripId, {
+      score: input.score,
+      comment: input.comment,
+      gpResponse: input.gpResponse,
+      consents: { quote: input.quoteConsent, photos: input.photoConsent, gp: input.gpConsent },
+    });
+    // A changed or withdrawn consent must reach the website at once.
+    refreshSiteTestimonials();
+    return successState(FEEDBACK_COPY.saved, feedbackUrl(tripId, "&saved=1"));
+  });
+}
+
+export async function addFeedbackPhotoAction(tripId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("trip.feedback.photo", formData, async () => {
+    const client = await requireClient();
+    const file = formData.get("photo");
+    if (!(file instanceof File) || file.size === 0) throw validation("Choose a photo.", { photo: ["Choose a photo."] });
+    await addFeedbackPhoto(client, tripId, file);
+    return successState("Photo added.", feedbackUrl(tripId));
+  });
+}
+
+export async function removeFeedbackPhotoAction(tripId: string, fileId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("trip.feedback.photo_remove", formData, async () => {
+    const client = await requireClient();
+    await removeFeedbackPhoto(client, tripId, fileId);
+    refreshSiteTestimonials();
+    return successState("Photo removed.", feedbackUrl(tripId));
+  });
+}
+
+export async function requestNextTripAction(tripId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("trip.next_trip", formData, async () => {
+    const client = await requireClient();
+    await requestNextTrip(client, tripId);
+    return successState(FEEDBACK_COPY.nextTripSent, feedbackUrl(tripId, "&next=1"));
+  });
 }

@@ -32,11 +32,17 @@ export function ItineraryBuilder({
   library,
   actions,
   variant,
+  totalNote,
+  hint,
 }: {
   trip: BuilderTrip;
   library: Library;
   actions: BuilderActions;
   variant: "staff" | "client";
+  /** Replaces the running total, where the real price is worked out elsewhere (the agency's pricing panel). */
+  totalNote?: React.ReactNode;
+  /** Replaces the staff hint above the days. */
+  hint?: string;
 }) {
   const big = variant === "client";
   const [moveState, moveDispatch, movePending] = useActionState(actions.move, idleState);
@@ -59,7 +65,7 @@ export function ItineraryBuilder({
 
   return (
     <div className={cn("space-y-6", big && "text-[17px]")}>
-      <Summary trip={trip} big={big} />
+      <Summary trip={trip} big={big} totalNote={totalNote} />
 
       {moveState.status === "error" && <FormFeedback state={moveState} />}
       {movePending && (
@@ -72,7 +78,7 @@ export function ItineraryBuilder({
         <p className={cn("text-ink-500", big ? "text-[15px]" : "text-xs")}>
           {big
             ? "Press + to add something to a day. You can drag your own activities to another day, or use “Change time”."
-            : "Drag a block onto another day, or use “Change time”. Blocks the team adds are the client's health core."}
+            : (hint ?? "Drag a block onto another day, or use “Change time”. Blocks the team adds are the client's health core.")}
         </p>
       )}
 
@@ -113,7 +119,7 @@ export function ItineraryBuilder({
   );
 }
 
-function Summary({ trip, big }: { trip: BuilderTrip; big: boolean }) {
+function Summary({ trip, big, totalNote }: { trip: BuilderTrip; big: boolean; totalNote?: React.ReactNode }) {
   return (
     <div
       className={cn(
@@ -123,51 +129,30 @@ function Summary({ trip, big }: { trip: BuilderTrip; big: boolean }) {
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className={cn("uppercase tracking-[0.12em] text-ink-400", big ? "text-xs" : "text-[11px]")}>
-            Trip total
-          </p>
-          <p
-            className={cn("font-semibold tabular-nums text-ink-900", big ? "text-3xl" : "text-2xl")}
-            aria-live="polite"
-          >
-            {formatMoney(trip.total, trip.currency)}
-          </p>
+          {totalNote ?? (
+            <>
+              <p className={cn("uppercase tracking-[0.12em] text-ink-400", big ? "text-xs" : "text-[11px]")}>
+                Trip total
+              </p>
+              <p
+                className={cn("font-semibold tabular-nums text-ink-900", big ? "text-3xl" : "text-2xl")}
+                aria-live="polite"
+              >
+                {formatMoney(trip.total ?? 0, trip.currency)}
+              </p>
+            </>
+          )}
           <p className={cn("text-ink-500", big ? "text-[15px]" : "text-xs")}>
             {trip.blockCount} {trip.blockCount === 1 ? "activity" : "activities"} · {trip.travellers}{" "}
             {trip.travellers === 1 ? "traveller" : "travellers"}
             {trip.mixedCurrencies && " · mixed currencies, total is indicative"}
           </p>
         </div>
-        {trip.mix.length > 0 && (
-          <dl className="grid min-w-[220px] gap-1.5" aria-label="Health, wellness and culture mix">
-            {trip.mix.map((row) => (
-              <div key={row.moduleName} className="grid grid-cols-[110px_1fr_auto] items-center gap-2 text-xs">
-                <dt className="truncate text-ink-600">{row.moduleName}</dt>
-                <dd className="relative h-2 rounded-full bg-sand-100">
-                  <span
-                    className="absolute inset-y-0 left-0 rounded-full bg-teal-500"
-                    style={{ width: `${row.actual}%` }}
-                  />
-                  {row.target !== null && (
-                    <span
-                      className="absolute -top-0.5 h-3 w-0.5 bg-brass-500"
-                      style={{ left: `${row.target}%` }}
-                      title={`Target ${row.target}%`}
-                    />
-                  )}
-                </dd>
-                <dd className="tabular-nums text-ink-500">
-                  {row.actual}%{row.target !== null && <span className="text-ink-400"> / {row.target}%</span>}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
       </div>
       {!trip.editable && (
         <p className={cn("mt-3 flex items-center gap-2 text-ink-600", big ? "text-[15px]" : "text-xs")}>
           <Lock className="h-4 w-4 text-brass-500" aria-hidden="true" />
-          Confirmed and locked. Changes now go through the relationship manager.
+          Confirmed and locked. Changes now go through the case manager.
         </p>
       )}
     </div>
@@ -249,7 +234,7 @@ function DaySection({
         <h3 id={`day-${day.key}-heading`} className={cn("text-ink-900", big ? "font-serif text-xl" : "text-sm font-semibold")}>
           <span className="text-brass-500">Day {day.dayNumber}</span> · {formatLongDate(parseDateInput(day.key))}
         </h3>
-        {day.blocks.length > 0 && (
+        {day.blocks.length > 0 && Number(dayTotal) > 0 && (
           <span className={cn("tabular-nums text-ink-500", big ? "text-[15px]" : "text-xs")}>
             {formatMoney(dayTotal, trip.currency)}
           </span>
@@ -336,7 +321,8 @@ function BlockCard({
               {block.title}
             </h4>
             <span className={cn("tabular-nums text-ink-800", big ? "text-[16px]" : "text-sm")}>
-              {formatMoney(block.price, block.currency)}
+              {/* Package health days carry no price of their own: it is the package's. */}
+              {Number(block.price ?? 0) === 0 ? "Included" : formatMoney(block.price ?? 0, block.currency)}
             </span>
           </div>
           <p className={cn("mt-0.5 text-ink-500", big ? "text-[14px]" : "text-xs")}>

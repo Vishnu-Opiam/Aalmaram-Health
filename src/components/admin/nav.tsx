@@ -4,23 +4,37 @@ import { AppLink as Link } from "@/components/ui/primitives";
 import { usePathname } from "next/navigation";
 import {
   Boxes,
+  HeartPulse,
   Briefcase,
+  Handshake,
   Building2,
   CalendarRange,
+  ClipboardList,
+  BarChart3,
+  MessageSquareQuote,
+  ReceiptText,
   LayoutDashboard,
   Layers,
   Newspaper,
   Sparkles,
   Package,
   Users,
+  ShieldCheck,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { href: "/admin/clients", label: "Clients", icon: Users },
+  { href: "/admin/agencies", label: "Agencies", icon: Handshake },
   { href: "/admin/agency-enquiries", label: "Agency requests", icon: Briefcase },
   { href: "/admin/trips", label: "Trips", icon: CalendarRange },
+  { href: "/admin/ops", label: "Operations", icon: ClipboardList },
+  { href: "/admin/billing", label: "Billing", icon: ReceiptText },
+  { href: "/admin/feedback", label: "Feedback", icon: MessageSquareQuote },
+  { href: "/admin/reports", label: "Reports", icon: BarChart3 },
+  { href: "/admin/health-check", label: "Health check", icon: HeartPulse },
+  { href: "/admin/standards", label: "Standards", icon: ShieldCheck },
   { href: "/admin/vendors", label: "Vendors", icon: Building2 },
   { href: "/admin/modules", label: "Modules", icon: Layers },
   { href: "/admin/catalogues", label: "Catalogues", icon: Boxes },

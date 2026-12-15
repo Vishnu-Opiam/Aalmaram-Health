@@ -1,5 +1,5 @@
 import { AppLink as Link } from "@/components/ui/primitives";
-import { claim } from "@/content/claims";
+import { claim, vettingClaim } from "@/content/claims";
 import { CONVERSATION_LINE, COORDINATOR } from "@/content/site/shared";
 import { cn } from "@/lib/utils";
 
@@ -25,8 +25,9 @@ export function BanyanMark({ className, title }: { className?: string; title?: s
 }
 
 /** Next to the main call to action on Home, The Health Check, Is it safe? and For travel agencies. */
-export function TrustStrip({ tone = "night", className }: { tone?: "night" | "mist"; className?: string }) {
-  const items = [claim("trustStripLab"), claim("trustStripPartner"), claim("trustStripVetting")].filter((t): t is string => !!t);
+/** `providersChecked` comes from the vetting records (loadSiteTrust); without it the vetting line waits for approval. */
+export function TrustStrip({ tone = "night", className, providersChecked = false }: { tone?: "night" | "mist"; className?: string; providersChecked?: boolean }) {
+  const items = [claim("trustStripLab"), claim("trustStripPartner"), vettingClaim(providersChecked)].filter((t): t is string => !!t);
   return (
     <div data-cue="trust-strip" className={cn("flex flex-wrap items-start gap-x-6 gap-y-3 text-[16px] leading-snug", tone === "mist" ? "text-mist-ink" : "text-night-ink", className)}>
       <BanyanMark className="mt-0.5 h-7 w-7 shrink-0" />
@@ -66,13 +67,12 @@ export function ThreePlusFourBar({ totalDays = 7, tone = "night", className }: {
 
 /**
  * The UK price for the same tests, then ours, large and side by side, with the
- * source underneath. Hidden until our price is approved: one number alone would
- * invite a question we cannot answer yet.
+ * source underneath. Hidden until our price and fee are confirmed (see
+ * site-package.ts): one number alone would invite a question we cannot answer yet.
  */
-export function TwoNumbers({ className, tone = "mist" }: { className?: string; tone?: "night" | "mist" }) {
-  const ours = claim("healthCheckPrice");
-  const uk = claim("ukComparisonTotal");
-  if (!ours || !uk) return null;
+export function TwoNumbers({ prices, className, tone = "mist" }: { prices: { ours: string; uk: string } | null; className?: string; tone?: "night" | "mist" }) {
+  if (!prices) return null;
+  const { ours, uk } = prices;
   const muted = tone === "mist" ? "text-mist-muted" : "text-night-muted";
   return (
     <figure data-cue="two-numbers" className={className}>

@@ -73,7 +73,9 @@ export default async function ConfirmPage({
       select: { relationshipManager: { select: { name: true } } },
     }),
   ]);
-  if (!trip || !trip.editable || trip.blockCount === 0)
+  // Only a direct traveller confirms here (an agency's traveller approves the agency's proposal), so prices are present.
+  const total = trip?.total ?? null;
+  if (!trip || !trip.editable || trip.blockCount === 0 || total === null)
     redirect(`/trip/itinerary?trip=${current.id}`);
   const contact = manager?.relationshipManager
     ? firstName(manager.relationshipManager.name)
@@ -149,7 +151,7 @@ export default async function ConfirmPage({
                   label: trip.travellers === 1 ? "Traveller" : "Travellers",
                 },
                 { value: trip.days.length, label: "Days" },
-                { value: euros(trip.total, trip.currency), label: "Total" },
+                { value: euros(total, trip.currency), label: "Total" },
               ]}
             />
             <section
@@ -203,7 +205,7 @@ export default async function ConfirmPage({
                                   )}
                                 </span>
                                 <span className="text-mist-muted">
-                                  {euros(b.price, b.currency)}
+                                  {euros(b.price ?? "0", b.currency)}
                                 </span>
                               </Link>
                             </li>
@@ -224,7 +226,7 @@ export default async function ConfirmPage({
                   )}
                 </span>
                 <span className="pk-numeral text-[44px]">
-                  {euros(trip.total, trip.currency)}
+                  {euros(total, trip.currency)}
                 </span>
               </p>
             </section>
@@ -264,7 +266,14 @@ export default async function ConfirmPage({
             </ol>
             <p className="mt-6 text-[17px] text-mist-muted">Aal Care</p>
             <div className="mt-10">
-              <ConfirmPanel tripId={trip.id} action={confirmItineraryAction} />
+              {trip.aiAwaitingReview > 0 ? (
+                <p role="status" className="border-l-2 border-gold-500 bg-paper-raised px-5 py-4 text-[17px] leading-snug">
+                  {contact ?? "Your coordinator"} is checking the suggested activities first. You can confirm once
+                  they have; we will let you know.
+                </p>
+              ) : (
+                <ConfirmPanel tripId={trip.id} action={confirmItineraryAction} />
+              )}
             </div>
           </section>
         </div>

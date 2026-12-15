@@ -1,9 +1,10 @@
 "use server";
 
+import { vendorDisplayName } from "@/domain/vendors/listing";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth/guards";
-import { notFound, validation } from "@/lib/errors";
+import { conflict, notFound, validation } from "@/lib/errors";
 import {
   blockAddSchema,
   blockMoveSchema,
@@ -17,7 +18,7 @@ import {
   tripSchema,
 } from "@/lib/validation/schemas";
 import { parseDateInput } from "@/domain/shared/dates";
-import { moduleMixProblems, type ModuleShare } from "@/domain/trips/module-mix";
+import { cleanInterests } from "@/domain/trips/interests";
 import { assertTransition } from "@/domain/trips/status";
 import { formatTime, groupBlocksByDay } from "@/domain/trips/blocks";
 import { defaultReportTitle, generateReportContent } from "@/domain/reports/generate";
@@ -36,8 +37,10 @@ import {
   repriceItinerary,
 } from "@/lib/services/itinerary-blocks";
 import { refreshUrl } from "@/lib/refresh-url";
-import { setBookingStatus } from "@/lib/services/bookings";
-import { draftItinerary, extractRequirements, suggestionsForSlot } from "@/lib/services/ai-planning";
+import { setBookingStatusForItem } from "@/lib/services/operations";
+import { approveProposal, placeHealthDays, shareProposal, withdrawProposal } from "@/lib/services/agency-trips";
+import { healthStartSchema } from "@/lib/validation/schemas";
+import { approveAiSuggestions, draftItinerary, extractRequirements, suggestionsForSlot } from "@/lib/services/ai-planning";
 
 const STAFF = { kind: "staff" } as const;
 const tripUrl = (tripId: string, hash = "") => `${refreshUrl(`/admin/trips/${tripId}`)}${hash}`;
@@ -51,13 +54,15 @@ export async function createTripAction(_prev: FormState, formData: FormData): Pr
   return runAction("trip.create", formData, async () => {
     const user = await requireUser();
     const input = parseForm(tripCreateSchema, formData);
-    const client = await prisma.client.findUnique({ where: { id: input.clientId }, select: { id: true } });
+    const client = await prisma.client.findUnique({ where: { id: input.clientId }, select: { id: true, agencyId: true } });
     if (!client) throw notFound("That client");
 
     const trip = await prisma.$transaction(async (tx) => {
       const created = await tx.trip.create({
         data: {
           clientId: client.id,
+          // The trip belongs to whoever owns the traveller (AC3).
+          agencyId: client.agencyId,
           name: input.name,
           startDate: parseDateInput(input.startDate),
           endDate: parseDateInput(input.endDate),
@@ -123,7 +128,7 @@ export async function updateTripAction(
 }
 
 /**
- * The relationship manager reopens a confirmed (unpaid) itinerary so it can
+ * The case manager reopens a confirmed (unpaid) itinerary so it can
  * be changed — the only way to change it after the client confirms.
  */
 export async function reopenItineraryAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -131,6 +136,10 @@ export async function reopenItineraryAction(_prev: FormState, formData: FormData
     const user = await requireUser();
     const trip = await loadTripForMutation(String(formData.get("tripId") ?? ""), STAFF);
     assertTransition(trip.status, "PLANNING");
+    // An issued invoice prices the locked plan; it must be voided before the plan can change.
+    if (await prisma.invoice.count({ where: { tripId: trip.id, kind: "INVOICE", status: { not: "VOID" } } })) {
+      throw conflict("Void the invoice under Billing before reopening the plan.");
+    }
 
     await prisma.$transaction(async (tx) => {
       await tx.trip.update({ where: { id: trip.id }, data: { status: "PLANNING" } });
@@ -169,20 +178,6 @@ export async function saveItineraryNotesAction(
 // Requirements & conversations
 // ---------------------------------------------------------------------------
 
-/** Module-mix inputs arrive as `mix.<moduleId>`; all blank means "no mix yet". */
-async function parseModuleMix(formData: FormData): Promise<ModuleShare[]> {
-  const entries = [...formData.entries()].filter(([key]) => key.startsWith("mix."));
-  if (entries.every(([, value]) => String(value).trim() === "")) return [];
-  const modules = await prisma.module.findMany({ select: { id: true } });
-  const known = new Set(modules.map((m) => m.id));
-  const shares = entries
-    .map(([key, value]) => ({ moduleId: key.slice(4), percent: Number(String(value).trim() || "0") }))
-    .filter((s) => known.has(s.moduleId));
-  const problems = moduleMixProblems(shares);
-  if (problems.length > 0) throw validation(problems[0], { moduleMix: problems });
-  return shares.filter((s) => s.percent > 0);
-}
-
 export async function saveRequirementsAction(
   tripId: string,
   _prev: FormState,
@@ -191,7 +186,7 @@ export async function saveRequirementsAction(
   return runAction("trip.requirements", formData, async () => {
     const user = await requireUser();
     const input = parseForm(requirementsSchema, formData);
-    const mix = await parseModuleMix(formData);
+    const interests = cleanInterests(formData.getAll("interests"));
     const trip = await loadTripForMutation(tripId, STAFF);
 
     const data = {
@@ -201,6 +196,7 @@ export async function saveRequirementsAction(
       pace: input.pace,
       mustHaves: input.mustHaves,
       avoid: input.avoid,
+      interests,
     };
 
     await prisma.$transaction(async (tx) => {
@@ -209,12 +205,7 @@ export async function saveRequirementsAction(
         create: { tripId: trip.id, ...data },
         update: data,
       });
-      await tx.tripModuleShare.deleteMany({ where: { requirementsId: requirements.id } });
-      if (mix.length > 0) {
-        await tx.tripModuleShare.createMany({
-          data: mix.map((share) => ({ requirementsId: requirements.id, ...share })),
-        });
-      }
+      // The module mix (TripModuleShare) is retired: kept read-only until it is dropped.
       await logActivity(
         {
           action: ACTIVITY_ACTIONS.TRIP_REQUIREMENTS_UPDATED,
@@ -223,7 +214,7 @@ export async function saveRequirementsAction(
           actorUserId: user.id,
           actorLabel: user.name,
           // Counts only: requirement text is client data and stays out of the audit log.
-          metadata: { modules: mix.length, mustHaves: input.mustHaves.length, avoid: input.avoid.length },
+          metadata: { interests: interests.length, mustHaves: input.mustHaves.length, avoid: input.avoid.length },
         },
         tx,
       );
@@ -367,6 +358,24 @@ export async function draftItineraryWithAiAction(_prev: FormState, formData: For
   });
 }
 
+/** ACX.8: a person checked the AI's suggestions on a direct trip; the traveller may now confirm. */
+export async function approveAiSuggestionsAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("ai.approve", formData, async () => {
+    const user = await requireUser();
+    const tripId = String(formData.get("tripId") ?? "");
+    const { approved } = await approveAiSuggestions(tripId);
+    await logActivity({
+      action: ACTIVITY_ACTIONS.AI_SUGGESTIONS_APPROVED,
+      entityType: "Trip",
+      entityId: tripId,
+      actorUserId: user.id,
+      actorLabel: user.name,
+      metadata: { approved },
+    });
+    return successState("Suggestions approved. The client can confirm their trip.", tripUrl(tripId, "#itinerary"));
+  });
+}
+
 /** Ideas for a "+" in the staff builder. */
 export async function suggestForStaffSlot(tripId: string, day: string, time: string) {
   await requireUser();
@@ -393,7 +402,7 @@ export async function generateReportAction(_prev: FormState, formData: FormData)
                 branch: { select: { name: true, city: true } },
                 component: {
                   include: {
-                    vendor: { select: { name: true, hqCity: true } },
+                    vendor: { select: { id: true, name: true, slug: true, hqCity: true, listingConsentAt: true, publicName: true, placeType: true, module: { select: { name: true } } } },
                     catalogue: { select: { name: true, module: { select: { name: true } } } },
                   },
                 },
@@ -414,7 +423,8 @@ export async function generateReportAction(_prev: FormState, formData: FormData)
         title: `${formatTime(item.startsAt)} · ${item.customTitle?.trim() || item.component.name}`,
         moduleName: item.component.catalogue.module.name,
         catalogueName: item.component.catalogue.name,
-        vendorName: item.component.vendor.name,
+        // The report is shared with the client: names follow the listing-consent rule.
+        vendorName: vendorDisplayName(item.component.vendor),
         vendorLocation: item.branch ? `${item.branch.name}, ${item.branch.city}` : item.component.vendor.hqCity,
         clientFacingDescription: item.component.clientFacingDescription,
         whatsIncluded: item.component.whatsIncluded,
@@ -506,15 +516,44 @@ export async function setBookingStatusAction(_prev: FormState, formData: FormDat
   return runAction("booking.status", formData, async () => {
     const user = await requireUser();
     const input = parseForm(bookingStatusSchema, formData);
-    const { tripId, from } = await setBookingStatus(input.blockId, input.status);
-    await logActivity({
-      action: ACTIVITY_ACTIONS.BOOKING_STATUS_CHANGED,
-      entityType: "Trip",
-      entityId: tripId,
-      actorUserId: user.id,
-      actorLabel: user.name,
-      metadata: { blockId: input.blockId, from, to: input.status },
-    });
-    return successState("Booking updated.", tripUrl(tripId, "#itinerary"));
+    const { tripId, ready } = await setBookingStatusForItem(input.blockId, input.status, user);
+    return successState(ready ? "Booking updated. Everything is booked: the trip is ready." : "Booking updated.", tripUrl(tripId, "#itinerary"));
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Proposals for direct travellers (AC4.7): staff share and approve
+// ---------------------------------------------------------------------------
+
+export async function shareProposalStaffAction(tripId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("trip.proposal_share", formData, async () => {
+    const user = await requireUser();
+    const { link } = await shareProposal(tripId, { kind: "staff", user });
+    return { ...successState("Proposal ready. Copy the link and send it to the client."), data: { link } };
+  });
+}
+
+export async function approveProposalStaffAction(proposalId: string, tripId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("trip.proposal_approve", formData, async () => {
+    const user = await requireUser();
+    await approveProposal(proposalId, { kind: "staff", user });
+    return successState("Approved. The itinerary is locked and the trip is awaiting payment.", tripUrl(tripId));
+  });
+}
+
+export async function withdrawProposalStaffAction(proposalId: string, tripId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("trip.proposal_withdraw", formData, async () => {
+    const user = await requireUser();
+    await withdrawProposal(proposalId, { kind: "staff", user });
+    return successState("Proposal withdrawn.", tripUrl(tripId, "#proposal"));
+  });
+}
+
+export async function placeHealthDaysStaffAction(tripId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction("trip.health_days", formData, async () => {
+    const user = await requireUser();
+    const input = parseForm(healthStartSchema, formData);
+    await placeHealthDays(tripId, input.healthStart, { kind: "staff", user });
+    return successState("Health days placed.", tripUrl(tripId, "#itinerary"));
   });
 }

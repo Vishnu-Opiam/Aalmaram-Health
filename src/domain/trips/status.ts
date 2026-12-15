@@ -41,7 +41,7 @@ export function isItineraryEditable(status: TripStatus, confirmedAt: Date | null
 export function assertItineraryEditable(status: TripStatus, confirmedAt: Date | null) {
   if (!isItineraryEditable(status, confirmedAt)) {
     throw conflict(
-      "This itinerary is confirmed and locked. Changes now go through the relationship manager.",
+      "This itinerary is confirmed and locked. Changes now go through the case manager.",
     );
   }
 }

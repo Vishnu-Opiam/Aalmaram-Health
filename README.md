@@ -23,21 +23,47 @@ A public homepage and two interfaces over one data model:
 - **Admin** (`/admin`) — for the team: what we offer (modules → catalogues →
   vendors with branches and practitioners → components), clients, trips,
   requirements, conversations, the health-core builder, the Feed and AI runs.
-- **Client portal** (`/trip`) — designed for 50+ clients (reasoning and stress
-  test in [`docs/platform/portal-ux.md`](docs/platform/portal-ux.md)). Clients
-  sign in with their email and a password staff set for them. Five labelled
-  tabs: **My trip** (what happens next, the health appointments, the
-  relationship manager, a note from them, the travel guide, a taste of
-  Kerala), **Day by day** (the plan read like a printed itinerary; tap for
-  details; "Add something" guides through ideas → kind → when; nothing needs a
-  drag), **Explore** (every experience we offer, by area or search, each with
-  its provider), **Ask us** (the relationship manager first, then the
-  assistant) and **Kerala** (the Feed: vendors' Instagram posts picked by the
-  AI, Kerala Tourism and good news). Booking status in words with Vishnu's
-  ticks: ✓✓ "Being booked", green ✓ "Booked".
+  **Operations** (`/admin/ops`, AC5): live trips by stage, overdue bookings,
+  open tasks per person and **Today** (every traveller's items, pickups and
+  health days marked, "Only my trips"). On a trip,
+  *Booking and operations* assigns the case manager, starts booking (one
+  booking per item), drafts each vendor request with AI for a person to send,
+  records replies and confirmation files, and records in-trip milestones.
+  The daily run starts and completes trips by date. **Incidents** (AC8) are
+  logistics only: the agency sees one fixed line, and a referral to MediVision
+  carries no note. **Feedback** (`/admin/feedback`) approves consented quotes for
+  the homepage; **Reports** (`/admin/reports`) shows trips, conversion, fee
+  revenue and on-time bookings by channel. **Standards** (`/admin/standards`,
+  AC9) publishes summaries of the written procedures and shows whether every
+  bookable provider is checked in person; vendors record vetting visits on
+  their page, and a vendor without a current one cannot be added to a trip.
+  Trips carry **complaints** (owner, respond-by date, response) and, staff only,
+  a two-step serious-findings checklist with no clinical detail.
+- **Traveller portal** (`/trip`) — designed for older travellers (reasoning and
+  stress test in [`docs/platform/portal-ux.md`](docs/platform/portal-ux.md)).
+  Travellers sign in with their email and a password staff set for them. The
+  portal wears the traveller's brand: Aal Care for a direct traveller, the
+  agency's name (and logo) for an agency's traveller, "with Aal Care" when
+  co-branded. Tabs: **My trip** (where things stand, the days, the case
+  manager, a taste of Kerala), **Day by day** (the plan read like a printed
+  itinerary; a direct traveller adds and moves things until they confirm; an
+  agency's traveller sends their agency a change request and sees no prices),
+  **Health days** (times, places, fasting, the indicative tests their
+  MediVision doctor confirms, the questionnaire, what they take home),
+  **Explore** (direct travellers only) and **Ask us** (the case manager first,
+  then an assistant that answers trip logistics only and sends health questions
+  to the MediVision doctor). **Documents** (`/trip/documents`) holds the
+  itinerary PDF, vouchers staff upload and a direct traveller's invoices;
+  medical reports come from MediVision, never through us. During the trip
+  **Today** (`/trip/today`) shows the day, pickups and who to call; from the
+  last day **Feedback** (`/trip/feedback`) takes a score, words, photos and
+  three separate, withdrawable consents, and "Plan another trip" goes to the
+  agency or the team.
 
-Payment, the booking agent and in-trip features come next (PLAN.md Phases 5–8);
-staff record booking outcomes by hand for now.
+Agencies (`/agency`) see each trip's booking progress, their Aal Care contact
+and a timeline, refreshed every minute, the complaints on their trips with our
+response, our published standards, and after the trip a summary
+(`/agency/trips/<id>/summary`, also as PDF) with no medical content.
 
 ---
 
@@ -110,6 +136,7 @@ All seeded vendors, practitioners, components, clients and feed posts are
 | `npm run typecheck`  | TypeScript, no emit                                  |
 | `npm test`           | Unit + integration (Vitest) — truncates the dev DB   |
 | `npm run test:e2e`   | End-to-end (Playwright) on its own `aalmaram_e2e` DB |
+| `npm run db:restore-check` | Read-only check of a (restored) database      |
 
 ---
 
@@ -121,7 +148,7 @@ Single Next.js App Router application. Server Components read, Server Actions wr
 src/
   app/(site)/              public homepage (copy in content.ts)
   app/admin/…              admin screens; one actions.ts per area (trips, vendors, feed…)
-  app/trip/(portal)/…      client portal: My trip, Day by day (+ /confirm), Explore, Ask us, Kerala (/calendar redirects)
+  app/trip/(portal)/…      traveller portal: My trip, Day by day (+ /confirm), Health days, Explore, Ask us, Documents, invoices, Kerala
   app/trip/sign-in         client email + password sign-in
   app/api/cron/feed        daily vendor Instagram → Feed run (vercel.json)
   components/builder/      the staff itinerary builder (and the add panel the portal reuses)
@@ -183,6 +210,12 @@ Inventory is never deleted (`RESTRICT`), only deactivated; a client's trips,
 itineraries, blocks, requirements and conversations cascade with the client.
 `ChangeRequest` is legacy from the retired proposal flow and no longer written.
 
+Money (AC6): `Trip` 1─n `Invoice` (or credit note; number `AAL-YYYY-0001`
+from `InvoiceCounter`) 1─n `InvoiceLine`, `PaymentSchedule` (deposit,
+balance), `Payment`; `Trip` 1─n `MoneyOut` (vendor payments, refunds) and
+`CancellationQuote`. An invoice copies everything it prints when issued and
+never changes; booking starts once the deposit is recorded.
+
 ---
 
 ## AI
@@ -228,7 +261,22 @@ itineraries, blocks, requirements and conversations cascade with the client.
 - **Privacy** — transcripts, summaries and requirements are staff-only, redacted
   from logs and never stored in `AiRun`. Personal details are removed before text
   goes to a model. `/admin` and `/trip` responses are `no-store`.
-- No compliance claims are made; consent and retention are open items (PLAN.md X.2).
+- **Export and erasure (ACX.3)** — client page → Privacy: staff download a
+  client's data as JSON; admins erase it (anonymised in place; invoices and
+  payments kept), refused while a trip is being paid for, booked or travelled.
+  The daily run erases stale website leads and old agency enquiries. What each
+  table holds: `docs/platform/data-inventory.md`.
+- **AI review gate (ACX.8)** — a direct traveller cannot confirm until staff
+  approve the assistant's suggestions on the trip page.
+- **Rate limits** are shared across instances (Postgres, `RateLimitBucket`). The
+  public site sets no cookies; only the three sign-in sessions exist.
+- **Delivery log** — every email writes a `NotificationLog` row (kind, status,
+  hashed recipient; no address or words). Unhandled server errors are logged by
+  `src/instrumentation.ts` with the route pattern only.
+- **Restore** — `docs/platform/restore-runbook.md`; `npm run db:restore-check`
+  reads a restored database and prints what it holds.
+- No compliance claims are made; retention periods and what erasure keeps are
+  open questions for a lawyer (PROGRESS.md → Blockers).
 
 ---
 
@@ -273,9 +321,13 @@ items become timed blocks, intake text becomes the trip's requirements.
 
 ## Known limitations
 
-- Payment, the booking agent and in-trip features are not built (PLAN.md
-  Phases 5–8). Staff record each booking's outcome by hand, and recording is
-  not yet gated on payment.
+- Payments are recorded by staff (bank transfer, `PAYMENT_PROVIDER=manual`);
+  no card provider is connected. Invoice wording, company and bank details and
+  the deposit terms are planning figures until the accountant has advised.
+  Cancellation is whole-trip only. A direct traveller sees their invoice on
+  `/trip/documents`; an agency's traveller is invoiced by their agency. Vendor emails use `EMAIL_TRANSPORT=log` until a provider is
+  chosen (ACX.1), so requests are written to `.mail.log`, not sent. The daily
+  `/api/cron/ops` run only flags overdue bookings; it never contacts anyone.
 - Vendors' Instagram reaches the Feed only once `INSTAGRAM_ACCESS_TOKEN` and
   `INSTAGRAM_BUSINESS_ACCOUNT_ID` are set, and only for vendors on business or
   creator accounts. The AI judges captions, not the images. Instagram image

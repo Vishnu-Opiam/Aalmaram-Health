@@ -37,13 +37,18 @@ export const chatReplySchema = z.object({
 
 export type ChatReply = z.infer<typeof chatReplySchema>;
 
-export const CHAT_GREETING =
-  "Hello, I'm the Aal Care trip assistant. Tell me what you'd like from your time in Kerala — “I love art”, “can we see the backwaters?”, the pace you enjoy — and I'll suggest things to add around the appointments your team has arranged. You can ask for a person at any time.";
+/** No brand name: an agency's traveller may see only their agency's (AC7.1). */
+/** `changesTo` is who changes a plan the traveller can't: their agency, or their coordinator once confirmed. */
+export function chatGreeting(canAdd: boolean, changesTo = "your coordinator"): string {
+  return canAdd
+    ? "Hello, I'm your trip assistant. Ask me about your days, times and places, or tell me what you'd like from your time in Kerala — “I love art”, “can we see the backwaters?” — and I'll suggest things to add around your health days. You can ask for a person at any time."
+    : `Hello, I'm your trip assistant. Ask me about your days, times and places, what to bring or how you get around. Health questions go to your MediVision doctor, and changes to your trip to ${changesTo}. You can ask for a person at any time.`;
+}
 
 const SCRIPT = [
-  "Thank you. What would you like from the health side of the trip — for example a check-up, a specialist consultation, or a review of reports you already have?",
-  "Lovely. Beyond health, what draws you most: Ayurveda and wellness, or Kerala's culture — performances, food, the backwaters?",
-  "And how do you like to travel: relaxed with free afternoons, balanced, or as much as possible?",
+  "Thank you. What draws you most when you're not at your health days: Ayurveda and wellness, or Kerala's culture — performances, food, the backwaters?",
+  "Lovely. And how do you like to travel: relaxed with free afternoons, balanced, or as much as possible?",
+  "Is there anything you'd rather avoid, or anything you must not miss?",
 ];
 
 export const SUGGESTION_REPLY =
