@@ -111,6 +111,8 @@ export type BuilderTrip = {
   /** Booked through a travel agency. */
   byAgency: boolean;
   confirmedAt: string | null;
+  /** ACX.8: AI suggestions a person has not approved yet; a direct traveller confirms only at 0. */
+  aiAwaitingReview: number;
   /** Null for an agency's traveller (AC7.5). */
   total: string | null;
   currency: string;

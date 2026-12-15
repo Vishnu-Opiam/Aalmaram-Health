@@ -215,6 +215,20 @@ export function sendTripReadyNotice(input: { to: string; tripName: string; link:
   });
 }
 
+/** ACX.8: staff checked the AI's suggestions on a direct trip, so the traveller can confirm. */
+export function sendSuggestionsApprovedNotice(input: { to: string; tripName: string; link: string }) {
+  return notify({
+    to: input.to,
+    subject: `Ready to confirm: ${input.tripName}`,
+    body: [
+      `We have checked the suggested activities on "${input.tripName}".`,
+      "Change anything you like, then confirm when you are happy. Nothing is booked until you do.",
+      "",
+      `Open the trip: ${input.link}`,
+    ].join("\n"),
+  });
+}
+
 /** A provider declined; we are finding an alternative (AC5.4). Names only. */
 export function sendItemReplacingNotice(input: { to: string; tripName: string; itemTitle: string; link: string }) {
   return notify({

@@ -245,7 +245,7 @@ export async function buildMyItineraryAction(_prev: FormState, formData: FormDat
       actorLabel: client.name,
       metadata: { added, by: "client" },
     });
-    await notifyManager(client.id, trip, "AI draft ready", `${client.name} asked the assistant for an itinerary: ${added} suggested activities were added around the health core. Please review.`);
+    await notifyManager(client.id, trip, "AI draft ready", `${client.name} asked the assistant for an itinerary: ${added} suggested activities were added around the health core. Approve them on the trip page so they can confirm.`);
     return successState(`${added} suggestions added to your itinerary.`, itineraryUrl(trip.id));
   });
 }

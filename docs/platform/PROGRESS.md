@@ -240,7 +240,10 @@ Pre-pivot Phases 5 to 8 and the Website track below are **superseded**: their re
   confirmation; refused while a trip is being paid for, booked or travelled). The daily run erases website leads with
   no trip and drops agency enquiries that never became an agency, 24 months after the last change (holding period).
   Logger redaction now covers contact details and the AC5 to AC9 free text. Mechanics only: no compliance claim
-- [ ] ACX.8 Staff review gate for AI drafts
+- [x] ACX.8 Staff review gate for AI drafts: on a direct trip the traveller cannot confirm while an AI-suggested
+  activity is newer than the last staff approval (`Itinerary.aiReviewedAt`). The trip page shows "AI suggestions need
+  your check" with "Approve suggestions"; approving emails the traveller ("Ready to confirm"). Agency trips keep the
+  agency's own approval (AC7). Golden-path e2e now includes the approval
 - [ ] ACX.1 Real email (provider is a human choice): NotificationLog and the seam
 - [ ] ACX.4 Observability: AI usage view, error-tracking seam
 - [ ] ACX.5 Backups: restore runbook and drill
@@ -344,7 +347,7 @@ Pre-pivot Phases 5 to 8 and the Website track below are **superseded**: their re
 - [ ] X.3 Shared rate limiter
 - [ ] X.4 Observability + AI cost view
 - [ ] X.5 Pagination
-- [ ] X.6 Decide on a staff review gate for AI itineraries
+- [x] X.6 Decide on a staff review gate for AI itineraries (built as ACX.8)
 
 ---
 
@@ -381,6 +384,7 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-15 | **AI review gate sits at confirm, not at display**: a direct traveller sees AI suggestions straight away (marked "Suggested") and may edit them, but confirming waits for a staff approval newer than every AI item. Approval is a timestamp, not a change of `addedBy`, so the traveller can still move or remove the items. | ACX.8. Hiding drafts until approved would break the chat flow the demo relies on; the confirm step is where money and bookings start, so a person checks there. |
 | 2026-12-15 | **Erasure anonymises, it does not delete the client row**: name "Erased client", `erased-<id>@erased.invalid`, contact fields nulled; conversations, change requests, reports, travel documents and feedback photos deleted; trip shells, scores, bookings and **invoices and payments kept** (money records, with the bill-to name on the invoice). Refused while a trip is being paid for, booked or travelled. Admins only. | ACX.3. Trips, bookings and invoices are tied to money and vendors; deleting them would break the accounts. What must stay is a lawyer's call (Blockers). |
 | 2026-12-15 | **Retention: one holding period of 24 months** for website leads with no trip (erased) and agency enquiries that never became an agency (deleted), run daily. Nothing else is purged yet. | ACX.3 needs the mechanics now; the periods per record type are a policy decision. |
 | 2026-12-15 | **Offset paging with a look-ahead row** (`pageRequest`/`pageOf`, 50 a page), no total count; every paged order ends in `id` so pages never repeat or skip a row. | ACX.6. A count query per list doubles the work for a number nobody uses; offset is fine at our sizes (hundreds to low thousands). Keyset paging is the upgrade if a list reaches tens of thousands. |
@@ -569,7 +573,7 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 | 2026-10-15 | P5.3 | Which payment provider for real payments? (The agent provisions no paid service.) | |
 | 2026-10-15 | P6.1 | Booking ↔ vendor was briefly called "many-to-many"; the diagram resolves it as booking → one block → one component → one vendor (at the chosen branch). Please confirm. (§12.3) | |
 | 2026-10-15 | P8.2, X.2 | Health dossier: what goes in (vendor reports, doctor notes?), who compiles it, and EU clients' consent for Kerala clinics holding their data (T&C). (§12.3) | |
-| 2026-10-15 | X.6 | The MVP chatbot shows its itinerary at once. Before real clients, must staff approve an AI itinerary before the client sees it? | |
+| 2026-10-15 | X.6 | The MVP chatbot shows its itinerary at once. Before real clients, must staff approve an AI itinerary before the client sees it? | Built in ACX.8 (2026-12-15) per the pivot plan: the client sees suggestions at once, marked "Suggested", but cannot confirm until staff approve. |
 | 2026-10-23 | P3.7 | Older clients will want to **phone** their relationship manager. May we add `phone` (and WhatsApp) and a photo to staff (`User`), shown to their clients on My trip and Ask us? Small schema change; until then the portal shows name and email. | |
 | 2026-10-23 | P3.1 | Real **photography** (providers, places) would do more for trust than the illustrated scene. Who supplies it, and may we use vendors' own images? | |
 | 2026-11-03 | W.1b | Phone number and hours to show (`CONTACT_PHONE` on Vercel), and confirm `CONTACT_EMAIL`. | |

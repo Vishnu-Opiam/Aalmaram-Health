@@ -34,6 +34,7 @@ import {
   addBlockAction,
   addConversationAction,
   draftItineraryWithAiAction,
+  approveAiSuggestionsAction,
   draftRequirementsWithAiAction,
   moveBlockAction,
   approveProposalStaffAction,
@@ -131,6 +132,25 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
             confirm="Reopen the itinerary for changes? The client will be able to edit it again."
           >
             Reopen for changes
+          </ActionButton>
+        </Alert>
+      )}
+
+      {builder.editable && !builder.byAgency && builder.aiAwaitingReview > 0 && (
+        <Alert tone="warning" title="AI suggestions need your check">
+          <p>
+            {builder.aiAwaitingReview === 1 ? "One activity was" : `${builder.aiAwaitingReview} activities were`} suggested
+            by the assistant and marked &ldquo;Suggested&rdquo; below. Check each fits the client and their health days;
+            the client cannot confirm until you approve.
+          </p>
+          <ActionButton
+            action={approveAiSuggestionsAction}
+            fields={{ tripId: trip.id }}
+            variant="primary"
+            pendingLabel="Approving…"
+            className="mt-3"
+          >
+            Approve suggestions
           </ActionButton>
         </Alert>
       )}

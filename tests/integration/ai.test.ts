@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import { createAdmin, createClientRecord, createInventory, createTrip, prisma, resetDatabase } from "./helpers";
 import { addBlock } from "@/lib/services/itinerary-blocks";
 import {
+  approveAiSuggestions,
   draftItinerary,
   extractRequirements,
   loadChat,
@@ -118,6 +119,27 @@ describe("AI layer with the fake provider (integration)", () => {
         blockEndsAt(items[i - 1].startsAt, items[i - 1].component.durationMinutes).getTime(),
       );
     }
+  });
+
+  it("holds a direct traveller's confirm until staff approve the AI's suggestions (ACX.8)", async () => {
+    const { client, trip } = await setup();
+    const scope = { kind: "client" as const, clientId: client.id };
+    await extractRequirements(trip.id, { scope: { kind: "staff" } }, { overwrite: true });
+    const { added } = await draftItinerary(trip.id, { scope });
+
+    expect((await loadBuilderTrip(trip.id, scope))!.aiAwaitingReview).toBe(added);
+    await expect(confirmItinerary(trip.id, scope)).rejects.toThrow(/still checking the suggested activities/);
+
+    expect((await approveAiSuggestions(trip.id)).approved).toBe(added);
+    expect((await loadBuilderTrip(trip.id, scope))!.aiAwaitingReview).toBe(0);
+    await expect(approveAiSuggestions(trip.id)).rejects.toThrow(/no new suggestions/);
+
+    // A fresh draft replaces the approved items, so it needs a new check.
+    await new Promise((r) => setTimeout(r, 5));
+    await draftItinerary(trip.id, { scope });
+    await expect(confirmItinerary(trip.id, scope)).rejects.toMatchObject({ code: "CONFLICT" });
+    await approveAiSuggestions(trip.id);
+    await expect(confirmItinerary(trip.id, scope)).resolves.toMatchObject({ blocks: expect.any(Number) });
   });
 
   it("refuses to draft into a confirmed itinerary or another client's trip", async () => {

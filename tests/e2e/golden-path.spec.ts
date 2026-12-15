@@ -8,7 +8,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
  * client. Client opens their link → lands on My trip (next step, health
  * appointments, contact) → opens Day by day → cannot touch the health core →
  * adds a dinner (Culture → Restaurants → a time) → the total updates → moves
- * it to another day with buttons → asks the assistant → reviews and
+ * it to another day with buttons → asks the assistant → staff approve the
+ * suggestions (ACX.8) → the client reviews and
  * confirms. Admin sees the trip waiting for payment.
  */
 
@@ -240,9 +241,20 @@ test("golden path: trip → health core → client builds → confirm", async ({
     await expect(client.getByRole("button", { name: /Dinner at Malabar Spice Table.*Open details/ })).toBeVisible();
   });
 
-  await test.step("client reviews the whole trip and confirms", async () => {
+  await test.step("the client waits while staff check the AI's suggestions (ACX.8)", async () => {
     await client.getByRole("link", { name: /Review and confirm/ }).first().click();
     await expect(client).toHaveURL(/\/trip\/itinerary\/confirm/);
+    await expect(client.getByRole("status").filter({ hasText: "is checking the suggested activities" })).toBeVisible();
+    await expect(client.getByRole("button", { name: "Yes, confirm my trip" })).toHaveCount(0);
+
+    await page.goto(tripUrl);
+    await expect(page.getByText("AI suggestions need your check")).toBeVisible();
+    await clickAndSettle(page, page.getByRole("button", { name: "Approve suggestions" }));
+    await expect(page.getByText("AI suggestions need your check")).toHaveCount(0);
+  });
+
+  await test.step("client reviews the whole trip and confirms", async () => {
+    await client.reload();
     await expect(client.getByRole("heading", { name: /days, in full/ })).toBeVisible();
     await expect(client.getByRole("region", { name: "Everything in your trip" })).toContainText("Dinner at Malabar Spice Table");
     await clickAndSettle(client, client.getByRole("button", { name: "Yes, confirm my trip" }));

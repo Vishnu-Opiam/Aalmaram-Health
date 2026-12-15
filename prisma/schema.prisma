@@ -776,6 +776,9 @@ model Itinerary {
   id          String    @id @default(cuid())
   tripId      String    @unique
   confirmedAt DateTime?
+  /// ACX.8: when staff last approved the AI's suggestions. A direct traveller cannot confirm
+  /// while an AI-added item is newer than this (agency trips are approved by the agency).
+  aiReviewedAt DateTime?
   adminNotes  String?
   clientNotes String?
   createdAt   DateTime  @default(now())

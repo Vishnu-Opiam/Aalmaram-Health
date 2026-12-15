@@ -129,6 +129,8 @@ export async function seedClientsAndTrips(prisma: PrismaClient, ctx: Ctx) {
   await place("Internal Medicine Consultation", 2, "10:00", "TEAM");
   // One thing the client already chose.
   await place("Fort Kochi Heritage Walking Tour", 0, "10:30", "CLIENT");
+  // An assistant suggestion staff have not approved yet (ACX.8): Elena cannot confirm until they do.
+  await place("Kathakali Performance with Make-Up Demonstration", 1, "17:30", "AI");
 
   await prisma.activityLog.create({
     data: {

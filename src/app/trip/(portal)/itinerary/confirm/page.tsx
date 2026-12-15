@@ -266,7 +266,14 @@ export default async function ConfirmPage({
             </ol>
             <p className="mt-6 text-[17px] text-mist-muted">Aal Care</p>
             <div className="mt-10">
-              <ConfirmPanel tripId={trip.id} action={confirmItineraryAction} />
+              {trip.aiAwaitingReview > 0 ? (
+                <p role="status" className="border-l-2 border-gold-500 bg-paper-raised px-5 py-4 text-[17px] leading-snug">
+                  {contact ?? "Your coordinator"} is checking the suggested activities first. You can confirm once
+                  they have; we will let you know.
+                </p>
+              ) : (
+                <ConfirmPanel tripId={trip.id} action={confirmItineraryAction} />
+              )}
             </div>
           </section>
         </div>
