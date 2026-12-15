@@ -4,11 +4,12 @@ import { env } from "@/lib/env";
 import { flagOverdueBookings } from "@/lib/services/operations";
 import { advanceTripsByDate } from "@/lib/services/after-trip";
 import { purgeExpiredRateLimits } from "@/lib/rate-limit";
+import { applyRetention } from "@/lib/services/privacy";
 
 /**
  * Daily ops run (vercel.json "crons", AC5.5, AC8.1): flags overdue bookings and
  * opens follow-up tasks; moves ready trips to in progress on their first day and
- * completes them after their last; drops ended rate-limit windows. It never contacts a vendor or a client. Same bearer check
+ * completes them after their last; drops ended rate-limit windows and applies retention (ACX.3). It never contacts a vendor or a client. Same bearer check
  * as /api/cron/feed: no secret configured, no run.
  */
 export async function GET(request: NextRequest) {
@@ -23,5 +24,6 @@ export async function GET(request: NextRequest) {
     ...(await flagOverdueBookings(now)),
     ...(await advanceTripsByDate(now)),
     rateLimitsPurged: await purgeExpiredRateLimits(),
+    ...(await applyRetention(now)),
   });
 }

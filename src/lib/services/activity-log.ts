@@ -111,6 +111,9 @@ export const ACTIVITY_ACTIONS = {
   COMPLAINT_OPENED: "complaint.opened",
   COMPLAINT_UPDATED: "complaint.updated",
   SERIOUS_FINDINGS_CHECKLIST: "trip.serious_findings_checklist",
+  CLIENT_EXPORTED: "client.exported",
+  CLIENT_ERASED: "client.erased",
+  RETENTION_APPLIED: "privacy.retention_applied",
   FILE_UPLOADED: "file.uploaded",
   FILE_REMOVED: "file.removed",
   STAFF_SIGNED_IN: "staff.signed_in",
@@ -198,6 +201,9 @@ export async function logActivity(
 
 const ACTION_LABELS: Record<string, string> = {
   "client.created": "Client created",
+  "client.exported": "Client's data exported",
+  "client.erased": "Client's personal data erased",
+  "privacy.retention_applied": "Old records removed (retention)",
   "client.updated": "Client details updated",
   "client.invited": "Portal invitation sent",
   "client.password_set": "Portal login set",

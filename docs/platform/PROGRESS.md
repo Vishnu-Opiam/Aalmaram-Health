@@ -235,7 +235,11 @@ Pre-pivot Phases 5 to 8 and the Website track below are **superseded**: their re
 - [x] ACX.6 Pagination (50 a page, `?page=`, filters kept) on admin clients, trips, components, billing and feedback,
   and the agency's trips, travellers and billing. Invoices and feedback were silently capped at 200 before. Ops,
   modules, catalogues, vendors, agencies and enquiries stay unpaged (bounded by live work or small)
-- [ ] ACX.3 Privacy engineering: data inventory, retention, export and erasure, redaction
+- [x] ACX.3 Privacy engineering: `docs/platform/data-inventory.md` (what each table holds, who sees it, what happens
+  to it). Client page → Privacy: "Download their data" (JSON, any staff) and "Erase personal data" (admins, with
+  confirmation; refused while a trip is being paid for, booked or travelled). The daily run erases website leads with
+  no trip and drops agency enquiries that never became an agency, 24 months after the last change (holding period).
+  Logger redaction now covers contact details and the AC5 to AC9 free text. Mechanics only: no compliance claim
 - [ ] ACX.8 Staff review gate for AI drafts
 - [ ] ACX.1 Real email (provider is a human choice): NotificationLog and the seam
 - [ ] ACX.4 Observability: AI usage view, error-tracking seam
@@ -377,6 +381,8 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-15 | **Erasure anonymises, it does not delete the client row**: name "Erased client", `erased-<id>@erased.invalid`, contact fields nulled; conversations, change requests, reports, travel documents and feedback photos deleted; trip shells, scores, bookings and **invoices and payments kept** (money records, with the bill-to name on the invoice). Refused while a trip is being paid for, booked or travelled. Admins only. | ACX.3. Trips, bookings and invoices are tied to money and vendors; deleting them would break the accounts. What must stay is a lawyer's call (Blockers). |
+| 2026-12-15 | **Retention: one holding period of 24 months** for website leads with no trip (erased) and agency enquiries that never became an agency (deleted), run daily. Nothing else is purged yet. | ACX.3 needs the mechanics now; the periods per record type are a policy decision. |
 | 2026-12-15 | **Offset paging with a look-ahead row** (`pageRequest`/`pageOf`, 50 a page), no total count; every paged order ends in `id` so pages never repeat or skip a row. | ACX.6. A count query per list doubles the work for a number nobody uses; offset is fine at our sizes (hundreds to low thousands). Keyset paging is the upgrade if a list reaches tens of thousands. |
 | 2026-12-15 | **Rate limits in Postgres, not Redis**: one `INSERT … ON CONFLICT DO UPDATE` per attempt, database clock, SHA-256 keys. | ACX.2 needs limits shared across instances; Postgres is already there, so no new service. One round trip per login is cheap. Keys are hashed so the table holds no emails or IPs. |
 | 2026-12-15 | **No CSRF tokens**: every write is a Server Action (Next rejects a cross-origin Origin), there are no POST/PUT/DELETE route handlers, and session cookies are SameSite=Lax, httpOnly and Secure in production. A new write route handler must check Origin itself. | ACX.2 review. Tokens would add nothing the framework check does not already give. |
@@ -526,6 +532,7 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 
 | Raised | Task | Question | Answer |
 | --- | --- | --- | --- |
+| 2026-12-15 | ACX.3 | **Retention periods and what erasure keeps** (with a lawyer): leads and agency enquiries are kept 24 months (`RETENTION_MONTHS`, holding); erasure keeps invoices and payments with the bill-to name, trip shells and bookings. Also: how long to keep conversations and feedback after a trip, and AI run records. | |
 | 2026-12-15 | AC9.1 | **Vet the real partners before AC9 deploys:** once this ships, nothing from a vendor without a current vetting record can be added to a trip (health days included). Staff need to record a visit for each live vendor first. | |
 | 2026-12-15 | AC9.3 | **The six procedure texts** (partner onboarding, provider vetting, client journey, serious findings, data handling, complaints): nothing is published until staff paste an agreed summary. | |
 | 2026-12-15 | AC9.4 | **Serious-findings protocol with MediVision**: who gives the referral letter, when the agency is told. The checklist only records the two steps. | |
