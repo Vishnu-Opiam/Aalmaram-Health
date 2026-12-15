@@ -603,10 +603,11 @@ Append one short entry per working session: date, branch, tasks touched, test st
   AI usage view; tracker and metrics), ACX.5 (runbook and `db:restore-check`; production drill). Migrations:
   `shared_rate_limit`, `ai_review_gate`, `notification_log`. Typecheck clean; Vitest 45 files, 407 tests passed;
   `npm run build` passed; checked in the browser: pagination, client export and erasure (refusal and success), the
-  AI review notice and approval email, the AI usage table. **e2e not run**: twice the e2e web server's build ran out
-  of memory on this machine ("process out of memory", ~4 GB free), the same failure as in AC9; nothing ran, so
-  nothing failed. New e2e steps waiting for that run: golden-path ACX.8 approval, homepage no-cookies check. Lint is
-  not configured on this branch. Next: free memory and run `npm run test:e2e`, then push and open the PR.
+  AI review notice and approval email, the AI usage table. **e2e: 20 of 20 passed** (1.6 min), including the new
+  golden-path ACX.8 approval and homepage no-cookies check. Playwright's own build ran out of memory three times on
+  this machine, so the run used the same steps by hand: `scripts/e2e-db.mjs`, `npm run build` and `next start -p
+  3100` with the e2e environment, then `E2E_BASE_URL=http://localhost:3100 npx playwright test`. Lint is not
+  configured on this branch. Next: push and open the PR.
 
 - **2026-12-15 (ACX, plan)** · `feat/acx-hardening` (from `feat/ac9-standards`). Order and scope, building only what
   needs no human decision (the rest becomes a seam plus a Blockers row):
