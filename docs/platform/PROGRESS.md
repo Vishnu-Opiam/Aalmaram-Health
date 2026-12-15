@@ -247,7 +247,10 @@ Pre-pivot Phases 5 to 8 and the Website track below are **superseded**: their re
 - [~] ACX.1 Real email: every send now writes a `NotificationLog` row (message kind, transport, SENT/FAILED, SHA-256
   of the recipient; no address or words), kept 24 months. The provider, per-brand templates and bounce handling wait
   for the provider choice (Blockers); `EMAIL_TRANSPORT` stays `log`
-- [ ] ACX.4 Observability: AI usage view, error-tracking seam
+- [~] ACX.4 Observability: logs were already structured JSON with redaction; `src/instrumentation.ts` now logs every
+  unhandled server error (route pattern, never the URL, which can carry tokens). `/admin/ai-runs` shows usage over 30
+  days by task and model (calls, failures, tokens). An error tracker and booking/payment metrics wait for a human
+  choice (Blockers)
 - [ ] ACX.5 Backups: restore runbook and drill
 - [ ] ACX.7 Cookies and analytics
 
@@ -538,6 +541,7 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 
 | Raised | Task | Question | Answer |
 | --- | --- | --- | --- |
+| 2026-12-15 | ACX.4 | **Error tracking and metrics**: which error tracker (Sentry or similar, a paid service), and do we turn on Vercel Observability Plus for custom metrics on bookings and payments (`@vercel/functions` `metric()`, billed per event)? The hook for the tracker is `src/instrumentation.ts`. | |
 | 2026-12-15 | ACX.1 | **Email provider** (Resend, Postmark, SES or SMTP): which one, the sending domain, and who provisions it. Once chosen: implement the transport behind `EMAIL_TRANSPORT`, add its bounce webhook (match on `NotificationLog.recipientHash`), and per-brand templates for agency mode. | |
 | 2026-12-15 | ACX.3 | **Retention periods and what erasure keeps** (with a lawyer): leads and agency enquiries are kept 24 months (`RETENTION_MONTHS`, holding); erasure keeps invoices and payments with the bill-to name, trip shells and bookings. Also: how long to keep conversations and feedback after a trip, and AI run records. | |
 | 2026-12-15 | AC9.1 | **Vet the real partners before AC9 deploys:** once this ships, nothing from a vendor without a current vetting record can be added to a trip (health days included). Staff need to record a visit for each live vendor first. | |
