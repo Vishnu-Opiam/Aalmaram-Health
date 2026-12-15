@@ -99,12 +99,17 @@ describe("client export and erasure (ACX.3, integration)", () => {
     await prisma.agencyEnquiry.create({ data: { agencyName: "New (demo)", contactName: "B", email: "b@new.test", clientVolume: "1-5", consentAt: new Date() } });
     await prisma.$executeRaw`UPDATE "AgencyEnquiry" SET "updatedAt" = ${old} WHERE "agencyName" = 'Old (demo)'`;
 
-    expect(await applyRetention(new Date())).toEqual({ leadsErased: 1, enquiriesDeleted: 1 });
+    await prisma.notificationLog.createMany({ data: [
+      { template: "tripReadyNotice", transport: "log", recipientHash: "h", status: "SENT", createdAt: old },
+      { template: "tripReadyNotice", transport: "log", recipientHash: "h", status: "SENT" },
+    ] });
+
+    expect(await applyRetention(new Date())).toEqual({ leadsErased: 1, enquiriesDeleted: 1, notificationsDeleted: 1 });
     expect((await prisma.client.findUniqueOrThrow({ where: { id: stale.id } })).email).toBe(erasedEmail(stale.id));
     expect((await prisma.client.findUniqueOrThrow({ where: { id: fresh.id } })).name).toBe("New lead (demo)");
     expect((await prisma.client.findUniqueOrThrow({ where: { id: staleWithTrip.id } })).name).toBe("Old lead with trip (demo)");
     expect((await prisma.agencyEnquiry.findMany()).map((e) => e.agencyName)).toEqual(["New (demo)"]);
     // A second run finds nothing: erased leads are not erased again.
-    expect(await applyRetention(new Date())).toEqual({ leadsErased: 0, enquiriesDeleted: 0 });
+    expect(await applyRetention(new Date())).toEqual({ leadsErased: 0, enquiriesDeleted: 0, notificationsDeleted: 0 });
   });
 });

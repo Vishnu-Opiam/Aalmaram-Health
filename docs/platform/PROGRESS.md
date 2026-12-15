@@ -244,7 +244,9 @@ Pre-pivot Phases 5 to 8 and the Website track below are **superseded**: their re
   activity is newer than the last staff approval (`Itinerary.aiReviewedAt`). The trip page shows "AI suggestions need
   your check" with "Approve suggestions"; approving emails the traveller ("Ready to confirm"). Agency trips keep the
   agency's own approval (AC7). Golden-path e2e now includes the approval
-- [ ] ACX.1 Real email (provider is a human choice): NotificationLog and the seam
+- [~] ACX.1 Real email: every send now writes a `NotificationLog` row (message kind, transport, SENT/FAILED, SHA-256
+  of the recipient; no address or words), kept 24 months. The provider, per-brand templates and bounce handling wait
+  for the provider choice (Blockers); `EMAIL_TRANSPORT` stays `log`
 - [ ] ACX.4 Observability: AI usage view, error-tracking seam
 - [ ] ACX.5 Backups: restore runbook and drill
 - [ ] ACX.7 Cookies and analytics
@@ -536,6 +538,7 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 
 | Raised | Task | Question | Answer |
 | --- | --- | --- | --- |
+| 2026-12-15 | ACX.1 | **Email provider** (Resend, Postmark, SES or SMTP): which one, the sending domain, and who provisions it. Once chosen: implement the transport behind `EMAIL_TRANSPORT`, add its bounce webhook (match on `NotificationLog.recipientHash`), and per-brand templates for agency mode. | |
 | 2026-12-15 | ACX.3 | **Retention periods and what erasure keeps** (with a lawyer): leads and agency enquiries are kept 24 months (`RETENTION_MONTHS`, holding); erasure keeps invoices and payments with the bill-to name, trip shells and bookings. Also: how long to keep conversations and feedback after a trip, and AI run records. | |
 | 2026-12-15 | AC9.1 | **Vet the real partners before AC9 deploys:** once this ships, nothing from a vendor without a current vetting record can be added to a trip (health days included). Staff need to record a visit for each live vendor first. | |
 | 2026-12-15 | AC9.3 | **The six procedure texts** (partner onboarding, provider vetting, client journey, serious findings, data handling, complaints): nothing is published until staff paste an agreed summary. | |

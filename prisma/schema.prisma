@@ -1700,6 +1700,26 @@ model CancellationQuote {
 // Expired rows are deleted by the daily ops run.
 // ---------------------------------------------------------------------------
 
+enum NotificationStatus {
+  SENT
+  FAILED
+}
+
+/// ACX.1: one row per message handed to the email transport. Holds no address, subject or
+/// body: the recipient is a SHA-256 of the lower-cased address, enough to answer "did we email
+/// this person" and to match a provider's bounce report later. Deleted by the retention run.
+model NotificationLog {
+  id            String             @id @default(cuid())
+  template      String
+  transport     String
+  recipientHash String
+  status        NotificationStatus
+  createdAt     DateTime           @default(now())
+
+  @@index([recipientHash, createdAt])
+  @@index([createdAt])
+}
+
 model RateLimitBucket {
   key     String   @id
   count   Int

@@ -2,7 +2,9 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import { env } from "@/lib/env";
+import { createHash } from "node:crypto";
 import { logger } from "@/lib/logger";
+import { prisma } from "@/lib/db";
 
 /**
  * Email abstraction.
@@ -87,19 +89,33 @@ export function setEmailTransport(next: EmailTransport | null) {
   transport = next;
 }
 
-async function notify(message: EmailMessage): Promise<boolean> {
+/** `template` names the message kind (the sender function), never its content. */
+async function notify(template: string, message: EmailMessage): Promise<boolean> {
+  const transportName = getEmailTransport().name;
+  let sent = false;
   try {
     await getEmailTransport().send(message);
-    logger.info("notification sent", {
-      transport: getEmailTransport().name,
-      subject: message.subject,
-    });
-    return true;
+    logger.info("notification sent", { transport: transportName, template });
+    sent = true;
   } catch (error) {
-    logger.error("notification failed", error, { subject: message.subject });
-    return false;
+    logger.error("notification failed", error, { template });
+  }
+  await recordNotification(template, transportName, message.to, sent);
+  return sent;
+}
+
+/** ACX.1: the delivery record. Failing to write it must not fail the send or the action. */
+async function recordNotification(template: string, transportName: string, to: string, sent: boolean) {
+  try {
+    await prisma.notificationLog.create({
+      data: { template, transport: transportName, recipientHash: recipientHash(to), status: sent ? "SENT" : "FAILED" },
+    });
+  } catch (error) {
+    logger.error("notification log not written", error, { template });
   }
 }
+
+export const recipientHash = (to: string) => createHash("sha256").update(to.trim().toLowerCase()).digest("hex");
 
 // --- notifications ----------------------------------------------------------
 
@@ -118,7 +134,7 @@ export function sendStaffTripNotice(input: {
   what: string;
   adminUrl: string;
 }) {
-  return notify({
+  return notify("staffTripNotice", {
     to: input.to,
     subject: `${input.subject}: ${input.clientName} - ${input.tripName}`,
     body: [input.what, "", `Open the trip: ${input.adminUrl}`].join("\n"),
@@ -127,7 +143,7 @@ export function sendStaffTripNotice(input: {
 
 /** A visitor asked for a free conversation. Name and link only; their message stays in the dashboard. */
 export function sendStaffWebsiteRequestNotice(input: { name: string; adminUrl: string }) {
-  return notify({
+  return notify("staffWebsiteRequestNotice", {
     to: OPS_INBOX,
     subject: `Free conversation requested: ${input.name}`,
     body: [`${input.name} asked for a free conversation on the website.`, "", `Open the client: ${input.adminUrl}`].join("\n"),
@@ -137,7 +153,7 @@ export function sendStaffWebsiteRequestNotice(input: { name: string; adminUrl: s
 
 /** An agency asked to become a partner. Agency name and link only; their message stays in the dashboard. */
 export function sendStaffAgencyEnquiryNotice(input: { agencyName: string; adminUrl: string }) {
-  return notify({
+  return notify("staffAgencyEnquiryNotice", {
     to: OPS_INBOX,
     subject: `Partner request: ${input.agencyName}`,
     body: [`${input.agencyName} asked to become a partner on the website.`, "", `Open the request: ${input.adminUrl}`].join("\n"),
@@ -146,7 +162,7 @@ export function sendStaffAgencyEnquiryNotice(input: { agencyName: string; adminU
 
 /** An invitation (or a password reset) for an agency user. The link is single-use and expires. */
 export function sendAgencyInvite(input: { to: string; name: string; agencyName: string; link: string; reset: boolean; expiresHours: number }) {
-  return notify({
+  return notify("agencyInvite", {
     to: input.to,
     subject: input.reset ? "Reset your Aal Care agency password" : `You're invited to Aal Care for ${input.agencyName}`,
     body: [
@@ -167,7 +183,7 @@ export function sendAgencyInvite(input: { to: string; name: string; agencyName: 
  * agency so the booking stays theirs. Names and a link only.
  */
 export function sendAgencyReturnClientNotice(input: { to: string; agencyName: string; clientName: string; link: string }) {
-  return notify({
+  return notify("agencyReturnClientNotice", {
     to: input.to,
     subject: `${input.clientName} contacted Aal Care directly`,
     body: [
@@ -181,7 +197,7 @@ export function sendAgencyReturnClientNotice(input: { to: string; agencyName: st
 
 /** To the agency (or our ops inbox for a direct traveller) when a traveller confirms a proposal. */
 export function sendProposalConfirmedNotice(input: { to: string | null; clientName: string; tripName: string; link: string }) {
-  return notify({
+  return notify("proposalConfirmedNotice", {
     to: input.to ?? OPS_INBOX,
     subject: `${input.clientName} confirmed the proposal`,
     body: [
@@ -198,12 +214,12 @@ export function sendProposalConfirmedNotice(input: { to: string | null; clientNa
  * text is what staff approved; it never carries health details.
  */
 export function sendVendorBookingRequest(input: { to: string; subject: string; body: string }) {
-  return notify({ to: input.to, subject: input.subject, body: input.body });
+  return notify("vendorBookingRequest", { to: input.to, subject: input.subject, body: input.body });
 }
 
 /** Everything is booked (AC5.8): to the agency, or to a direct traveller. */
 export function sendTripReadyNotice(input: { to: string; tripName: string; link: string }) {
-  return notify({
+  return notify("tripReadyNotice", {
     to: input.to,
     subject: `Everything is booked: ${input.tripName}`,
     body: [
@@ -217,7 +233,7 @@ export function sendTripReadyNotice(input: { to: string; tripName: string; link:
 
 /** ACX.8: staff checked the AI's suggestions on a direct trip, so the traveller can confirm. */
 export function sendSuggestionsApprovedNotice(input: { to: string; tripName: string; link: string }) {
-  return notify({
+  return notify("suggestionsApprovedNotice", {
     to: input.to,
     subject: `Ready to confirm: ${input.tripName}`,
     body: [
@@ -231,7 +247,7 @@ export function sendSuggestionsApprovedNotice(input: { to: string; tripName: str
 
 /** A provider declined; we are finding an alternative (AC5.4). Names only. */
 export function sendItemReplacingNotice(input: { to: string; tripName: string; itemTitle: string; link: string }) {
-  return notify({
+  return notify("itemReplacingNotice", {
     to: input.to,
     subject: `Finding an alternative: ${input.itemTitle}`,
     body: [
@@ -246,7 +262,7 @@ export function sendItemReplacingNotice(input: { to: string; tripName: string; i
 /** An invoice or credit note is ready in the agency's billing area (AC6.5). Numbers and names only. */
 export function sendInvoiceIssuedNotice(input: { to: string; number: string; tripName: string; kind: "INVOICE" | "CREDIT_NOTE"; link: string }) {
   const what = input.kind === "INVOICE" ? "Invoice" : "Credit note";
-  return notify({
+  return notify("invoiceIssuedNotice", {
     to: input.to,
     subject: `${what} ${input.number}: ${input.tripName}`,
     body: [`${what} ${input.number} for "${input.tripName}" is ready.`, "", `Open it: ${input.link}`].join("\n"),
@@ -255,7 +271,7 @@ export function sendInvoiceIssuedNotice(input: { to: string; number: string; tri
 
 /** The whole trip was cancelled (AC6.6). */
 export function sendTripCancelledNotice(input: { to: string; tripName: string; link: string }) {
-  return notify({
+  return notify("tripCancelledNotice", {
     to: input.to,
     subject: `Cancelled: ${input.tripName}`,
     body: [`"${input.tripName}" has been cancelled. Any refund is shown on the credit note in your billing area.`, "", `Open billing: ${input.link}`].join("\n"),
@@ -267,7 +283,7 @@ export function sendTripCancelledNotice(input: { to: string; tripName: string; l
  * only: we do not keep it, and the agency decides and updates the plan.
  */
 export function sendTravellerChangeRequest(input: { to: string; travellerName: string; tripName: string; message: string; link: string }) {
-  return notify({
+  return notify("travellerChangeRequest", {
     to: input.to,
     subject: `Change requested: ${input.travellerName} - ${input.tripName}`,
     body: [`${input.travellerName} asked for a change to "${input.tripName}":`, "", input.message, "", `Open the trip: ${input.link}`].join("\n"),
@@ -276,7 +292,7 @@ export function sendTravellerChangeRequest(input: { to: string; travellerName: s
 
 /** AC8.6: an agency's traveller wants to travel again. The agency owns the client; we only pass it on. */
 export function sendNextTripRequest(input: { to: string; travellerName: string; tripName: string; link: string }) {
-  return notify({
+  return notify("nextTripRequest", {
     to: input.to,
     subject: `${input.travellerName} would like to plan another trip`,
     body: [

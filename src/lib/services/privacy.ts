@@ -143,8 +143,8 @@ export async function eraseClient(clientId: string, actor: PrivacyActor) {
 }
 
 /**
- * Daily ops run: website leads that never became a trip and agency enquiries that never
- * became an agency, untouched for the retention period. Leads are erased, not deleted,
+ * Daily ops run: website leads that never became a trip, agency enquiries that never
+ * became an agency, and delivery records (ACX.1), untouched for the retention period. Leads are erased, not deleted,
  * so the audit trail's ids still point somewhere.
  */
 export async function applyRetention(now: Date, system: PrivacyActor = RETENTION_RUN) {
@@ -156,8 +156,9 @@ export async function applyRetention(now: Date, system: PrivacyActor = RETENTION
   });
   for (const lead of leads) await eraseClient(lead.id, system);
   const { count: enquiries } = await prisma.agencyEnquiry.deleteMany({ where: { agency: null, updatedAt: { lt: cutoff } } });
+  const { count: notifications } = await prisma.notificationLog.deleteMany({ where: { createdAt: { lt: cutoff } } });
   if (leads.length || enquiries) {
     await logActivity({ action: ACTIVITY_ACTIONS.RETENTION_APPLIED, entityType: "Client", entityId: "retention", actorLabel: system.name, metadata: { leadsErased: leads.length, enquiriesDeleted: enquiries } });
   }
-  return { leadsErased: leads.length, enquiriesDeleted: enquiries };
+  return { leadsErased: leads.length, enquiriesDeleted: enquiries, notificationsDeleted: notifications };
 }

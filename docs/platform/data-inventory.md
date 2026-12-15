@@ -40,6 +40,7 @@ Both write an `ActivityLog` row with ids and counts only.
 | `Vendor`, `Practitioner`, `Branch` | business contacts, practitioner names and qualifications | staff; public only with listing consent | while a partner |
 | `VendorVetting` | who visited, licence reference, notes | staff | kept as vetting history |
 | `RateLimitBucket` | none: keys are SHA-256 hashes | nobody | windows deleted daily once ended |
+| `NotificationLog` | none: message kind, transport, status and a SHA-256 of the recipient address; no address, subject or body | staff (counts) | deleted after 24 months (daily run) |
 | `AiRun` | none: ids, token counts, model; never transcripts or outputs with personal data | staff | not yet limited |
 
 ## Logs
