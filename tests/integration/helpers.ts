@@ -16,7 +16,7 @@ export async function resetDatabase() {
   await prisma.$executeRawUnsafe(`
     TRUNCATE TABLE
       "ActivityLog",
-      "StandardSummary",
+      "StandardSummary", "RateLimitBucket",
       "StoredFile",
       "BillingSettings",
       "InvoiceCounter",

@@ -11,7 +11,7 @@ export async function confirmProposalAction(token: string, _prev: FormState, for
   return runAction("proposal.confirm", formData, async () => {
     const h = await headers();
     const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
-    enforceRateLimit(`${ip}:proposal-confirm`, 10, 10 * 60_000);
+    await enforceRateLimit(`${ip}:proposal-confirm`, 10, 10 * 60_000);
     parseForm(proposalConfirmSchema, formData);
     await confirmProposal(token);
     return successState("Thank you. Your plan is confirmed.", refreshUrl(`/proposal/${token}`));

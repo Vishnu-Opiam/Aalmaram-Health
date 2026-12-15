@@ -11,11 +11,11 @@ export async function requestConversationAction(_prev: FormState, formData: Form
   return runAction("site.talk.request", formData, async () => {
     const h = await headers();
     const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
-    enforceRateLimit(`${ip}:talk`, 5, 60 * 60_000);
+    await enforceRateLimit(`${ip}:talk`, 5, 60 * 60_000);
     const input = parseForm(talkRequestSchema, formData);
     // A filled honeypot is a bot: pretend it worked so it learns nothing.
     if (input.website) return successState("Thank you.", "/talk/thanks");
-    enforceRateLimit(`talk:${input.email}`, 3, 60 * 60_000);
+    await enforceRateLimit(`talk:${input.email}`, 3, 60 * 60_000);
     await recordWebsiteRequest(input);
     return successState("Thank you.", "/talk/thanks");
   });

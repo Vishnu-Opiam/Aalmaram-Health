@@ -1,0 +1,49 @@
+# ACX.2: typecheck plus the unit and integration suites (including the cross-tenant
+# authorisation tests) on every push and pull request. Runs against a throwaway
+# Postgres service, never a real database; no secrets are needed or read.
+name: CI
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: aalmaram
+          POSTGRES_PASSWORD: aalmaram
+          POSTGRES_DB: aalmaram
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U aalmaram"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://aalmaram:aalmaram@localhost:5432/aalmaram?schema=public
+      SESSION_SECRET: ci-session-secret-that-is-long-enough-0123456789abcdef
+      AI_PROVIDER: fake
+      EMAIL_TRANSPORT: log
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx prisma migrate deploy
+      - run: npm run typecheck
+      - run: npx vitest run

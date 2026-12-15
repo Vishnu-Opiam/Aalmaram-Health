@@ -226,8 +226,19 @@ Pre-pivot Phases 5 to 8 and the Website track below are **superseded**: their re
   OPEN → RESPONDED → CLOSED with a response. Health wording refused. Ops lists open ones (overdue first); the agency
   sees its own trips' complaints, owner, date and our response
 
-### ACX
-- [ ] ACX Hardening (scheduled into the phases above)
+### ACX Hardening
+- [x] ACX.2 Security: rate limits now live in Postgres (`RateLimitBucket`, one atomic upsert, hashed keys, purged by
+  the daily run), shared by every instance. GitHub Actions `CI` runs typecheck plus unit and integration tests
+  (the cross-tenant suite included) against a throwaway Postgres on every push and PR. `npm audit fix`: Next
+  15.5.29 (image-optimiser RCE and cache poisoning), cross-spawn, sharp, source-map-js; Zod 4.6.7 forced for nested
+  copies. Secrets sweep of tracked files and history: clean. CSRF and sessions reviewed (Decisions)
+- [ ] ACX.6 Pagination on admin, agency and ops lists
+- [ ] ACX.3 Privacy engineering: data inventory, retention, export and erasure, redaction
+- [ ] ACX.8 Staff review gate for AI drafts
+- [ ] ACX.1 Real email (provider is a human choice): NotificationLog and the seam
+- [ ] ACX.4 Observability: AI usage view, error-tracking seam
+- [ ] ACX.5 Backups: restore runbook and drill
+- [ ] ACX.7 Cookies and analytics
 
 ## Pre-pivot phases (history)
 
@@ -364,6 +375,10 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-15 | **Rate limits in Postgres, not Redis**: one `INSERT … ON CONFLICT DO UPDATE` per attempt, database clock, SHA-256 keys. | ACX.2 needs limits shared across instances; Postgres is already there, so no new service. One round trip per login is cheap. Keys are hashed so the table holds no emails or IPs. |
+| 2026-12-15 | **No CSRF tokens**: every write is a Server Action (Next rejects a cross-origin Origin), there are no POST/PUT/DELETE route handlers, and session cookies are SameSite=Lax, httpOnly and Secure in production. A new write route handler must check Origin itself. | ACX.2 review. Tokens would add nothing the framework check does not already give. |
+| 2026-12-15 | **Sessions stay stateless JWTs** (three cookies, separate audiences). Client and agency sessions die when the password is (re)set; staff sessions when the account is deactivated (staff cannot change passwords in the app). Sign-out deletes the cookie; a copied token lives until expiry (staff 8 h, agency 12 h, client 14 days). No `__Host-` prefix: `*.vercel.app` is a public suffix, so no sibling site can set our cookies. | ACX.2 review. A server-side session table is the upgrade if a stolen-cookie case ever needs instant revocation. |
+| 2026-12-15 | **Audit leftovers accepted**: Prisma's CLI config loader (`deepmerge-ts`, `effect`) and Next's bundled PostCSS need Prisma 7 and Next 16 (majors). Both run at build time on our own files only, never on user input. | ACX.2. Upgrade with the next planned major bump, not inside hardening. |
 | 2026-12-15 | **A vendor is checked** while its latest vetting record has the licence checked and the review date is today or later (Kerala calendar). A review defaults to a year after the visit and may be at most two years out; the visit cannot be in the future (also SQL checks). | AC9.1. Insurance is recorded but does not decide it: the plan names the licence as the check. |
 | 2026-12-15 | **Unchecked vendors are refused only for new additions**; items already on a trip stay when a record lapses. Library, Explore, places and the AI planner list checked vendors' items only; a place stays visible with nothing to add. | Pulling confirmed items off live trips would be worse than a lapsed review. |
 | 2026-12-15 | **The "checked in person" claim turns on by itself** once every bookable vendor (active, with an active item) is checked; approving it in `claims.ts` still forces it on. | AC9.2 offers either; the data route keeps the claim true without a deploy. |
@@ -559,6 +574,17 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 ## Session log
 
 Append one short entry per working session: date, branch, tasks touched, test status, next step.
+
+- **2026-12-15 (ACX, plan)** · `feat/acx-hardening` (from `feat/ac9-standards`). Order and scope, building only what
+  needs no human decision (the rest becomes a seam plus a Blockers row):
+  ACX.2 shared rate limiter in Postgres (`RateLimitBucket`, one atomic upsert; no Redis), a GitHub Actions CI job
+  (typecheck, unit + integration with a Postgres service) so the cross-tenant suite runs on every PR, `npm audit fix`
+  without `--force`, a secrets sweep, CSRF and cookie review written down. ACX.6 pagination on the long admin and
+  agency lists. ACX.3 data inventory, client export and erasure (anonymise, keep money records), retention in the
+  daily run with holding periods, logger redaction for AC8/AC9 fields. ACX.8 check the direct-trip AI draft gate.
+  ACX.1 `NotificationLog` (no bodies) behind `notify()`; provider and bounces stay with a human. ACX.4 AI usage view
+  by task and model; error tracking stays a seam. ACX.5 restore runbook plus a local drill script; the production
+  drill is a human step. ACX.7 confirm no analytics or cookies beyond sessions.
 
 - **2026-12-15 (AC9 built)** · `feat/ac9-standards` (from `feat/ac2-package`). All five tasks built. Migration
   `standards_vetting_complaints` (`VendorVetting`, `StandardSummary`, `SeriousFindingCheck`, `Complaint`, SQL checks).

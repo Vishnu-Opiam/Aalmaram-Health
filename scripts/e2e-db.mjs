@@ -56,7 +56,7 @@ try {
     TRUNCATE TABLE
       "ActivityLog", "FeedPost", "AiRun", "ChangeRequest", "Report", "ItineraryItem",
       "Itinerary", "Client", "Component", "Catalogue", "Module",
-      "Vendor", "User", "StandardSummary"
+      "Vendor", "User", "StandardSummary", "RateLimitBucket"
     RESTART IDENTITY CASCADE
   `);
 } finally {

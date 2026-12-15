@@ -1,49 +1,38 @@
 import "server-only";
+import { createHash } from "node:crypto";
+import { prisma } from "@/lib/db";
 import { rateLimited } from "@/lib/errors";
 
 /**
- * In-process fixed-window rate limiter.
+ * Fixed-window rate limiter shared by every server instance (ACX.2).
  *
- * Deliberately simple: it protects the login and portal-access endpoints of a
- * single-instance MVP against brute force. A multi-instance deployment should
- * swap this for a shared store (Redis / Upstash) - the call sites do not change.
+ * One atomic upsert per attempt: a window that has ended restarts at 1, otherwise the
+ * count goes up. Time comes from the database clock so instances never disagree.
+ * Keys are hashed, so the table holds no emails or IP addresses.
  */
-type Bucket = { count: number; resetAt: number };
-
-const buckets = new Map<string, Bucket>();
-
-function sweep(now: number) {
-  if (buckets.size < 500) return;
-  for (const [key, bucket] of buckets) {
-    if (bucket.resetAt <= now) buckets.delete(key);
-  }
-}
-
-export function consumeRateLimit(
+export async function consumeRateLimit(
   key: string,
   limit: number,
   windowMs: number,
-): { allowed: boolean; remaining: number; retryAfterMs: number } {
-  const now = Date.now();
-  sweep(now);
-  const existing = buckets.get(key);
-
-  if (!existing || existing.resetAt <= now) {
-    buckets.set(key, { count: 1, resetAt: now + windowMs });
-    return { allowed: true, remaining: limit - 1, retryAfterMs: 0 };
-  }
-
-  existing.count += 1;
-  const allowed = existing.count <= limit;
+): Promise<{ allowed: boolean; remaining: number; retryAfterMs: number }> {
+  const hashed = createHash("sha256").update(key).digest("hex");
+  const [row] = await prisma.$queryRaw<{ count: number; retryAfterMs: number }[]>`
+    INSERT INTO "RateLimitBucket" ("key", "count", "resetAt")
+    VALUES (${hashed}, 1, now() + make_interval(secs => ${windowMs / 1000}))
+    ON CONFLICT ("key") DO UPDATE SET
+      "count" = CASE WHEN "RateLimitBucket"."resetAt" <= now() THEN 1 ELSE "RateLimitBucket"."count" + 1 END,
+      "resetAt" = CASE WHEN "RateLimitBucket"."resetAt" <= now() THEN EXCLUDED."resetAt" ELSE "RateLimitBucket"."resetAt" END
+    RETURNING "count", GREATEST(0, EXTRACT(EPOCH FROM ("resetAt" - now())) * 1000)::float8 AS "retryAfterMs"`;
+  const allowed = row.count <= limit;
   return {
     allowed,
-    remaining: Math.max(0, limit - existing.count),
-    retryAfterMs: allowed ? 0 : existing.resetAt - now,
+    remaining: Math.max(0, limit - row.count),
+    retryAfterMs: allowed ? 0 : Math.ceil(row.retryAfterMs),
   };
 }
 
-export function enforceRateLimit(key: string, limit: number, windowMs: number) {
-  const result = consumeRateLimit(key, limit, windowMs);
+export async function enforceRateLimit(key: string, limit: number, windowMs: number) {
+  const result = await consumeRateLimit(key, limit, windowMs);
   if (!result.allowed) {
     const seconds = Math.ceil(result.retryAfterMs / 1000);
     throw rateLimited(
@@ -52,7 +41,8 @@ export function enforceRateLimit(key: string, limit: number, windowMs: number) {
   }
 }
 
-/** Test helper. */
-export function __resetRateLimits() {
-  buckets.clear();
+/** Daily ops run: drop windows that have ended. */
+export async function purgeExpiredRateLimits(): Promise<number> {
+  const { count } = await prisma.rateLimitBucket.deleteMany({ where: { resetAt: { lt: new Date() } } });
+  return count;
 }

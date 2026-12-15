@@ -1690,3 +1690,17 @@ model CancellationQuote {
 
   @@index([tripId, status])
 }
+
+// ---------------------------------------------------------------------------
+// Rate limits (ACX.2): shared by every server instance, unlike the old in-memory map.
+// `key` is a SHA-256 of the limiter key, so emails and IP addresses are never stored.
+// Expired rows are deleted by the daily ops run.
+// ---------------------------------------------------------------------------
+
+model RateLimitBucket {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}
