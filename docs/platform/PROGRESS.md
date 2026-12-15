@@ -232,7 +232,9 @@ Pre-pivot Phases 5 to 8 and the Website track below are **superseded**: their re
   (the cross-tenant suite included) against a throwaway Postgres on every push and PR. `npm audit fix`: Next
   15.5.29 (image-optimiser RCE and cache poisoning), cross-spawn, sharp, source-map-js; Zod 4.6.7 forced for nested
   copies. Secrets sweep of tracked files and history: clean. CSRF and sessions reviewed (Decisions)
-- [ ] ACX.6 Pagination on admin, agency and ops lists
+- [x] ACX.6 Pagination (50 a page, `?page=`, filters kept) on admin clients, trips, components, billing and feedback,
+  and the agency's trips, travellers and billing. Invoices and feedback were silently capped at 200 before. Ops,
+  modules, catalogues, vendors, agencies and enquiries stay unpaged (bounded by live work or small)
 - [ ] ACX.3 Privacy engineering: data inventory, retention, export and erasure, redaction
 - [ ] ACX.8 Staff review gate for AI drafts
 - [ ] ACX.1 Real email (provider is a human choice): NotificationLog and the seam
@@ -375,6 +377,7 @@ Record every non-obvious choice: date, decision, why, alternatives rejected.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-15 | **Offset paging with a look-ahead row** (`pageRequest`/`pageOf`, 50 a page), no total count; every paged order ends in `id` so pages never repeat or skip a row. | ACX.6. A count query per list doubles the work for a number nobody uses; offset is fine at our sizes (hundreds to low thousands). Keyset paging is the upgrade if a list reaches tens of thousands. |
 | 2026-12-15 | **Rate limits in Postgres, not Redis**: one `INSERT … ON CONFLICT DO UPDATE` per attempt, database clock, SHA-256 keys. | ACX.2 needs limits shared across instances; Postgres is already there, so no new service. One round trip per login is cheap. Keys are hashed so the table holds no emails or IPs. |
 | 2026-12-15 | **No CSRF tokens**: every write is a Server Action (Next rejects a cross-origin Origin), there are no POST/PUT/DELETE route handlers, and session cookies are SameSite=Lax, httpOnly and Secure in production. A new write route handler must check Origin itself. | ACX.2 review. Tokens would add nothing the framework check does not already give. |
 | 2026-12-15 | **Sessions stay stateless JWTs** (three cookies, separate audiences). Client and agency sessions die when the password is (re)set; staff sessions when the account is deactivated (staff cannot change passwords in the app). Sign-out deletes the cookie; a copied token lives until expiry (staff 8 h, agency 12 h, client 14 days). No `__Host-` prefix: `*.vercel.app` is a public suffix, so no sibling site can set our cookies. | ACX.2 review. A server-side session table is the upgrade if a stolen-cookie case ever needs instant revocation. |

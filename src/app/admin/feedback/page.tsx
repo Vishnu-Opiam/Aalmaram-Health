@@ -6,6 +6,9 @@ import { formatShortDate } from "@/domain/shared/dates";
 import { requireUserPage } from "@/lib/auth/guards";
 import { listFeedback } from "@/lib/services/feedback";
 import { approveTestimonialAction, withdrawTestimonialAction } from "./actions";
+import { Pager } from "@/components/admin/pager";
+import { pageOf, pageRequest } from "@/domain/shared/pagination";
+import { param } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Feedback" };
 
@@ -16,9 +19,10 @@ const consent = (at: Date | null) => (at ? <Badge tone="success">Yes</Badge> : <
  * traveller agreed to be quoted and someone here approves it. The GP answer
  * is for us only and never goes on the site.
  */
-export default async function FeedbackPage() {
+export default async function FeedbackPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireUserPage("/admin/feedback");
-  const rows = await listFeedback();
+  const paging = pageRequest(param(await searchParams, "page"));
+  const { rows, page, hasNext } = pageOf(await listFeedback(paging), paging);
 
   return (
     <div className="space-y-6">
@@ -98,6 +102,7 @@ export default async function FeedbackPage() {
           </Card>
         ))
       )}
+      <Pager path="/admin/feedback" page={page} hasNext={hasNext} />
     </div>
   );
 }
