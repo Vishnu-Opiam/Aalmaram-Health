@@ -1,5 +1,6 @@
 import { LANDING } from "@/content/site/landing";
 import { Pic } from "./img";
+import { Depth, Scene } from "./scene";
 import { BookButton, Chapter, Lines, MoreLink, RealFace } from "./parts";
 
 /**
@@ -51,15 +52,23 @@ export function TheWeek() {
 }
 
 /** K8 · After dark, 19:30: the lamp, then Kathakali, Kalaripayattu and Mohiniyattam, a mural curtain between. */
+/** The lamp-lit stage behind each art form: the room far, the lamp near. Mirrored so the lamp stands on the right. */
+function Stage() {
+  return (
+    <Scene className="k8-scene" focusX={1}>
+      <Depth id="18-L0" d={0.05} />
+      <Depth id="18-L1" d={0.28} className="k8-lampl" />
+    </Scene>
+  );
+}
+
 export function ArtForms() {
   const c = LANDING.artForms;
   const [kathakali, kalari, mohini] = c.forms;
   return (
     <Chapter id="art-forms" className="k8" tone="night" time={c.time} enter="dark" labelledBy="art-forms-title">
       <div className="k8-beat k8-lamp">
-        <div className="layer k8-plate">
-          <Pic id="18" portrait="18m" className="cover" />
-        </div>
+        <Stage />
         <div className="layer k8-glow" aria-hidden="true" />
         <div className="k8-copy l-copy l-on-dark" data-reveal>
           <Lines id="art-forms-title" lines={c.title} className="l-display-l" />
@@ -67,9 +76,7 @@ export function ArtForms() {
       </div>
 
       <div className="k8-beat k8-kathakali">
-        <div className="layer k8-plate">
-          <Pic id="18" portrait="18m" className="cover" />
-        </div>
+        <Stage />
         <div className="layer k8-glow" aria-hidden="true" />
         <div className="k8-performer k8-p-kathakali">
           <Pic id="19" sizes="(max-width: 767px) 90vw, 42vw" className="fill" />
@@ -97,9 +104,7 @@ export function ArtForms() {
       </div>
 
       <div className="k8-beat k8-mohini">
-        <div className="layer k8-plate">
-          <Pic id="18" portrait="18m" className="cover" />
-        </div>
+        <Stage />
         <div className="layer k8-glow" aria-hidden="true" />
         <div className="k8-performer k8-p-mohini">
           <div className="k8-sway">
@@ -128,14 +133,18 @@ export function Lamplight() {
   const c = LANDING.lamplight;
   return (
     <Chapter id="lamplight" className="k11" tone="night" time={c.time} enter="under" labelledBy="lamplight-title">
-      <div className="layer k11-plate">
-        <Pic id="22" portrait="22m" className="cover" />
-      </div>
+      <Scene className="k11-scene" focusX={0.85}>
+        <Depth id="22-L0" d={0.05} />
+        {/* The lamp stands on the platform, so it keeps the platform's depth; it is its own layer only to flicker. */}
+        <Depth id="22-L2" d={0.05} className="k11-lamp" />
+        <Depth id="22-L1" d={0.3}>
+          <div className="k11-bird" data-guide>
+            <Pic id="04c-night" sizes="(max-width: 767px) 20vw, 9vw" className="fill" />
+          </div>
+        </Depth>
+      </Scene>
       <div className="layer k11-glow" aria-hidden="true" />
       <div className="layer k11-scrim" aria-hidden="true" />
-      <div className="k11-bird" data-guide aria-hidden="true">
-        <Pic id="04c-night" sizes="(max-width: 767px) 20vw, 9vw" className="fill" />
-      </div>
       <div className="k11-text l-copy l-on-dark" data-reveal>
         <Lines id="lamplight-title" lines={c.title} className="l-display-xl" />
         <p className="l-lead">{c.lead}</p>

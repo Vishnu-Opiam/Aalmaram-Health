@@ -270,23 +270,11 @@
 
 /* Things that only exist in motion: flights, curtains, the crossing overlays. */
 /* Zero specificity, so the motion tiers can switch them on with a single class. */
-:where(.guide-1, .k3-flight, .k5-glide, .k7-bird, .k8-curtain, .k8-p-leap, .mist-out, .night-in, .k5-shade, .k4-warm, .k1-dawn) {
+:where(.k1-flight, .k3-flight, .k7-flight, .k5-glide, .k7-bird, .k8-curtain, .k8-p-leap, .mist-out, .night-in, .k5-shade, .k4-warm, .k1-dawn) {
   display: none;
 }
 
 /* K1 · hills */
-.k1-mist {
-  top: 30%;
-  left: -20%;
-  width: 140%;
-  aspect-ratio: 3 / 1;
-  opacity: 0.8;
-  pointer-events: none;
-}
-.k1-mist-drift {
-  width: 100%;
-  height: 100%;
-}
 .k1-dawn {
   background: linear-gradient(rgb(255 238 210 / 0.75), rgb(255 230 190 / 0.35));
   opacity: 0;
@@ -296,7 +284,9 @@
     radial-gradient(ellipse 62% 72% at 16% 30%, rgb(247 241 231 / 0.66), rgb(247 241 231 / 0.2) 55%, transparent 75%),
     linear-gradient(transparent 58%, rgb(18 22 14 / 0.6));
 }
-.k1-tea {
+.landing .px.k1-tea {
+  inset: auto;
+  scale: none;
   right: -5vw;
   bottom: -7svh;
   width: 54vw;
@@ -329,18 +319,14 @@
   color: var(--night-ink);
   text-shadow: 0 1px 16px rgb(0 0 0 / 0.5);
 }
-.guide-1 {
+.k1-flight {
   left: 0;
   top: 0;
-  width: 22vw;
-  aspect-ratio: 1741 / 857;
-  opacity: 0;
+  width: clamp(130px, 19cqw, 330px);
+  transform-origin: 0 0;
 }
 
 /* K2 · falls */
-.landing .k2-plate {
-  bottom: -12%;
-}
 .k2-spray {
   left: 26%;
   bottom: -4%;
@@ -371,26 +357,42 @@
 }
 
 /* K3 · backwaters */
-.k3-boat {
-  left: 15%;
-  top: 56.5%;
-  width: 12vw;
-  aspect-ratio: 2070 / 494;
-}
 .k3-scrim {
   background: radial-gradient(ellipse 50% 46% at 74% 26%, rgb(247 241 231 / 0.78), rgb(247 241 231 / 0.35) 55%, transparent 76%);
 }
-.k3-bird {
-  right: 2vw;
-  bottom: -3svh;
-  height: 56svh;
-  aspect-ratio: 955 / 1262;
+/* Scene coordinates are percent of the painting. The waterline of the open water is at 66%. */
+.k3-boat {
+  left: 56%;
+  bottom: 34%;
+  width: 17%;
+  aspect-ratio: 1246 / 280;
+}
+.k3-boat-mirror {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  scale: 1 -1;
+  opacity: 0.32;
+  filter: blur(1.5px);
+  mask-image: linear-gradient(transparent 35%, #000);
+}
+/* The stake top is at (81%, 58%); the kingfisher's feet are placed on it. */
+.k3-stake {
+  right: 11%;
+  bottom: -10%;
+  height: 52%;
+  aspect-ratio: 588 / 1426;
+}
+.k3-perch {
+  left: 74.3%;
+  top: 45.6%;
+  width: 13%;
+  aspect-ratio: 940 / 1024;
 }
 .k3-flight {
-  right: 6vw;
-  bottom: 26svh;
-  width: 22vw;
-  aspect-ratio: 1256 / 1001;
+  left: 73%;
+  top: 44%;
+  width: 12%;
 }
 .k3-text {
   left: 55vw;
@@ -398,21 +400,66 @@
   width: min(32rem, 38vw);
 }
 
-/* K4 · old port */
-.k4-sea {
+/* ---------- Depth-layer scenes (10-layer-plan.md) ---------- */
+
+/* Scenes measure themselves against their stage, so the stage is a size container. */
+.landing .ch-stage:has(> .scene) {
+  container-type: size;
+}
+/* A 3:2 box covering the stage the way the painting would; focus picks the part kept on narrow screens. */
+.landing .scene {
+  position: absolute;
   left: 0;
-  right: 0;
   top: 0;
-  height: 69.5%;
+  width: max(100cqw, 150cqh);
+  aspect-ratio: 3 / 2;
+  translate: calc(var(--fx, 0.5) * (100cqw - 100%)) calc(var(--fy, 0.5) * (100cqh - 100%));
+  container-type: size;
+}
+.landing .scene > *,
+.landing .px > * {
+  position: absolute;
+}
+/* Each depth is a full painting-sized layer, a little larger the nearer it is so parallax never shows an edge. */
+.landing .px {
+  position: absolute;
+  inset: 0;
+  scale: calc(1.02 + var(--d) * 0.2);
+}
+.landing .px > picture {
+  position: static;
+}
+.landing .px > picture > .l-img {
+  position: absolute;
+  inset: 0;
+}
+.landing .sprite {
+  position: relative;
+  overflow: hidden;
+}
+.landing .sprite-strip {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% * var(--frames));
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+.k1-mist .l-img {
+  scale: 1.12;
+}
+
+/* K4 · old port */
+/* The horizon of the port painting is at 68.5%; ships ride on it. */
+.landing .px.k4-sea {
+  bottom: 31.5%;
   pointer-events: none;
 }
 .k4-ship {
-  position: absolute;
   left: 0;
   bottom: 0;
-  width: 10.5vw;
+  width: 9%;
   aspect-ratio: 16 / 9;
-  translate: 70vw 0;
+  translate: 70cqw 0;
   opacity: 0;
 }
 .k4-ship:first-child {
@@ -420,6 +467,10 @@
 }
 .k4-warm {
   background: rgb(255 214 160 / 0.3);
+}
+/* Sky haze behind the title, where a net pole crosses. */
+.k4-haze {
+  background: radial-gradient(ellipse 30% 24% at 68% 22%, rgb(250 226 204 / 0.82), rgb(250 226 204 / 0.4) 55%, transparent 80%);
 }
 .k4-text {
   left: 54vw;
@@ -449,37 +500,23 @@
 .k5-scrim {
   background: radial-gradient(ellipse 48% 46% at 50% 24%, rgb(22 17 12 / 0.66), rgb(22 17 12 / 0.25) 60%, transparent 80%);
 }
-.k5-roots {
-  top: -6svh;
-  height: 116svh;
-  aspect-ratio: 1 / 3;
-  overflow: clip;
-}
-.k5-roots .l-img,
 .k6-roots .l-img {
   width: 200%;
 }
-.k5-roots-l {
-  left: -3vw;
-}
-.k5-roots-r {
-  right: -3vw;
-}
-.k5-roots-r .l-img,
 .k6-roots-r .l-img {
   margin-left: -100%;
 }
-.k5-glide {
-  left: 0;
-  top: 0;
-  width: 20vw;
-  aspect-ratio: 1741 / 857;
+/* The right-hand limb of the banyan runs level at 27% of the painting; the guide's feet land on it. */
+.k5-glide,
+.k5-land {
+  left: 76.5%;
+  top: 16.5%;
+  width: 9%;
 }
-.k5-perch {
-  right: 19vw;
-  top: 6svh;
-  height: 28svh;
-  aspect-ratio: 996 / 1502;
+/* Still pages show the guide already perched: the last landing frame. */
+.landing .k5-land .sprite-strip {
+  translate: calc(-100% + 100% / var(--frames)) 0;
+  animation: none;
 }
 .k5-shade {
   background: rgb(26 40 22 / 0.5);
@@ -561,11 +598,11 @@
   background: linear-gradient(rgb(46 30 64 / 0.6), transparent 62%);
   opacity: 0;
 }
-.k7-bird {
+/* The sun sits on the horizon at (77%, 49%) of the painting. */
+.k7-flight {
   left: 0;
   top: 41%;
-  width: 4.5vw;
-  aspect-ratio: 1741 / 857;
+  width: 5.5%;
 }
 .k7-text {
   left: 27vw;
@@ -589,11 +626,11 @@
 .k8-beat > :not(.layer) {
   position: absolute;
 }
-.k8-plate .l-img {
-  scale: -1 1;
-}
 .k8-kalari .k8-plate .l-img {
   scale: 1;
+}
+.landing .k8-scene {
+  scale: -1 1;
 }
 .k8-glow {
   background: radial-gradient(circle at 85% 44%, rgb(231 182 107 / 0.32), transparent 34%);
@@ -653,9 +690,9 @@
   background: linear-gradient(90deg, rgb(10 8 6 / 0.6), rgb(10 8 6 / 0.2) 50%, transparent 65%);
 }
 .k11-bird {
-  right: 7vw;
-  top: 9svh;
-  height: 24svh;
+  right: 7%;
+  top: 8.4%;
+  height: 22.5%;
   aspect-ratio: 996 / 1502;
 }
 .k11-text {
@@ -1179,9 +1216,14 @@ html:has(.landing) footer > :first-child {
   html[data-js] .k1-trust {
     animation-delay: 1300ms;
   }
-  html[data-js]:not([data-lite]) .guide-1 {
+  /* The guide sweeps past and leads the eye into the hills, once (M-GUIDE-1). */
+  html[data-js]:not([data-lite]) .k1-flight {
     display: block;
-    animation: l-guide-1 5200ms var(--ease-film) 2400ms both;
+    animation: l-hornbill-1 6800ms cubic-bezier(0.25, 0.1, 0.35, 1) 900ms both;
+  }
+  /* Wings beat whenever a bird is on screen; reduced motion keeps the first frame. */
+  .landing .sprite-strip {
+    animation: l-flap var(--beat, 0.8s) steps(var(--frames)) infinite;
   }
 
   /* The guide settles in the lamplight (M-GUIDE-7). */
@@ -1193,18 +1235,22 @@ html:has(.landing) footer > :first-child {
   }
 
   /* Ambient loops, only while their chapter is on screen. */
-  .k1-mist-drift,
+  .k1-mist .l-img,
+  .k3-boat,
   .k2-spray,
   .k8-glow,
   .k11-glow,
   .k8-sway {
     animation-play-state: paused;
   }
-  .ch[data-live] :is(.k1-mist-drift, .k2-spray, .k8-glow, .k11-glow, .k8-sway) {
+  .ch[data-live] :is(.k1-mist .l-img, .k3-boat, .k8-glow, .k11-glow, .k8-sway, .k8-lampl .l-img, .k11-lamp .l-img) {
     animation-play-state: running;
   }
-  .k1-mist-drift {
-    animation: l-drift 26s ease-in-out infinite alternate paused;
+  .k1-mist .l-img {
+    animation: l-drift 28s ease-in-out infinite alternate paused;
+  }
+  .k3-boat {
+    animation: l-bob 5s ease-in-out infinite alternate paused;
   }
   .k2-spray {
     animation: l-spray 3.2s ease-in-out infinite alternate paused;
@@ -1212,6 +1258,10 @@ html:has(.landing) footer > :first-child {
   .k8-glow,
   .k11-glow {
     animation: l-lamp 2.8s ease-in-out infinite paused;
+  }
+  .k8-lampl .l-img,
+  .k11-lamp .l-img {
+    animation: l-flame 2.3s ease-in-out infinite alternate paused;
   }
   .k8-sway {
     animation: l-sway 6s ease-in-out infinite alternate paused;
@@ -1242,6 +1292,53 @@ html:has(.landing) footer > :first-child {
   to {
     opacity: 1;
     translate: 0 0;
+  }
+}
+@keyframes l-frames {
+  to {
+    translate: calc(-100% + 100% / var(--frames)) 0;
+  }
+}
+@keyframes l-flame {
+  from {
+    filter: brightness(0.94);
+  }
+  to {
+    filter: brightness(1.12) saturate(1.08);
+  }
+}
+@keyframes l-flap {
+  to {
+    translate: -100% 0;
+  }
+}
+/* Transform, not translate: translate carries the boat's scroll glide. */
+@keyframes l-bob {
+  from {
+    transform: translateY(0) rotate(-0.6deg);
+  }
+  to {
+    transform: translateY(3%) rotate(0.5deg);
+  }
+}
+/* The guide sweeps in close from the right and glides away over the hills into the mist: it leads you in. */
+@keyframes l-hornbill-1 {
+  0% {
+    opacity: 1;
+    transform: translate(101cqw, 10cqh) scale(1.15) rotate(5deg);
+  }
+  32% {
+    transform: translate(76cqw, 20cqh) scale(0.72) rotate(3deg);
+  }
+  66% {
+    transform: translate(63cqw, 33cqh) scale(0.36) rotate(1deg);
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(57cqw, 42cqh) scale(0.13);
   }
 }
 @keyframes l-guide-1 {
@@ -1385,7 +1482,8 @@ html:has(.landing) footer > :first-child {
       animation: l-mist-clear linear both;
       animation-timeline: --ch;
       animation-range: entry 50% contain 35svh;
-      mask-image: linear-gradient(transparent, #000 30%);
+      /* The top third of the mask is clear, so the mist is fully gone once it has risen. */
+      mask-image: linear-gradient(transparent 34%, #000 56%);
       mask-size: 100% 300%;
       mask-repeat: no-repeat;
     }
@@ -1423,24 +1521,35 @@ html:has(.landing) footer > :first-child {
     .k1 {
       --solo: 70svh;
     }
-    .k1-plate,
-    .k3-plate,
-    .k4-plate,
-    .k7-plate,
-    .k11-plate {
-      animation: l-push linear both;
-      animation-timeline: --ch;
-      animation-range: entry 0% contain 100%;
+    /* K11: the camera lowers to the lamp as the evening closes. */
+    .k11 {
+      --px-y0: -8cqh;
+      --px-y1: 8cqh;
     }
-    .k1-mist {
-      animation: l-thin linear both;
+    /* Depth parallax: each layer travels its depth times the camera move of its chapter. */
+    .landing .px {
+      animation: l-depth linear both;
       animation-timeline: --ch;
-      animation-range: contain 0% contain 100%;
+      animation-range: var(--px-range, cover 0% cover 100%);
     }
-    .k1-tea {
-      animation: l-pass-down linear both;
-      animation-timeline: --ch;
-      animation-range: contain 0% contain 100%;
+    /* K4: the camera walks along the shore while the ships pass. */
+    .k4 {
+      --px-range: contain 0% contain 100%;
+      --px-x0: 8cqw;
+      --px-x1: -8cqw;
+      --px-y0: 0cqh;
+      --px-y1: 0cqh;
+    }
+    /* K7: the camera settles toward the sea as the sun goes. */
+    .k7 {
+      --px-y0: -6cqh;
+      --px-y1: 10cqh;
+    }
+    /* K1: the camera rises with the hornbill; the tea falls away below, the ridges hardly move. */
+    .k1 {
+      --px-range: contain 0% contain 100%;
+      --px-y0: 0cqh;
+      --px-y1: 36cqh;
     }
     .k1-text,
     .k1-trust {
@@ -1464,10 +1573,11 @@ html:has(.landing) footer > :first-child {
     .k2 {
       --solo: 70svh;
     }
-    .k2-plate {
-      animation: l-descend linear both;
-      animation-timeline: --ch;
-      animation-range: entry 0% contain 100%;
+    /* K2: the camera sinks down the falls into the spray; the near rocks rise fastest. */
+    .k2 {
+      --px-range: entry 0% contain 100%;
+      --px-y0: 14cqh;
+      --px-y1: -10cqh;
     }
     .k2-vines {
       animation: l-vines linear both;
@@ -1479,21 +1589,35 @@ html:has(.landing) footer > :first-child {
     .k3 {
       --solo: 90svh;
     }
-    .k3-boat {
-      animation: l-boat linear both;
-      animation-timeline: --ch;
-      animation-range: entry 50% contain 100%;
+    /* K3: the camera drifts upstream along the bank; the boat glides the other way. */
+    .k3 {
+      --px-x0: 9cqw;
+      --px-x1: -9cqw;
     }
-    .k3-bird {
+    .k3-water > .k3-boat {
+      translate: var(--glide, 0);
+    }
+    .k3-water {
+      animation:
+        l-depth linear both,
+        l-boat-glide linear both;
+      animation-timeline: --ch, --ch;
+      animation-range:
+        cover 0% cover 100%,
+        cover 0% cover 100%;
+    }
+    .k3-perch {
       animation: l-perch-off linear both;
       animation-timeline: --ch;
-      animation-range: contain calc(var(--S) * 0.5) contain calc(var(--S) * 0.52);
+      animation-range: contain calc(var(--S) * 0.42) contain calc(var(--S) * 0.425);
     }
+    /* Hidden until take-off: no backwards fill, the perched bird is the one we see. */
     .k3-flight {
       display: block;
-      animation: l-kingfisher linear both;
+      opacity: 0;
+      animation: l-kingfisher linear forwards;
       animation-timeline: --ch;
-      animation-range: contain calc(var(--S) * 0.5) contain calc(var(--S) * 0.95);
+      animation-range: contain calc(var(--S) * 0.42) contain calc(var(--S) * 0.95);
     }
 
     /* K4: five ships of the eras cross the horizon, one per step, each named as it passes (M-K4-1). */
@@ -1532,10 +1656,10 @@ html:has(.landing) footer > :first-child {
     .k5 {
       --solo: 90svh;
     }
-    .k5-plate {
-      transform-origin: 50% 62%;
-      animation: l-push-deep linear both;
-      animation-timeline: --ch;
+    /* Walking in under the tree: near layers grow faster than far ones. */
+    .k5 .px {
+      transform-origin: 50% 45%;
+      animation-name: l-dolly;
       animation-range: entry 0% contain 100%;
     }
     .k5-shade {
@@ -1544,26 +1668,21 @@ html:has(.landing) footer > :first-child {
       animation-timeline: --ch;
       animation-range: entry 45% contain 15svh;
     }
-    .k5-roots-l {
-      animation: l-part-l linear both;
-      animation-timeline: --ch;
-      animation-range: entry 30% contain 100%;
-    }
-    .k5-roots-r {
-      animation: l-part-r linear both;
-      animation-timeline: --ch;
-      animation-range: entry 30% contain 100%;
-    }
     html:not([data-lite]) .k5-glide {
       display: block;
-      animation: l-glide-in linear both;
+      animation: l-glide-under linear both;
       animation-timeline: --ch;
-      animation-range: entry 85% contain calc(var(--S) * 0.42);
+      animation-range: entry 80% contain calc(var(--S) * 0.4);
     }
-    html:not([data-lite]) .k5-perch {
-      animation: l-land linear both;
+    html:not([data-lite]) .k5-land {
+      animation: l-appear linear both;
       animation-timeline: --ch;
-      animation-range: contain calc(var(--S) * 0.4) contain calc(var(--S) * 0.5);
+      animation-range: contain calc(var(--S) * 0.4) contain calc(var(--S) * 0.401);
+    }
+    html:not([data-lite]) .landing .k5-land .sprite-strip {
+      animation: l-frames steps(var(--frames), jump-none) both;
+      animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * 0.4) contain calc(var(--S) * 0.56);
     }
 
     /* K7: the sunset deepens; the hornbill crosses the sun (M-K7-1, M-GUIDE-6). */
@@ -1575,7 +1694,7 @@ html:has(.landing) footer > :first-child {
       animation-timeline: --ch;
       animation-range: contain 0% contain 100%;
     }
-    .k7-bird {
+    .k7-flight {
       display: block;
       animation: l-sun-cross linear both;
       animation-timeline: --ch;
@@ -1663,10 +1782,9 @@ html:has(.landing) footer > :first-child {
       animation-range: contain calc(var(--S) * 0.645) contain calc(var(--S) * 0.76);
     }
 
-    /* K11: the last push in, under the lamp (M-K11-1). */
+    /* K11: the last push in, under the lamp (M-K11-1). Its extra screen is the paper lifting off it, not a cover. */
     .landing .k11 {
       --solo: 70svh;
-      --cover: 0svh;
     }
 
     /* K6 pins only where there is room for the window and the words side by side. */
@@ -1794,6 +1912,28 @@ html:has(.landing) footer > :first-child {
   }
 }
 
+@keyframes l-depth {
+  from {
+    translate: calc(var(--d) * var(--px-x0, 0cqw)) calc(var(--d) * var(--px-y0, 12cqh));
+  }
+  to {
+    translate: calc(var(--d) * var(--px-x1, 0cqw)) calc(var(--d) * var(--px-y1, -12cqh));
+  }
+}
+/* A registered property, so the boat's glide can animate on the same layer as its parallax. */
+@property --glide {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@keyframes l-boat-glide {
+  from {
+    --glide: 6cqw;
+  }
+  to {
+    --glide: -14cqw;
+  }
+}
 @keyframes l-hold {
   from {
     translate: 0 -100%;
@@ -1898,23 +2038,25 @@ html:has(.landing) footer > :first-child {
     opacity: 0;
   }
 }
+/* Off the stake, a dip toward the water, then low and fast upstream, away from us. */
 @keyframes l-kingfisher {
   0% {
-    opacity: 0;
+    opacity: 1;
     transform: translate(0, 0) scale(1);
   }
-  4% {
-    opacity: 1;
+  22% {
+    transform: translate(-12cqw, 4cqh) scale(0.95);
   }
   100% {
     opacity: 1;
-    transform: translate(-75vw, -70svh) scale(0.55);
+    transform: translate(-66cqw, -8cqh) scale(0.6);
   }
 }
+
 @keyframes l-ship {
   0% {
     opacity: 0;
-    transform: translateX(94vw);
+    transform: translateX(var(--ship-from, 94cqw));
   }
   16% {
     opacity: 0.9;
@@ -1924,7 +2066,7 @@ html:has(.landing) footer > :first-child {
   }
   100% {
     opacity: 0;
-    transform: translateX(50vw);
+    transform: translateX(var(--ship-to, 50cqw));
   }
 }
 @keyframes l-caption {
@@ -1964,6 +2106,40 @@ html:has(.landing) footer > :first-child {
     transform: translateX(60%);
   }
 }
+@keyframes l-dolly {
+  from {
+    scale: calc(1.02 + var(--d) * 0.2);
+  }
+  to {
+    scale: calc(1.03 + var(--d) * 0.36);
+  }
+}
+/* From high on the right, down under the canopy, onto the limb; it ends exactly where the landing begins. */
+@keyframes l-glide-under {
+  0% {
+    opacity: 1;
+    transform: translate(34cqw, -30cqh) scale(0.6);
+  }
+  60% {
+    transform: translate(6cqw, -3cqh) scale(0.92);
+  }
+  99.5% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) scale(1);
+  }
+}
+@keyframes l-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 @keyframes l-glide-in {
   0% {
     opacity: 0;
@@ -2001,10 +2177,10 @@ html:has(.landing) footer > :first-child {
 }
 @keyframes l-sun-cross {
   from {
-    transform: translate(104vw, 0);
+    transform: translate(102cqw, 2cqh);
   }
   to {
-    transform: translate(64vw, -4svh);
+    transform: translate(52cqw, -5cqh);
   }
 }
 @keyframes l-emerge {
@@ -2122,7 +2298,7 @@ html:has(.landing) footer > :first-child {
       linear-gradient(rgb(247 241 231 / 0.72), rgb(247 241 231 / 0.35) 45%, transparent 62%),
       linear-gradient(transparent 70%, rgb(18 22 14 / 0.7));
   }
-  .k1-tea {
+  .landing .px.k1-tea {
     width: 96vw;
     right: -18vw;
     bottom: -4svh;
@@ -2130,9 +2306,6 @@ html:has(.landing) footer > :first-child {
   .k1-trust {
     bottom: 2.5svh;
     font-size: 14px;
-  }
-  .guide-1 {
-    width: 42vw;
   }
 
   .k2-text {
@@ -2154,30 +2327,21 @@ html:has(.landing) footer > :first-child {
   .k3-scrim {
     background: linear-gradient(rgb(247 241 231 / 0.6), transparent 48%);
   }
-  .k3-boat {
+
+  .k4-haze {
     display: none;
   }
-  .k3-bird {
-    height: 34svh;
-    right: -2vw;
-  }
-  .k3-flight {
-    width: 40vw;
-    bottom: 16svh;
-  }
-
-  .k4-sea {
-    height: 43%;
+  /* Ships cross the part of the sea a phone shows. */
+  .k4 {
+    --ship-from: 48cqw;
+    --ship-to: 14cqw;
   }
   /* The nets are busy behind the words on a phone: wash the lower frame toward the evening sea. */
-  .k4-plate::after {
+  .k4-scene::after {
     content: "";
     position: absolute;
     inset: 0;
     background: linear-gradient(transparent 42%, rgb(243 238 228 / 0.78) 58%, rgb(243 238 228 / 0.82));
-  }
-  .k4-ship {
-    width: 32vw;
   }
   .k4-text {
     top: 50svh;
@@ -2200,32 +2364,9 @@ html:has(.landing) footer > :first-child {
   .k5-scrim {
     background: linear-gradient(rgb(22 17 12 / 0.7), rgb(22 17 12 / 0.3) 50%, transparent 70%);
   }
-  .k5-roots {
-    height: 100svh;
-    top: 0;
-  }
-  .k5-roots-l {
-    left: -12vw;
-  }
-  .k5-roots-r {
-    right: -12vw;
-  }
-  .k5-perch {
-    right: 8vw;
-    top: auto;
-    bottom: 26svh;
-    height: 20svh;
-  }
 
-  .k7-plate .l-img {
-    object-position: 80% 50%;
-  }
   .k7-text {
     top: 96px;
-  }
-  .k7-bird {
-    top: 46%;
-    width: 9vw;
   }
 
   .k8-copy {
@@ -2271,12 +2412,6 @@ html:has(.landing) footer > :first-child {
   }
   .k11-scrim {
     background: linear-gradient(rgb(10 8 6 / 0.7), rgb(10 8 6 / 0.25) 50%, transparent 70%);
-  }
-  .k11-bird {
-    right: 4vw;
-    top: auto;
-    bottom: 30svh;
-    height: 16svh;
   }
   .k11-glow {
     background: radial-gradient(circle at 74% 66%, rgb(231 182 107 / 0.3), transparent 36%);

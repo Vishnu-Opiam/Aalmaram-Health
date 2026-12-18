@@ -12,6 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
+import { isGreenScreen, keyGreen } from "./landing-key.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const OUT = path.join(ROOT, "public/landing");
@@ -27,57 +28,60 @@ const MANIFEST = path.join(ROOT, "src/components/site/landing/images.json");
  * extract: a region of the master to keep. haze: far-off softening for ships on the horizon. night: darker, warmer grade.
  */
 const ASSETS = {
+  // Depth layers made from the paintings (10-layer-plan.md). "layers/…" lives next to the delivered folder.
+  "01-L0": { file: "layers/01-L0", widths: [828, 1200, 1536] },
+  "01-L2": { file: "layers/01-L2", widths: [828, 1536], blur: 1.5 },
+  "01-L3": { file: "layers/01-L3", widths: [828, 1200, 1536] },
+  "08-L0": { file: "layers/08-L0", widths: [828, 1200, 1536] },
+  "08-L2": { file: "layers/08-L2", widths: [828, 1200, 1536] },
+  // Cut at the waterline: the page draws its reflection, so it always matches the water.
+  "08-boat": { file: "layers/08-boat", widths: [360, 720], extract: { left: 0, top: 0, width: 1536, height: 612 }, trim: true, haze: 0.15 },
+  "08-post": { file: "layers/08-post", widths: [300, 588], trim: true },
+  "09-sit": { file: "layers/09-sit", widths: [240, 480], trim: true },
+  "10-L0": { file: "layers/10-L0", widths: [828, 1200, 1536] },
+  "10-L2": { file: "layers/10-L2", widths: [828, 1200, 1536], warm: true },
+  "10-L3": { file: "layers/10-L3", widths: [828, 1200, 1536] },
+  "17-L0": { file: "layers/17-L0", widths: [828, 1200, 1536] },
+  "17-L2": { file: "layers/17-L2", widths: [828, 1200, 1536] },
+  "06-L0": { file: "layers/06-L0", widths: [828, 1200, 1535] },
+  "06-L2": { file: "layers/06-L2", widths: [828, 1200, 1536] },
+  "18-L0": { file: "layers/18-L0", widths: [828, 1200, 1536] },
+  "18-L1": { file: "layers/18-L1", widths: [828, 1200, 1536], warm: "flame" },
+  "22-L0": { file: "layers/22-L0", widths: [828, 1200, 1536] },
+  "22-L1": { file: "layers/22-L1", widths: [828, 1200, 1536] },
+  "22-L2": { file: "layers/22-L2", widths: [828, 1200, 1536], warm: "flame" },
+  "12-L0": { file: "layers/12-L0", widths: [828, 1200, 1535] },
+  "12-L1": { file: "layers/12-L1", widths: [828, 1200, 1536] },
+  "12-L3": { file: "layers/12-L3", widths: [828, 1200, 1536] },
   // K1 hills
-  "01": { file: "Munnar Tea Hills at Sunrise", widths: [828, 1200, 1536] },
-  "01m": { file: "Sunrise Tea Hills and Mist", widths: [640, 1024] },
   "02": { file: "Luminous Painted Cloud Bank", widths: [1080, 2172], luma: "light", blur: 3 },
   "03": { file: "Painted Tea Bush and Silver Oak Branch", widths: [828, 1452], blur: 6, trim: true },
-  "04a": { file: "Great Hornbill in Flight", widths: [480, 900], trim: true, mirror: true },
-  "04c": { file: "Realistic Great Hornbill on a Branch", widths: [420, 760], trim: true },
   "04c-night": { file: "Realistic Great Hornbill on a Branch", widths: [420, 760], trim: true, night: true },
   // K2 falls
-  "06": { file: "Golden Forest Waterfall in Mist", widths: [828, 1200, 1536] },
-  "06m": { file: "Sunlit Forest Waterfall and River", widths: [640, 1024] },
   "07": { file: "Pepper Vine and Cardamom Foliage", widths: [640, 1024], blur: 5, trim: true },
   // K3 backwaters
-  "08": { file: "Misty Tropical Backwater at Dawn", widths: [828, 1200, 1536] },
-  "08m": { file: "Tropical Palms at Morning", widths: [640, 1024] },
-  "08b": { file: "Kerala Woven Canopy Boat", widths: [360, 720], trim: true, haze: 0.25 },
-  "09a": { file: "White-Throated Kingfisher on Weathered Post", widths: [360, 720], trim: true, blur: 1.2 },
-  "09b": { file: "White-Throated Kingfisher Taking Flight", widths: [360, 720], trim: true },
   // K4 old port
-  "10": { file: "Golden-Hour Fishing Nets by the Sea", widths: [828, 1200, 1536] },
-  "10m": { file: "Golden Chinese Fishing Nets at Dusk", widths: [640, 1024] },
   "11a": { file: "Ancient Roman Merchant Sailing Ship", widths: [360, 640], trim: true, haze: 0.35 },
   "11b": { file: "Weathered Dhow Sailboat Illustration", widths: [360, 640], trim: true, haze: 0.35 },
   "11c": { file: "Traditional Chinese Junk Ship", widths: [360, 640], trim: true, haze: 0.35 },
   "11d": { file: "Historic Wooden Galleon Under Full Sail", widths: [360, 640], trim: true, haze: 0.35 },
   "11e": { file: "Gilded Three-Masted Galleon Profile", widths: [360, 640], trim: true, haze: 0.35 },
   // K5a banyan
-  "12": { file: "Sunlit Banyan Courtyard with Ringed Bench", widths: [828, 1200, 1536] },
-  "12m": { file: "Ancient Banyan in Warm Afternoon Light", widths: [640, 1024] },
   "13": { file: "Banyan Root and Leaf Arch.png", widths: [640, 1024], blur: 2.5 },
   // K6 the week
   "14": { file: "Golden Path Through Tea Hills", widths: [640, 1024] },
   "15": { file: "Golden Beach with Weathered Fishing Boats", widths: [640, 1024] },
   "16": { file: "Sunlit Kerala Courtyard Lotus Pond", widths: [640, 1024] },
   "10p": { file: "Golden Chinese Fishing Nets at Dusk", widths: [640, 1024] },
-  "08p": { file: "Tropical Palms at Morning", widths: [640, 1024] },
   // K7 coast
-  "17": { file: "Golden Coastal Cliffs at Sunset", widths: [828, 1200, 1536] },
   // K8 art forms
-  "18": { file: "Lamplit Traditional Stage at Night", widths: [828, 1200, 1672] },
-  "18m": { file: "Kerala Pavilion by Lamplight", widths: [640, 1024] },
   "19": { file: "Ornate Kathakali Performer in Costume", widths: [560, 1000], trim: true },
   "20p": { file: "Lamps in the Empty Training Hall", widths: [828, 1254] },
   "20a": { file: "Warrior in Dynamic Martial Stance", widths: [560, 1000], trim: true },
   "20b": { file: "Flying Martial Artist in Midair", widths: [560, 1000], trim: true },
   "21": { file: "Graceful Mohiniyattam Dancer", widths: [480, 900], trim: true },
   "23": { file: "Kerala Mural Hornbills Among Banyan Roots", widths: [1080, 1774] },
-  "25": { file: "Painterly Golden Teardrop Flame", widths: [160, 320], trim: true },
   // K11 night banyan
-  "22": { file: "Banyan Courtyard Under Lamplight", widths: [828, 1200, 1536] },
-  "22m": { file: "Nilavilakku Beneath the Banyan Tree-1", widths: [640, 1024] },
   // Shared
   // Only the band where the leaves are, so the fringe keeps the painting's proportions.
   "24": { file: "Black Leaf Canopy Border", widths: [1600], luma: "mask", extract: { left: 0, top: 230, width: 2172, height: 244 } },
@@ -120,14 +124,18 @@ async function fromLuma(img, mode) {
 let total = 0;
 for (const [id, a] of Object.entries(ASSETS)) {
   if (only.length && !only.includes(id)) continue;
-  const file = files.find((f) => f.startsWith(a.file) || f === a.file);
-  if (!file) {
+  const file = a.file.startsWith("layers/")
+    ? path.join("..", `${a.file}.png`)
+    : files.find((f) => f.startsWith(a.file) || f === a.file);
+  if (!file || !fs.existsSync(path.join(src, file))) {
     console.warn(`skip ${id}: no file starting "${a.file}"`);
     continue;
   }
   let img = sharp(path.join(src, file));
+  const green = await isGreenScreen(path.join(src, file));
+  if (green) img = sharp(await (await keyGreen(path.join(src, file), { warm: a.warm })).png().toBuffer());
   const meta = await img.metadata();
-  const alpha = Boolean(a.trim || a.luma || meta.hasAlpha);
+  const alpha = Boolean(a.trim || a.luma || meta.hasAlpha || green);
 
   if (a.extract) img = sharp(await img.extract(a.extract).png().toBuffer());
   if (a.luma) img = await fromLuma(img, a.luma);
