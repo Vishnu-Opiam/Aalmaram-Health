@@ -45,11 +45,14 @@ const ASSETS = {
   "17-L2": { file: "layers/17-L2", widths: [828, 1200, 1536] },
   "06-L0": { file: "layers/06-L0", widths: [828, 1200, 1535] },
   "06-L2": { file: "layers/06-L2", widths: [828, 1200, 1536] },
-  "18-L0": { file: "layers/18-L0", widths: [828, 1200, 1536] },
-  "18-L1": { file: "layers/18-L1", widths: [828, 1200, 1536], warm: "flame" },
   "22-L0": { file: "layers/22-L0", widths: [828, 1200, 1536] },
   "22-L1": { file: "layers/22-L1", widths: [828, 1200, 1536] },
   "22-L2": { file: "layers/22-L2", widths: [828, 1200, 1536], warm: "flame" },
+  // K8 courtyard: the plate, then each performer cut out on green (cream cloth despilled warm).
+  "25-L0": { file: "layers/25-L0", widths: [828, 1200, 1536] },
+  "25-kk": { file: "layers/25-kk", widths: [480, 920], trim: true, warm: true },
+  "25-mo": { file: "layers/25-mo", widths: [480, 860], trim: true, warm: true },
+  "25-ka": { file: "layers/25-ka", widths: [480, 860], trim: true, warm: true },
   "12-L0": { file: "layers/12-L0", widths: [828, 1200, 1535] },
   "12-L1": { file: "layers/12-L1", widths: [828, 1200, 1536] },
   "12-L3": { file: "layers/12-L3", widths: [828, 1200, 1536] },
@@ -69,18 +72,12 @@ const ASSETS = {
   // K5a banyan
   "13": { file: "Banyan Root and Leaf Arch.png", widths: [640, 1024], blur: 2.5 },
   // K6 the week
-  "14": { file: "Golden Path Through Tea Hills", widths: [640, 1024] },
-  "15": { file: "Golden Beach with Weathered Fishing Boats", widths: [640, 1024] },
-  "16": { file: "Sunlit Kerala Courtyard Lotus Pond", widths: [640, 1024] },
-  "10p": { file: "Golden Chinese Fishing Nets at Dusk", widths: [640, 1024] },
+  "14": { file: "photos/14.jpg", widths: [640, 1024] },
+  "15": { file: "photos/15.jpg", widths: [640, 1024] },
+  "16": { file: "photos/16.jpg", widths: [640, 1024] },
+  "10p": { file: "photos/10p.jpg", widths: [640, 1024] },
   // K7 coast
   // K8 art forms
-  "19": { file: "Ornate Kathakali Performer in Costume", widths: [560, 1000], trim: true },
-  "20p": { file: "Lamps in the Empty Training Hall", widths: [828, 1254] },
-  "20a": { file: "Warrior in Dynamic Martial Stance", widths: [560, 1000], trim: true },
-  "20b": { file: "Flying Martial Artist in Midair", widths: [560, 1000], trim: true },
-  "21": { file: "Graceful Mohiniyattam Dancer", widths: [480, 900], trim: true },
-  "23": { file: "Kerala Mural Hornbills Among Banyan Roots", widths: [1080, 1774] },
   // K11 night banyan
   // Shared
   // Only the band where the leaves are, so the fringe keeps the painting's proportions.
@@ -124,9 +121,12 @@ async function fromLuma(img, mode) {
 let total = 0;
 for (const [id, a] of Object.entries(ASSETS)) {
   if (only.length && !only.includes(id)) continue;
+  // "photos/…" are the real photographs (docs/website/landing/photo-credits.md), also next to the delivered folder.
   const file = a.file.startsWith("layers/")
     ? path.join("..", `${a.file}.png`)
-    : files.find((f) => f.startsWith(a.file) || f === a.file);
+    : a.file.startsWith("photos/")
+      ? path.join("..", a.file)
+      : files.find((f) => f.startsWith(a.file) || f === a.file);
   if (!file || !fs.existsSync(path.join(src, file))) {
     console.warn(`skip ${id}: no file starting "${a.file}"`);
     continue;

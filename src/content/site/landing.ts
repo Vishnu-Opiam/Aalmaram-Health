@@ -101,13 +101,26 @@ export const LANDING = {
   artForms: {
     time: "19:30",
     title: ["After dark,", "Kerala performs."],
+    lead: "Three of Kerala's oldest arts, a short drive from where you stay. We can put any of them into your week.",
     forms: [
       {
         name: "Kathakali",
         text: "Dance-drama told through painted faces, eyes and hands, to the beat of the chenda. Watch the make-up go on before the show in Fort Kochi.",
+        where: "Small theatres in Fort Kochi",
+        allow: "About two hours, with the make-up",
       },
-      { name: "Kalaripayattu", text: "Kerala's martial art, trained in a pit of red earth." },
-      { name: "Mohiniyattam", text: "Kerala's classical dance, slow and swaying, like the backwaters." },
+      {
+        name: "Kalaripayattu",
+        text: "Kerala's martial art, trained in a pit of red earth: kicks, leaps and stick work, close enough to hear the breath.",
+        where: "A kalari, the training hall, near Kochi",
+        allow: "About an hour, early morning or evening",
+      },
+      {
+        name: "Mohiniyattam",
+        text: "Kerala's classical dance, slow and swaying, like the backwaters. Danced in cream and gold, to a song in Malayalam.",
+        where: "Fort Kochi stages and temple festivals",
+        allow: "About an hour",
+      },
     ],
   },
   agencies: {

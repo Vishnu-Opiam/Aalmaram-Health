@@ -271,7 +271,7 @@
 
 /* Things that only exist in motion: flights, curtains, the crossing overlays. */
 /* Zero specificity, so the motion tiers can switch them on with a single class. */
-:where(.k1-flight, .k3-flight, .k7-flight, .k5-glide, .k7-bird, .k8-curtain, .k8-p-leap, .mist-out, .night-in, .k5-shade, .k4-warm, .k1-dawn) {
+:where(.k1-flight, .k3-flight, .k7-flight, .k5-glide, .k7-bird, .mist-out, .night-in, .k5-shade, .k4-warm, .k1-dawn) {
   display: none;
 }
 
@@ -362,10 +362,11 @@
   background: radial-gradient(ellipse 50% 46% at 74% 26%, rgb(247 241 231 / 0.78), rgb(247 241 231 / 0.35) 55%, transparent 76%);
 }
 /* Scene coordinates are percent of the painting. The waterline of the open water is at 66%. */
+/* Nearer than the far bank, so larger and a little lower than the waterline of the open water. */
 .k3-boat {
-  left: 56%;
-  bottom: 34%;
-  width: 17%;
+  left: 47%;
+  bottom: 30.5%;
+  width: 27%;
   aspect-ratio: 1246 / 280;
 }
 .k3-boat-mirror {
@@ -384,16 +385,20 @@
   height: 52%;
   aspect-ratio: 588 / 1426;
 }
+/*
+  Measured, not eyeballed: the stake top is centred at 85.4% across and 58.5% down the painting;
+  the kingfisher toes sit at 60% across and 72% down its image. Width 9% puts the toes on the wood.
+*/
 .k3-perch {
-  left: 74.3%;
-  top: 45.6%;
-  width: 13%;
-  aspect-ratio: 940 / 1024;
+  left: 80%;
+  top: 48.2%;
+  width: 9%;
+  aspect-ratio: 480 / 523;
 }
 .k3-flight {
-  left: 73%;
-  top: 44%;
-  width: 12%;
+  left: 79.5%;
+  top: 47%;
+  width: 9.5%;
 }
 .k3-text {
   left: 55vw;
@@ -421,11 +426,51 @@
 .landing .px > * {
   position: absolute;
 }
+/*
+  The camera. Each scene has one, driven by registered numbers the chapter animates with its scroll:
+  --zoom and --zx/--zy are the lens (how close, and where it looks); --cx/--cy move the camera
+  sideways and up, so near layers travel further than far ones (parallax); --cz walks it forward;
+  --focus is the depth that is sharp and --dof how quickly things either side of it go soft.
+  Still pages get each chapter's resting values, so they keep their depth of field.
+*/
+.landing .scene {
+  scale: var(--zoom);
+  transform-origin: calc(var(--zx) * 100%) calc(var(--zy) * 100%);
+}
 /* Each depth is a full painting-sized layer, a little larger the nearer it is so parallax never shows an edge. */
 .landing .px {
   position: absolute;
   inset: 0;
-  scale: calc(1.02 + var(--d) * 0.2);
+  translate: calc(var(--d) * var(--cx) * 1cqw) calc(var(--d) * var(--cy) * 1cqh);
+  scale: calc((1.02 + var(--d) * 0.2) * (1 + var(--d) * var(--cz)));
+  /* How far out of focus this depth is, 0 to 1. Substituted here, so children read it as a number. */
+  --b: clamp(0, (max(var(--d) - var(--focus), var(--focus) - var(--d)) - 0.03) * var(--dof), 1);
+}
+/* Depth of field: the blurred copy of the painting fades in as focus moves away from its depth. */
+.landing .px > .soft {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: var(--b);
+  pointer-events: none;
+}
+/* The moving-water canvas sits on the painting, under its blurred copy. */
+.landing .px > .water {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.landing .px > .water[data-on] {
+  opacity: 1;
+}
+.landing .px > .soft {
+  z-index: 1;
+}
+/* Boats, birds, ships and stakes riding on a depth go soft with it. */
+.landing .px > :not(picture, .soft, .water) {
+  filter: blur(calc(var(--b) * 5px));
 }
 .landing .px > picture {
   position: static;
@@ -455,16 +500,16 @@
   bottom: 31.5%;
   pointer-events: none;
 }
+/* Ships sail in from beyond the right edge and on behind the nets: nothing fades out mid-sea. */
 .k4-ship {
   left: 0;
-  bottom: 0;
-  width: 9%;
+  bottom: -0.6%;
+  width: 16%;
   aspect-ratio: 16 / 9;
-  translate: 70cqw 0;
-  opacity: 0;
+  translate: 104cqw 0;
 }
 .k4-ship:first-child {
-  opacity: 0.85;
+  translate: 60cqw 0;
 }
 .k4-warm {
   background: rgb(255 214 160 / 0.3);
@@ -486,7 +531,8 @@
   list-style: none;
   font-family: var(--serif);
   font-style: italic;
-  font-size: 19px;
+  font-size: clamp(1.25rem, 0.6rem + 1.1vw, 1.75rem);
+  text-shadow: 0 0 18px rgb(250 226 204 / 0.9);
 }
 .k4-caption .l-num {
   margin-right: 0.4rem;
@@ -508,10 +554,11 @@
   margin-left: -100%;
 }
 /* The right-hand limb of the banyan runs level at 27% of the painting; the guide's feet land on it. */
+/* The limb top is at 28% down at 81% across; the landing frame has its feet 38% across and 83% down. */
 .k5-glide,
 .k5-land {
-  left: 76.5%;
-  top: 16.5%;
+  left: 77.6%;
+  top: 18.2%;
   width: 9%;
 }
 /* Still pages show the guide already perched: the last landing frame. */
@@ -611,73 +658,83 @@
   width: min(44rem, 50vw);
 }
 
-/* K8 · art forms, as a still: one lamp-lit beat after another. */
-.k8 .ch-frame {
-  height: auto;
-}
+/* K8 · after dark: one courtyard theatre, three performers at their own depths. */
 .k8 .ch-stage {
   background: #120d0a;
 }
-.k8-beat {
-  position: relative !important;
-  height: 100svh;
-  min-height: 560px;
-  overflow: clip;
+.k8-fig {
+  bottom: auto;
+  translate: -50% -100%;
 }
-.k8-beat > :not(.layer) {
-  position: absolute;
+/* Feet on the lit floor; nearer performers stand lower and taller (scene coordinates). */
+.k8-kk {
+  left: 78%;
+  top: 92%;
+  height: 60%;
 }
-.k8-kalari .k8-plate .l-img {
-  scale: 1;
+.k8-mo {
+  left: 62%;
+  top: 76%;
+  height: 45%;
 }
-.landing .k8-scene {
-  scale: -1 1;
+.k8-ka {
+  left: 24%;
+  top: 86%;
+  height: 54%;
 }
-.k8-glow {
-  background: radial-gradient(circle at 85% 44%, rgb(231 182 107 / 0.32), transparent 34%);
-}
-.k8-copy {
-  left: var(--m);
-  top: 30svh;
-  width: min(30rem, 32vw);
-}
-.k8-p-kathakali {
-  right: 17vw;
-  bottom: 0;
-  height: 90svh;
-  aspect-ratio: 1122 / 1402;
-}
-.k8-p-crouch {
-  left: 36vw;
-  bottom: 5svh;
-  width: 46vw;
-  aspect-ratio: 1489 / 1020;
-}
-.k8-p-leap {
-  left: 42vw;
-  bottom: 14svh;
-  width: 38vw;
-  aspect-ratio: 1292 / 1170;
-}
-.k8-p-mohini {
-  right: 22vw;
-  bottom: 0;
-  height: 92svh;
-  aspect-ratio: 936 / 1536;
-}
-.k8-sway {
-  width: 100%;
-  height: 100%;
+/* The dancer sways from her feet. */
+.k8-mo .l-img {
   transform-origin: 50% 100%;
 }
-.k8-curtain {
-  top: 0;
-  left: 0;
-  height: 100svh;
-  aspect-ratio: 2 / 1;
+.k8-glow {
+  background: radial-gradient(ellipse 45% 50% at 50% 60%, rgb(231 182 107 / 0.18), transparent 70%);
 }
-.k8-curtain .l-img {
-  object-fit: cover;
+/* Darkens the side the words are on. */
+.k8-shade {
+  background: linear-gradient(90deg, rgb(12 8 6 / 0.78), rgb(12 8 6 / 0.35) 38%, transparent 58%);
+}
+.k8-title {
+  left: var(--m);
+  top: 18svh;
+  width: min(34rem, 40vw);
+}
+/* Still pages: the three cards sit in a row along the bottom of the courtyard. */
+.k8-cards {
+  left: var(--m);
+  right: var(--m);
+  bottom: 6svh;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.k8-card h3 {
+  margin: 0.2rem 0 0.6rem;
+}
+.k8-index span {
+  opacity: 0.6;
+}
+.k8-facts {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1.2rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid rgb(247 241 231 / 0.25);
+  font-size: 15px;
+}
+.k8-facts div {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+}
+.k8-facts dt {
+  font-family: var(--serif);
+  font-style: italic;
+  opacity: 0.7;
+}
+.k8-facts dd {
+  margin: 0;
 }
 .night-in {
   background: #0b0806;
@@ -690,11 +747,16 @@
 .k11-scrim {
   background: linear-gradient(90deg, rgb(10 8 6 / 0.6), rgb(10 8 6 / 0.2) 50%, transparent 65%);
 }
+/* On the platform, left of the lamp: feet at 52% across and 69% down, lit only by the lamp. */
 .k11-bird {
-  right: 7%;
-  top: 8.4%;
-  height: 22.5%;
-  aspect-ratio: 996 / 1502;
+  left: 49%;
+  top: 59.8%;
+  width: 8%;
+  filter: brightness(0.62) saturate(0.85) sepia(0.2);
+}
+.landing .k11-bird .sprite-strip {
+  translate: calc(-100% + 100% / var(--frames)) 0;
+  animation: none;
 }
 .k11-text {
   left: var(--m);
@@ -1231,6 +1293,10 @@ html:has(.landing) footer > :first-child {
   html[data-js] .k11-bird:not([data-in]) {
     opacity: 0;
   }
+  /* It lands when the section arrives: the landing frames, once. */
+  html[data-js] .landing .k11-bird[data-in] .sprite-strip {
+    animation: l-frames 1100ms steps(var(--frames), jump-none) 300ms both;
+  }
   html[data-js] .k11-bird[data-in] {
     animation: l-settle 1400ms var(--ease-out-soft) 300ms both;
   }
@@ -1241,10 +1307,10 @@ html:has(.landing) footer > :first-child {
   .k2-spray,
   .k8-glow,
   .k11-glow,
-  .k8-sway {
+  .k8-mo > picture .l-img {
     animation-play-state: paused;
   }
-  .ch[data-live] :is(.k1-mist .l-img, .k3-boat, .k8-glow, .k11-glow, .k8-sway, .k8-lampl .l-img, .k11-lamp .l-img) {
+  .ch[data-live] :is(.k1-mist .l-img, .k3-boat, .k4-ship .l-img, .k8-glow, .k11-glow, .k8-mo > picture .l-img, .k11-lamp .l-img) {
     animation-play-state: running;
   }
   .k1-mist .l-img {
@@ -1253,6 +1319,11 @@ html:has(.landing) footer > :first-child {
   .k3-boat {
     animation: l-bob 5s ease-in-out infinite alternate paused;
   }
+  /* Ships pitch on the swell, each to its own count. */
+  .k4-ship .l-img {
+    transform-origin: 50% 90%;
+    animation: l-bob calc(4.2s + var(--k) * 0.7s) ease-in-out infinite alternate paused;
+  }
   .k2-spray {
     animation: l-spray 3.2s ease-in-out infinite alternate paused;
   }
@@ -1260,11 +1331,10 @@ html:has(.landing) footer > :first-child {
   .k11-glow {
     animation: l-lamp 2.8s ease-in-out infinite paused;
   }
-  .k8-lampl .l-img,
   .k11-lamp .l-img {
     animation: l-flame 2.3s ease-in-out infinite alternate paused;
   }
-  .k8-sway {
+  .k8-mo > picture .l-img {
     animation: l-sway 6s ease-in-out infinite alternate paused;
   }
 }
@@ -1411,6 +1481,109 @@ html:has(.landing) footer > :first-child {
   }
 }
 
+@property --fx {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.5;
+}
+@property --cx {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --cy {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --cz {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --zoom {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --zx {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.5;
+}
+@property --zy {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.5;
+}
+@property --focus {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.1;
+}
+@property --dof {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+/* Where each camera rests: still pages, reduced motion, and before the move starts. */
+.k1 {
+  --cy: 0;
+  --zoom: 1.06;
+  --zx: 0.6;
+  --zy: 0.42;
+  --focus: 0.3;
+  --dof: 1.6;
+}
+.k2 {
+  --cy: 14;
+  --zoom: 1.14;
+  --zx: 0.6;
+  --zy: 0.12;
+  --focus: 0.06;
+  --dof: 1.8;
+}
+.k3 {
+  --cx: 9;
+  --zoom: 1;
+  --zx: 0.6;
+  --zy: 0.55;
+  --focus: 0.14;
+  --dof: 2.2;
+}
+.k4 {
+  --cx: 8;
+  --zoom: 1.32;
+  --zx: 0.32;
+  --zy: 0.3;
+  --focus: 0.24;
+  --dof: 2.4;
+}
+.k5 {
+  --cz: 0;
+  --zoom: 1;
+  --zx: 0.5;
+  --zy: 0.45;
+  --focus: 0.32;
+  --dof: 1.8;
+}
+.k7 {
+  --cy: -6;
+  --zoom: 1.14;
+  --zx: 0.22;
+  --zy: 0.55;
+  --focus: 0.38;
+  --dof: 1.8;
+}
+.k11 {
+  --cy: -8;
+  --zoom: 1;
+  --zx: 0.75;
+  --zy: 0.6;
+  --focus: 0.05;
+  --dof: 1.6;
+}
+
 /* ---------- 3. Scroll timelines: the cinematic page ---------- */
 
 @supports (animation-timeline: view()) {
@@ -1522,35 +1695,45 @@ html:has(.landing) footer > :first-child {
     .k1 {
       --solo: 70svh;
     }
-    /* K11: the camera lowers to the lamp as the evening closes. */
-    .k11 {
-      --px-y0: -8cqh;
-      --px-y1: 8cqh;
-    }
-    /* Depth parallax: each layer travels its depth times the camera move of its chapter. */
-    .landing .px {
-      animation: l-depth linear both;
+    /*
+      Camera moves. Each runs while its chapter is pinned and alone on screen (contain 0% to --S);
+      before that it holds its first frame, after it its last. Keyframes are in camera.css terms
+      above: zoom and look-at for the lens, cx/cy/cz for the dolly, focus for the rack.
+    */
+    .landing .ch .scene,
+    .landing .k1-tea {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: --ch;
-      animation-range: var(--px-range, cover 0% cover 100%);
+      animation-range: contain 0% contain var(--S);
     }
-    /* K4: the camera walks along the shore while the ships pass. */
-    .k4 {
-      --px-range: contain 0% contain 100%;
-      --px-x0: 8cqw;
-      --px-x1: -8cqw;
-      --px-y0: 0cqh;
-      --px-y1: 0cqh;
+    /* K1: the camera lifts off the tea and pulls back; focus runs out from the hills to the far ridges. */
+    .k1 :is(.scene, .k1-tea) {
+      animation-name: cam-k1;
     }
-    /* K7: the camera settles toward the sea as the sun goes. */
-    .k7 {
-      --px-y0: -6cqh;
-      --px-y1: 10cqh;
+    /* K2: it tilts down the falls into the spray; focus comes forward onto the wet rocks. */
+    .k2 .scene {
+      animation-name: cam-k2;
     }
-    /* K1: the camera rises with the hornbill; the tea falls away below, the ridges hardly move. */
-    .k1 {
-      --px-range: contain 0% contain 100%;
-      --px-y0: 0cqh;
-      --px-y1: 36cqh;
+    /* K3: on the boat, then in on the kingfisher (focus pulls to the stake), then after it upstream. */
+    .k3 .scene {
+      animation-name: cam-k3;
+    }
+    /* K4: close on the nets, then out to sea with focus on the ships, walking the shore as they pass. */
+    .k4 .scene {
+      animation-name: cam-k4;
+    }
+    /* K5: walking in under the tree, then up to the limb as the hornbill lands. */
+    .k5 .scene {
+      animation-name: cam-k5;
+    }
+    /* K7: from the red cliff out to the sun; the cliff goes soft as the bird crosses. */
+    .k7 .scene {
+      animation-name: cam-k7;
+    }
+    /* K11: down and in to the lamp. */
+    .k11 .scene {
+      animation-name: cam-k11;
     }
     .k1-text,
     .k1-trust {
@@ -1574,12 +1757,6 @@ html:has(.landing) footer > :first-child {
     .k2 {
       --solo: 70svh;
     }
-    /* K2: the camera sinks down the falls into the spray; the near rocks rise fastest. */
-    .k2 {
-      --px-range: entry 0% contain 100%;
-      --px-y0: 14cqh;
-      --px-y1: -10cqh;
-    }
     .k2-vines {
       animation: l-vines linear both;
       animation-timeline: --ch;
@@ -1590,22 +1767,14 @@ html:has(.landing) footer > :first-child {
     .k3 {
       --solo: 90svh;
     }
-    /* K3: the camera drifts upstream along the bank; the boat glides the other way. */
-    .k3 {
-      --px-x0: 9cqw;
-      --px-x1: -9cqw;
-    }
+    /* K3: the boat glides downstream the whole time the chapter is on screen. */
     .k3-water > .k3-boat {
       translate: var(--glide, 0);
     }
     .k3-water {
-      animation:
-        l-depth linear both,
-        l-boat-glide linear both;
-      animation-timeline: --ch, --ch;
-      animation-range:
-        cover 0% cover 100%,
-        cover 0% cover 100%;
+      animation: l-boat-glide linear both;
+      animation-timeline: --ch;
+      animation-range: cover 0% cover 100%;
     }
     .k3-perch {
       animation: l-perch-off linear both;
@@ -1657,12 +1826,6 @@ html:has(.landing) footer > :first-child {
     .k5 {
       --solo: 90svh;
     }
-    /* Walking in under the tree: near layers grow faster than far ones. */
-    .k5 .px {
-      transform-origin: 50% 45%;
-      animation-name: l-dolly;
-      animation-range: entry 0% contain 100%;
-    }
     .k5-shade {
       display: block;
       animation: l-out linear both;
@@ -1702,18 +1865,12 @@ html:has(.landing) footer > :first-child {
       animation-range: entry 60% contain calc(var(--S) * 0.9);
     }
 
-    /* K8: lamp, Kathakali, a mural curtain, Kalaripayattu, the curtain again, Mohiniyattam (M-K8-1 to 3). */
+    /* K8: wide on the courtyard, then right to left past each performer, focus on one at a time. */
     .k8 {
-      --solo: 340svh;
+      --solo: 330svh;
     }
-    .k8 .ch-frame {
-      height: 100svh;
-    }
-    .k8-beat {
-      position: absolute !important;
-      inset: 0;
-      height: auto;
-      min-height: 0;
+    .k8 .scene {
+      animation-name: cam-k8;
     }
     .night-in {
       display: block;
@@ -1721,66 +1878,34 @@ html:has(.landing) footer > :first-child {
       animation-timeline: --ch;
       animation-range: entry 45% contain 12svh;
     }
-    .k8-lamp .k8-glow {
-      animation:
-        l-in linear both,
-        l-lamp 2.8s ease-in-out infinite paused;
-      animation-timeline: --ch, auto;
-      animation-range: entry 70% contain 10svh, normal;
-    }
-    /* The lamp's words leave before the dancer's arrive, so the two never sit on each other. */
-    .k8-lamp .k8-copy {
+    .k8-title {
       animation: l-out linear both;
       animation-timeline: --ch;
-      animation-range: contain calc(var(--S) * 0.07) contain calc(var(--S) * 0.13);
+      animation-range: contain calc(var(--S) * 0.1) contain calc(var(--S) * 0.16);
     }
-    .k8-kathakali .k8-copy {
-      animation: l-in linear both;
-      animation-timeline: --ch;
-      animation-range: contain calc(var(--S) * 0.16) contain calc(var(--S) * 0.24);
-    }
-    .k8-kathakali {
-      animation: l-in linear both;
-      animation-timeline: --ch;
-      animation-range: contain calc(var(--S) * 0.12) contain calc(var(--S) * 0.24);
-    }
-    .k8-p-kathakali {
-      transform-origin: 50% 100%;
-      animation: l-emerge linear both;
-      animation-timeline: --ch;
-      animation-range: contain calc(var(--S) * 0.1) contain calc(var(--S) * 0.3);
-    }
-    .k8-kalari {
-      animation: l-cut linear both;
-      animation-timeline: --ch;
-      animation-range: contain calc(var(--S) * 0.505) contain calc(var(--S) * 0.515);
-    }
-    .k8-mohini {
-      animation: l-cut linear both;
-      animation-timeline: --ch;
-      animation-range: contain calc(var(--S) * 0.785) contain calc(var(--S) * 0.795);
-    }
-    .k8-curtain {
+    .k8-cards {
+      inset: 0;
       display: block;
-      animation: l-curtain linear both;
+    }
+    .k8-card {
+      position: absolute;
+      top: 26svh;
+      width: min(28rem, 32vw);
+      animation: l-card linear both;
       animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * (0.17 + var(--k) * 0.25)) contain calc(var(--S) * (0.38 + var(--k) * 0.25));
     }
-    .k8-curtain-1 {
-      animation-range: contain calc(var(--S) * 0.38) contain calc(var(--S) * 0.64);
+    .k8-card-l {
+      left: var(--m);
     }
-    .k8-curtain-2 {
-      animation-range: contain calc(var(--S) * 0.66) contain calc(var(--S) * 0.92);
+    .k8-card-r {
+      right: var(--m);
     }
-    html:not([data-lite]) .k8-p-crouch {
-      animation: l-out linear both;
+    /* The shade follows the words: left for the first two, right for the last. */
+    .k8-shade {
+      animation: l-shade linear both;
       animation-timeline: --ch;
-      animation-range: contain calc(var(--S) * 0.645) contain calc(var(--S) * 0.65);
-    }
-    .k8-p-leap {
-      display: block;
-      animation: l-leap linear both;
-      animation-timeline: --ch;
-      animation-range: contain calc(var(--S) * 0.645) contain calc(var(--S) * 0.76);
+      animation-range: contain 0% contain var(--S);
     }
 
     /* K11: the last push in, under the lamp (M-K11-1). Its extra screen is the paper lifting off it, not a cover. */
@@ -1913,14 +2038,6 @@ html:has(.landing) footer > :first-child {
   }
 }
 
-@keyframes l-depth {
-  from {
-    translate: calc(var(--d) * var(--px-x0, 0cqw)) calc(var(--d) * var(--px-y0, 12cqh));
-  }
-  to {
-    translate: calc(var(--d) * var(--px-x1, 0cqw)) calc(var(--d) * var(--px-y1, -12cqh));
-  }
-}
 /* A registered property, so the boat's glide can animate on the same layer as its parallax. */
 @property --glide {
   syntax: "<length>";
@@ -1957,14 +2074,6 @@ html:has(.landing) footer > :first-child {
   }
   to {
     opacity: 0;
-  }
-}
-@keyframes l-cut {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
   }
 }
 @keyframes l-mist-clear {
@@ -2055,19 +2164,11 @@ html:has(.landing) footer > :first-child {
 }
 
 @keyframes l-ship {
-  0% {
-    opacity: 0;
-    transform: translateX(var(--ship-from, 94cqw));
+  from {
+    transform: translateX(var(--ship-from, 104cqw));
   }
-  16% {
-    opacity: 0.9;
-  }
-  80% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(var(--ship-to, 50cqw));
+  to {
+    transform: translateX(var(--ship-to, -22cqw));
   }
 }
 @keyframes l-caption {
@@ -2105,14 +2206,6 @@ html:has(.landing) footer > :first-child {
 @keyframes l-part-wide-r {
   to {
     transform: translateX(60%);
-  }
-}
-@keyframes l-dolly {
-  from {
-    scale: calc(1.02 + var(--d) * 0.2);
-  }
-  to {
-    scale: calc(1.03 + var(--d) * 0.36);
   }
 }
 /* From high on the right, down under the canopy, onto the limb; it ends exactly where the landing begins. */
@@ -2182,34 +2275,6 @@ html:has(.landing) footer > :first-child {
   }
   to {
     transform: translate(52cqw, -5cqh);
-  }
-}
-@keyframes l-emerge {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-@keyframes l-curtain {
-  from {
-    transform: translateX(100vw);
-  }
-  to {
-    transform: translateX(-100%);
-  }
-}
-@keyframes l-leap {
-  0% {
-    opacity: 1;
-    transform: translateY(4svh);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(-3svh);
   }
 }
 @keyframes l-window {
@@ -2334,8 +2399,8 @@ html:has(.landing) footer > :first-child {
   }
   /* Ships cross the part of the sea a phone shows. */
   .k4 {
-    --ship-from: 48cqw;
-    --ship-to: 14cqw;
+    --ship-from: 44cqw;
+    --ship-to: -12cqw;
   }
   /* The nets are busy behind the words on a phone: wash the lower frame toward the evening sea. */
   .k4-scene::after {
@@ -2370,42 +2435,27 @@ html:has(.landing) footer > :first-child {
     top: 96px;
   }
 
-  .k8-copy {
+  .k8-title {
+    top: 96px;
+    width: auto;
+    right: var(--m);
+  }
+  .k8-shade {
+    background: linear-gradient(transparent 40%, rgb(12 8 6 / 0.88) 70%);
+  }
+  .k8-cards {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .landing .k8-card {
+    top: auto;
+    bottom: 5svh;
     left: var(--m);
     right: var(--m);
     width: auto;
-    top: auto;
-    bottom: 6svh;
   }
-  .k8-beat::after {
-    content: "";
-    position: absolute;
-    inset: 45% 0 0;
-    background: linear-gradient(transparent, rgb(11 8 6 / 0.85) 55%);
-  }
-  .k8-copy {
-    z-index: 1;
-  }
-  .k8-glow {
-    background: radial-gradient(circle at 70% 60%, rgb(231 182 107 / 0.3), transparent 40%);
-  }
-  .k8-p-kathakali {
-    right: 50%;
-    translate: 50% 0;
-    height: 70svh;
-    bottom: 22svh;
-  }
-  .k8-p-crouch,
-  .k8-p-leap {
-    left: 2vw;
-    width: 96vw;
-    bottom: 34svh;
-  }
-  .k8-p-mohini {
-    right: 50%;
-    translate: 50% 0;
-    height: 72svh;
-    bottom: 20svh;
+  .k8-card .l-body {
+    font-size: 15px;
   }
 
   .k11-text {
@@ -2445,4 +2495,343 @@ html:has(.landing) footer > :first-child {
 /* Lite mode (05 §8): the plate and one near layer per chapter, no blend of extra layers. */
 html[data-lite] .landing .lite-drop {
   display: none !important;
+}
+
+/* Camera moves (see the camera note in the depth-layer scenes block). */
+@keyframes cam-k1 {
+  0% {
+    --cy: 0;
+    --zoom: 1.06;
+    --zx: 0.6;
+    --zy: 0.42;
+    --focus: 0.3;
+    --dof: 1.6;
+  }
+  50% {
+    --cy: 16;
+    --zoom: 1.03;
+    --zx: 0.6;
+    --zy: 0.4;
+    --focus: 0.16;
+    --dof: 1.8;
+  }
+  100% {
+    --cy: 36;
+    --zoom: 1;
+    --zx: 0.6;
+    --zy: 0.4;
+    --focus: 0.05;
+    --dof: 2;
+  }
+}
+@keyframes cam-k2 {
+  0% {
+    --cy: 14;
+    --zoom: 1.14;
+    --zx: 0.6;
+    --zy: 0.12;
+    --focus: 0.06;
+    --dof: 1.8;
+  }
+  60% {
+    --cy: 0;
+    --zoom: 1.1;
+    --zx: 0.6;
+    --zy: 0.6;
+    --focus: 0.2;
+    --dof: 1.8;
+  }
+  100% {
+    --cy: -10;
+    --zoom: 1.06;
+    --zx: 0.6;
+    --zy: 0.88;
+    --focus: 0.48;
+    --dof: 1.8;
+  }
+}
+@keyframes cam-k3 {
+  0% {
+    --cx: 9;
+    --zoom: 1;
+    --zx: 0.6;
+    --zy: 0.55;
+    --focus: 0.14;
+    --dof: 2.2;
+  }
+  28% {
+    --cx: 5;
+    --zoom: 1.2;
+    --zx: 0.86;
+    --zy: 0.6;
+    --focus: 0.6;
+    --dof: 2.2;
+  }
+  42% {
+    --cx: 4;
+    --zoom: 1.22;
+    --zx: 0.86;
+    --zy: 0.6;
+    --focus: 0.6;
+    --dof: 2.2;
+  }
+  72% {
+    --cx: -4;
+    --zoom: 1.12;
+    --zx: 0.35;
+    --zy: 0.6;
+    --focus: 0.2;
+    --dof: 2.2;
+  }
+  100% {
+    --cx: -9;
+    --zoom: 1.02;
+    --zx: 0.45;
+    --zy: 0.55;
+    --focus: 0.14;
+    --dof: 2.2;
+  }
+}
+@keyframes cam-k4 {
+  0% {
+    --cx: 8;
+    --zoom: 1.32;
+    --zx: 0.32;
+    --zy: 0.3;
+    --focus: 0.24;
+    --dof: 2.4;
+  }
+  14% {
+    --cx: 6;
+    --zoom: 1.14;
+    --zx: 0.66;
+    --zy: 0.64;
+    --focus: 0.06;
+    --dof: 2.4;
+  }
+  50% {
+    --cx: 0;
+    --zoom: 1.12;
+    --zx: 0.7;
+    --zy: 0.64;
+    --focus: 0.06;
+    --dof: 2.4;
+  }
+  84% {
+    --cx: -6;
+    --zoom: 1.12;
+    --zx: 0.74;
+    --zy: 0.64;
+    --focus: 0.06;
+    --dof: 2.4;
+  }
+  100% {
+    --cx: -8;
+    --zoom: 1;
+    --zx: 0.5;
+    --zy: 0.5;
+    --focus: 0.22;
+    --dof: 2;
+  }
+}
+@keyframes cam-k5 {
+  0% {
+    --cz: 0;
+    --zoom: 1;
+    --zx: 0.5;
+    --zy: 0.45;
+    --focus: 0.32;
+    --dof: 1.8;
+  }
+  40% {
+    --cz: 0.18;
+    --zoom: 1.08;
+    --zx: 0.85;
+    --zy: 0.3;
+    --focus: 0.32;
+    --dof: 1.8;
+  }
+  70% {
+    --cz: 0.24;
+    --zoom: 1.24;
+    --zx: 1;
+    --zy: 0.22;
+    --focus: 0.32;
+    --dof: 2;
+  }
+  100% {
+    --cz: 0.26;
+    --zoom: 1.28;
+    --zx: 1;
+    --zy: 0.22;
+    --focus: 0.32;
+    --dof: 2;
+  }
+}
+@keyframes cam-k7 {
+  0% {
+    --cy: -6;
+    --zoom: 1.14;
+    --zx: 0.22;
+    --zy: 0.55;
+    --focus: 0.38;
+    --dof: 1.8;
+  }
+  50% {
+    --cy: 2;
+    --zoom: 1.1;
+    --zx: 0.55;
+    --zy: 0.5;
+    --focus: 0.18;
+    --dof: 1.8;
+  }
+  100% {
+    --cy: 10;
+    --zoom: 1.04;
+    --zx: 0.76;
+    --zy: 0.45;
+    --focus: 0.03;
+    --dof: 2;
+  }
+}
+@keyframes cam-k11 {
+  0% {
+    --cy: -8;
+    --zoom: 1;
+    --zx: 0.75;
+    --zy: 0.6;
+    --focus: 0.05;
+    --dof: 1.6;
+  }
+  100% {
+    --cy: 8;
+    --zoom: 1.16;
+    --zx: 0.76;
+    --zy: 0.62;
+    --focus: 0.05;
+    --dof: 1.8;
+  }
+}
+/* K8: positions are where each performer stands in the painting (kk .78, mo .62, ka .24). */
+@keyframes cam-k8 {
+  0%,
+  10% {
+    --zoom: 1;
+    --zx: 0.5;
+    --zy: 0.62;
+    --fx: 0.5;
+    --cx: 4;
+    --focus: 0.05;
+    --dof: 2.4;
+  }
+  20%,
+  34% {
+    --zoom: 1.4;
+    --zx: 1;
+    --zy: 0.84;
+    --fx: 0.9;
+    --cx: 2;
+    --focus: 0.3;
+    --dof: 2.6;
+  }
+  45%,
+  59% {
+    --zoom: 1.5;
+    --zx: 0.55;
+    --zy: 0.7;
+    --fx: 0.66;
+    --cx: 0;
+    --focus: 0.14;
+    --dof: 2.6;
+  }
+  70%,
+  84% {
+    --zoom: 1.55;
+    --zx: 0;
+    --zy: 0.74;
+    --fx: 0.12;
+    --cx: -2;
+    --focus: 0.22;
+    --dof: 2.6;
+  }
+  100% {
+    --zoom: 1.04;
+    --zx: 0.5;
+    --zy: 0.62;
+    --fx: 0.5;
+    --cx: -4;
+    --focus: 0.05;
+    --dof: 2.4;
+  }
+}
+@keyframes l-card {
+  0%,
+  8% {
+    opacity: 0;
+    translate: 0 1.2rem;
+  }
+  24%,
+  80% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -1.2rem;
+  }
+}
+@keyframes l-shade {
+  0%,
+  60% {
+    scale: 1 1;
+  }
+  70%,
+  88% {
+    scale: -1 1;
+  }
+  100% {
+    scale: 1 1;
+  }
+}
+/* Phones see a narrow slice of the courtyard already: no zoom, the camera pans from one performer to the next. */
+@media (max-width: 767px) {
+  .landing .k8 .scene {
+    animation-name: cam-k8-phone;
+  }
+}
+@keyframes cam-k8-phone {
+  0%,
+  10% {
+    --fx: 0.5;
+    --cx: 2;
+    --focus: 0.05;
+    --dof: 2.4;
+  }
+  20%,
+  34% {
+    --fx: 0.9;
+    --cx: 1;
+    --focus: 0.3;
+    --dof: 2.6;
+  }
+  45%,
+  59% {
+    --fx: 0.67;
+    --cx: 0;
+    --focus: 0.14;
+    --dof: 2.6;
+  }
+  70%,
+  84% {
+    --fx: 0.13;
+    --cx: -1;
+    --focus: 0.22;
+    --dof: 2.6;
+  }
+  100% {
+    --fx: 0.5;
+    --cx: -2;
+    --focus: 0.05;
+    --dof: 2.4;
+  }
 }

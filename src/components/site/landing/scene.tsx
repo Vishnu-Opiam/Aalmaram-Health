@@ -30,23 +30,52 @@ export function Scene({
   );
 }
 
+/**
+ * Layers with an out-of-focus copy (scripts/landing-soft.mjs). landing.css fades that copy in
+ * by how far the layer is from the camera focus, which is the depth of field.
+ */
+const SOFT = new Set<string>([
+  "01-L0", "01-L2", "01-L3", "03", "25-L0", "06-L0", "06-L2", "08-L0", "08-L2", "10-L0", "10-L2", "10-L3",
+  "12-L0", "12-L1", "12-L3", "17-L0", "17-L2", "22-L0", "22-L1", "22-L2",
+]);
+
 /** One painted depth: 0 is the far sky, 1 moves with the page. Children ride on the same depth. */
 export function Depth({
   id,
   d,
   className,
   priority,
+  sizes = SCENE_SIZES,
+  water,
   children,
 }: {
   id?: ImageId;
   d: number;
   className?: string;
   priority?: boolean;
+  sizes?: string;
+  /** Moving water below a line: h is where it starts (fraction of the height), sun the glitter x. */
+  water?: { h: number; sun?: number; amp?: number };
   children?: React.ReactNode;
 }) {
   return (
-    <div className={cn("px", className)} style={{ "--d": d } as React.CSSProperties}>
-      {id && <Pic id={id} sizes={SCENE_SIZES} priority={priority} className="fill" />}
+    <div className={cn("px", className)} style={{ "--d": d } as React.CSSProperties} aria-hidden="true">
+      {id && <Pic id={id} sizes={sizes} priority={priority} className="fill" />}
+      {water && (
+        <canvas
+          className="water"
+          data-water=""
+          data-h={water.h}
+          data-sun={water.sun}
+          data-amp={water.amp}
+          style={{ height: `${(1 - water.h) * 100}%` }}
+        />
+      )}
+      {id && SOFT.has(id) && (
+        // A 512px blurred copy: no responsive set needed, and it must never compete with the LCP.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="soft" src={`/landing/${id}-soft.webp`} alt="" decoding="async" loading={priority ? "eager" : "lazy"} fetchPriority="low" />
+      )}
       {children}
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { startWater } from "./water";
 
 /**
  * The homepage's only client code (05 §1). Scroll-linked motion is CSS; this
@@ -73,8 +74,32 @@ export function LandingObserver() {
     document.querySelectorAll("[data-reveal], [data-guide]").forEach((el) => once.observe(el));
     document.querySelectorAll("[data-cta]").forEach((el) => cta.observe(el));
 
+    // Moving water: only with motion allowed, not in lite mode, and only while it is on screen.
+    const runs = new Map<Element, (on: boolean) => void>();
+    const water = new IntersectionObserver((entries) => {
+      for (const e of entries) runs.get(e.target)?.(e.isIntersecting);
+    });
+    if (matchMedia("(prefers-reduced-motion: no-preference)").matches && !root.hasAttribute("data-lite")) {
+      document.querySelectorAll<HTMLCanvasElement>("canvas[data-water]").forEach((canvas) => {
+        const img = canvas.parentElement?.querySelector<HTMLImageElement>("picture img");
+        if (!img) return;
+        const begin = () => {
+          img.decode().then(
+            () => {
+              runs.set(canvas, startWater(canvas, img));
+              water.observe(canvas);
+            },
+            () => {},
+          );
+        };
+        if (img.complete) begin();
+        else img.addEventListener("load", begin, { once: true });
+      });
+    }
+
     return () => {
-      [live, middle, once, cta].forEach((o) => o.disconnect());
+      [live, middle, once, cta, water].forEach((o) => o.disconnect());
+      runs.forEach((run) => run(false));
       root.removeAttribute("data-tone");
       root.removeAttribute("data-cta-visible");
     };

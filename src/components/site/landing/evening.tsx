@@ -1,6 +1,6 @@
 import { LANDING } from "@/content/site/landing";
-import { Pic } from "./img";
-import { Depth, Scene } from "./scene";
+import { Pic, ratio } from "./img";
+import { Depth, Scene, Sprite } from "./scene";
 import { BookButton, Chapter, Lines, MoreLink, RealFace } from "./parts";
 
 /**
@@ -51,79 +51,61 @@ export function TheWeek() {
   );
 }
 
-/** K8 · After dark, 19:30: the lamp, then Kathakali, Kalaripayattu and Mohiniyattam, a mural curtain between. */
-/** The lamp-lit stage behind each art form: the room far, the lamp near. Mirrored so the lamp stands on the right. */
-function Stage() {
-  return (
-    <Scene className="k8-scene" focusX={1}>
-      <Depth id="18-L0" d={0.05} />
-      <Depth id="18-L1" d={0.28} className="k8-lampl" />
-    </Scene>
-  );
-}
+/**
+ * K8 · After dark, 19:30. One lamp-lit courtyard theatre with three performers standing at
+ * different depths. The camera starts wide, then travels right to left past each of them,
+ * pulling focus onto one at a time while its card says what it is, where and how long.
+ */
+const STOPS = [
+  { form: 0, img: "25-kk", cls: "k8-kk", d: 0.3, side: "l" },
+  { form: 2, img: "25-mo", cls: "k8-mo", d: 0.14, side: "l" },
+  { form: 1, img: "25-ka", cls: "k8-ka", d: 0.22, side: "r" },
+] as const;
 
 export function ArtForms() {
   const c = LANDING.artForms;
-  const [kathakali, kalari, mohini] = c.forms;
   return (
     <Chapter id="art-forms" className="k8" tone="night" time={c.time} enter="dark" labelledBy="art-forms-title">
-      <div className="k8-beat k8-lamp">
-        <Stage />
-        <div className="layer k8-glow" aria-hidden="true" />
-        <div className="k8-copy l-copy l-on-dark" data-reveal>
-          <Lines id="art-forms-title" lines={c.title} className="l-display-l" />
-        </div>
+      <Scene className="k8-scene">
+        <Depth id="25-L0" d={0.05} />
+        {STOPS.map((s) => (
+          <Depth key={s.cls} d={s.d}>
+            <div className={`k8-fig ${s.cls}`} style={{ aspectRatio: ratio(s.img) }}>
+              <Pic id={s.img} sizes="(max-width: 767px) 60vw, 34vw" className="fill" />
+            </div>
+          </Depth>
+        ))}
+      </Scene>
+      <div className="layer k8-glow" aria-hidden="true" />
+      <div className="layer k8-shade" aria-hidden="true" />
+      <div className="k8-title l-copy l-on-dark" data-reveal>
+        <Lines id="art-forms-title" lines={c.title} className="l-display-l" />
+        <p className="l-lead">{c.lead}</p>
       </div>
-
-      <div className="k8-beat k8-kathakali">
-        <Stage />
-        <div className="layer k8-glow" aria-hidden="true" />
-        <div className="k8-performer k8-p-kathakali">
-          <Pic id="19" sizes="(max-width: 767px) 90vw, 42vw" className="fill" />
-        </div>
-        <div className="k8-copy l-copy l-on-dark">
-          <h3 className="l-head-m">{kathakali.name}</h3>
-          <p className="l-body">{kathakali.text}</p>
-        </div>
-      </div>
-
-      <div className="k8-beat k8-kalari">
-        <div className="layer k8-plate">
-          <Pic id="20p" className="cover" />
-        </div>
-        <div className="k8-performer k8-p-crouch">
-          <Pic id="20a" sizes="(max-width: 767px) 90vw, 46vw" className="fill" />
-        </div>
-        <div className="k8-performer k8-p-leap lite-drop" aria-hidden="true">
-          <Pic id="20b" sizes="(max-width: 767px) 80vw, 40vw" className="fill" />
-        </div>
-        <div className="k8-copy l-copy l-on-dark">
-          <h3 className="l-head-m">{kalari.name}</h3>
-          <p className="l-body">{kalari.text}</p>
-        </div>
-      </div>
-
-      <div className="k8-beat k8-mohini">
-        <Stage />
-        <div className="layer k8-glow" aria-hidden="true" />
-        <div className="k8-performer k8-p-mohini">
-          <div className="k8-sway">
-            <Pic id="21" sizes="(max-width: 767px) 70vw, 30vw" className="fill" />
-          </div>
-        </div>
-        <div className="k8-copy l-copy l-on-dark">
-          <h3 className="l-head-m">{mohini.name}</h3>
-          <p className="l-body">{mohini.text}</p>
-        </div>
-      </div>
-
-      <div className="k8-curtain k8-curtain-1 lite-drop" aria-hidden="true">
-        <Pic id="23" sizes="(max-width: 767px) 100vw, 180vw" className="fill" />
-      </div>
-      <div className="k8-curtain k8-curtain-2 lite-drop" aria-hidden="true">
-        <Pic id="23" sizes="(max-width: 767px) 100vw, 180vw" className="fill" />
-      </div>
-      <div className="layer night-in" aria-hidden="true" />
+      <ol className="k8-cards l-on-dark">
+        {STOPS.map((s, i) => {
+          const f = c.forms[s.form];
+          return (
+            <li key={f.name} className={`k8-card k8-card-${s.side}`} style={{ "--k": i } as React.CSSProperties}>
+              <p className="l-num k8-index">
+                {String(i + 1).padStart(2, "0")} <span>/ {String(STOPS.length).padStart(2, "0")}</span>
+              </p>
+              <h3 className="l-head-m">{f.name}</h3>
+              <p className="l-body">{f.text}</p>
+              <dl className="k8-facts">
+                <div>
+                  <dt>Where</dt>
+                  <dd>{f.where}</dd>
+                </div>
+                <div>
+                  <dt>Allow</dt>
+                  <dd>{f.allow}</dd>
+                </div>
+              </dl>
+            </li>
+          );
+        })}
+      </ol>
     </Chapter>
   );
 }
@@ -137,9 +119,11 @@ export function Lamplight() {
         <Depth id="22-L0" d={0.05} />
         {/* The lamp stands on the platform, so it keeps the platform's depth; it is its own layer only to flicker. */}
         <Depth id="22-L2" d={0.05} className="k11-lamp" />
-        <Depth id="22-L1" d={0.3}>
+        <Depth id="22-L1" d={0.3} />
+        {/* The guide comes down onto the platform beside the lamp: same depth as the platform. */}
+        <Depth d={0.05}>
           <div className="k11-bird" data-guide>
-            <Pic id="04c-night" sizes="(max-width: 767px) 20vw, 9vw" className="fill" />
+            <Sprite id="04-land" />
           </div>
         </Depth>
       </Scene>

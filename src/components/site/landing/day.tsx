@@ -22,9 +22,7 @@ export function Hills({ providersChecked }: { providersChecked: boolean }) {
       </Scene>
       <div className="layer k1-dawn" aria-hidden="true" />
       <div className="layer k1-scrim" aria-hidden="true" />
-      <div className="px k1-tea" style={{ "--d": 0.9 } as React.CSSProperties} aria-hidden="true">
-        <Pic id="03" sizes="(max-width: 767px) 90vw, 56vw" className="fill" />
-      </div>
+      <Depth id="03" d={0.9} className="k1-tea" sizes="(max-width: 767px) 90vw, 56vw" />
       {/* The guide sweeps in close and glides away into the mist, once, on arrival; in front of the near tea, since it starts closest to us. */}
       <div className="k1-flight lite-drop" aria-hidden="true">
         <Sprite id="04-fly" beat="0.9s" />
@@ -115,12 +113,12 @@ export function OldPort() {
   return (
     <Chapter id="port" className="k4" time={c.time} enter="fade" labelledBy="port-title">
       <Scene className="k4-scene" focusX={0.12}>
-        <Depth id="10-L0" d={0.04} />
+        <Depth id="10-L0" d={0.04} water={{ h: 0.687, sun: 0.82, amp: 0.8 }} />
         {/* Ships sail the horizon, so they sit just in front of the far sea. */}
         <Depth d={0.06} className="k4-sea lite-drop">
           {ships.map((id, i) => (
             <div key={id} className="k4-ship" style={{ "--k": i } as React.CSSProperties}>
-              <Pic id={id} sizes="(max-width: 767px) 34vw, 17vw" className="fill" />
+              <Pic id={id} sizes="(max-width: 767px) 40vw, 22vw" className="fill" />
             </div>
           ))}
         </Depth>
@@ -181,7 +179,7 @@ export function Coast() {
   return (
     <Chapter id="coast" className="k7" time={c.time} enter="fade" labelledBy="coast-title">
       <Scene className="k7-scene" focusX={0.7}>
-        <Depth id="17-L0" d={0.03} />
+        <Depth id="17-L0" d={0.03} water={{ h: 0.505, sun: 0.78 }} />
         {/* Far out over the sea, so it crosses in front of the sun but behind the cliffs. */}
         <div className="k7-flight lite-drop">
           <Sprite id="04-fly" beat="1.1s" />

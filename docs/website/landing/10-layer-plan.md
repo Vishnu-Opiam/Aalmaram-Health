@@ -109,3 +109,26 @@ the social preview image.
 
 Also fixed on the way: the last chapter (K11) had no screen to be revealed under the paper, so the
 footer arrived before the lamplight was ever clear.
+
+## Camera, depth of field and water (2026-12-18, second pass)
+
+- **Camera.** Each scene has one, driven by registered numbers the chapter animates with its scroll
+  (`cam-k1` … `cam-k11`, `cam-k8-phone` at the end of landing.css): `--zoom` with `--zx/--zy` (the lens and
+  where it looks), `--cx/--cy` (sideways dolly, so near layers travel further), `--cz` (walking forward),
+  `--fx` (phones pan by it), `--focus` and `--dof`. Moves run while a chapter is pinned
+  (contain 0% to `--S`) and hold their first and last frames either side. Still pages keep each chapter's
+  resting values, depth of field included.
+- **Depth of field.** `scripts/landing-soft.mjs` writes a 512px blurred copy of every scene layer
+  (`<id>-soft.webp`, a few KB each). `Depth` stacks it over the sharp layer and its opacity is
+  how far that depth is from `--focus`. Boats, birds and ships on a depth get a matching CSS blur.
+- **Water.** `water.ts` redraws the sea below a horizon line through a small WebGL wave shader with
+  glitter in the sun's path (coast and port). It runs only on screen, with motion allowed and not in lite
+  mode; the painting under it is the fallback.
+- **K8 rebuilt.** One courtyard theatre (25-L0) with three full-length performers cut out on green
+  (25-kk Kathakali, 25-mo Mohiniyattam, 25-ka Kalaripayattu) at their own depths. The camera starts wide,
+  then travels right to left, framing and focusing one performer at a time while its card says what it is,
+  where to see it and how long to allow. Phones pan instead of zooming. The old stage, mural curtain and
+  Kalari plates are gone.
+- **Real photos** in the week windows: see photo-credits.md.
+- **Perches** are measured, not eyeballed: the kingfisher's toes on the stake top, the banyan hornbill on the
+  limb, and the night hornbill lands on the platform beside the lamp (landing frames, once).
