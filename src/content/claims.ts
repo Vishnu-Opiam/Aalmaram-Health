@@ -114,6 +114,28 @@ export const CLAIMS = {
     waitingOn: "MediVision's international price",
   },
 
+  // Homepage: Kerala facts (docs/website/landing/02). Hidden until each has a source.
+  riversWest: {
+    status: "hidden",
+    text: "Most of Kerala's 44 rivers run west from these hills to the sea, through spice forests where pepper grew long before it reached Europe.",
+    waitingOn: "A source for the river count and the pepper history",
+  },
+  kuttanadBelowSea: {
+    status: "hidden",
+    text: "In Kuttanad, people farm below sea level, behind walls of earth, and travel by water.",
+    waitingOn: "A source for Kuttanad's below-sea-level farming",
+  },
+  tradingCoast: {
+    status: "hidden",
+    text: "Kerala has welcomed travellers for two thousand years. Romans came for pepper from the port of Muziris; Arab, Chinese, Portuguese and Dutch traders followed.",
+    waitingOn: "A source for the trading history (Muziris, the trading eras)",
+  },
+  healthyResultsLimit: {
+    status: "hidden",
+    text: "Healthy results mean the main risks are low. No health check can rule out every condition.",
+    waitingOn: "MediVision to approve the wording",
+  },
+
   // Practicalities.
   visa: {
     status: "holding",

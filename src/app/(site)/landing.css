@@ -1,0 +1,2312 @@
+/*
+  Homepage: "from the hills to the sea" (docs/website/landing/01, 03, 05).
+
+  The page is HTML and CSS that happens to move. Three tiers, in this file's order:
+  1. Base: every chapter is a still, full-screen painting with its words. This is
+     what reduced motion, short screens and browsers without scroll timelines get.
+  2. Motion allowed: one-shot reveals and the small loops (mist, lamplight, sway).
+  3. Scroll timelines: chapters pin, cross into each other, and the camera moves.
+     Every moving property is transform, opacity, clip-path or mask-position.
+*/
+
+.landing {
+  --ground: #f3eee4;
+  --ground-2: #eae1cf;
+  --surface: #fbf8f2;
+  --ink: #2a231d;
+  --ink-2: #5e5348;
+  --laterite: #8e3f25;
+  --laterite-deep: #74321d;
+  --kasavu: #a8822f;
+  --backwater: #4a5e55;
+  --night: #211a15;
+  --night-ink: #f3eadb;
+  --night-ink-2: #c9bba6;
+  --lamp: #e7b66b;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-film: cubic-bezier(0.65, 0, 0.35, 1);
+  --m: clamp(1.5rem, 5vw, 6rem);
+  --serif: var(--font-landing-serif), Georgia, serif;
+
+  position: relative;
+  overflow-x: clip;
+  color: var(--ink);
+  font-family: var(--font-site-sans), ui-sans-serif, system-ui, sans-serif;
+  interpolate-size: allow-keywords;
+}
+
+/* ---------- Type ---------- */
+
+.landing :is(.l-display-xl, .l-display-l, .l-head-m) {
+  font-family: var(--serif);
+  font-weight: 380;
+  text-wrap: balance;
+  margin: 0;
+}
+.landing .l-display-xl {
+  font-size: clamp(2.6rem, 1.3rem + 4.4vw, 6.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  font-weight: 350;
+  font-variation-settings: "opsz" 72;
+}
+.landing .l-display-l {
+  font-size: clamp(2.25rem, 1.5rem + 3.1vw, 4.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  font-variation-settings: "opsz" 60;
+}
+.landing .l-head-m {
+  font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.4rem);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  font-weight: 400;
+  font-variation-settings: "opsz" 36;
+}
+.landing .l-lead {
+  font-size: clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem);
+  line-height: 1.42;
+  max-width: 30rem;
+  text-wrap: pretty;
+}
+.landing .l-body {
+  font-size: 18px;
+  line-height: 1.6;
+  max-width: 34rem;
+  text-wrap: pretty;
+}
+.landing .l-small {
+  font-size: 15px;
+  line-height: 1.5;
+  max-width: 40rem;
+  color: var(--ink-2);
+}
+.landing .l-eyebrow {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.landing .l-label {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.landing .l-num {
+  font-family: var(--serif);
+  font-style: italic;
+  font-variant-numeric: tabular-nums;
+  font-size: 17px;
+  letter-spacing: 0.01em;
+}
+.landing .l-figure {
+  font-family: var(--serif);
+  font-size: clamp(3rem, 2rem + 4vw, 6rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  font-weight: 350;
+}
+@media (min-width: 768px) {
+  .landing .l-body {
+    font-size: 19px;
+  }
+}
+
+/* Headline lines, each in its own mask. */
+.landing .l-line {
+  display: block;
+  overflow: clip;
+  overflow-clip-margin: 0.12em;
+  padding-bottom: 0.04em;
+}
+.landing .l-line > span {
+  display: block;
+}
+
+.landing .l-copy > * + * {
+  margin-top: clamp(1rem, 2.4svh, 1.6rem);
+}
+.landing .l-copy > .l-eyebrow + * {
+  margin-top: 0.9rem;
+}
+.landing .l-on-dark {
+  color: var(--night-ink);
+  text-shadow: 0 1px 28px rgb(10 8 6 / 0.45);
+}
+.landing .l-on-dark :is(.l-small, .l-face) {
+  color: var(--night-ink-2);
+}
+
+/* ---------- Controls ---------- */
+
+.landing .l-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 56px;
+  padding: 0 1.75rem;
+  border-radius: 999px;
+  background: var(--laterite);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-shadow: none;
+  transition:
+    background-color 200ms var(--ease-out-soft),
+    scale 200ms var(--ease-out-soft);
+}
+.landing .l-btn:hover {
+  background: var(--laterite-deep);
+}
+.landing .l-btn:active {
+  scale: 0.98;
+}
+.landing .l-btn-arrow {
+  transition: translate 200ms var(--ease-out-soft);
+}
+.landing .l-btn:hover .l-btn-arrow {
+  translate: 3px 0;
+}
+.landing .l-btn-night {
+  background: var(--lamp);
+  color: var(--night);
+}
+.landing .l-btn-night:hover {
+  background: #f0c886;
+}
+.landing :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+.landing .l-link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  transition:
+    text-underline-offset 200ms var(--ease-out-soft),
+    color 200ms;
+}
+.landing .l-link:hover {
+  text-underline-offset: 9px;
+}
+.landing .l-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  font-size: 17px;
+  font-weight: 500;
+}
+.landing .l-face {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 15px;
+}
+.landing .l-trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.6rem;
+  font-size: 15px;
+  line-height: 1.45;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.landing .l-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+}
+.landing .l-list > li {
+  padding: 0.7rem 0;
+  border-top: 1px solid rgb(42 35 29 / 0.14);
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+/* ---------- Images and layers ---------- */
+
+.landing .l-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  user-select: none;
+}
+.landing .cover {
+  object-fit: cover;
+}
+.landing .fill {
+  object-fit: contain;
+}
+.landing .layer {
+  position: absolute;
+  inset: 0;
+}
+.landing .ch-stage > :not(.layer) {
+  position: absolute;
+}
+
+/* ---------- 1. Base: each chapter a still painting with its words ---------- */
+
+.landing .ch {
+  position: relative;
+}
+.landing .ch-frame {
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+}
+.landing .ch-stage {
+  position: relative;
+  height: 100%;
+  overflow: clip;
+  background: var(--night);
+}
+
+/* Things that only exist in motion: flights, curtains, the crossing overlays. */
+/* Zero specificity, so the motion tiers can switch them on with a single class. */
+:where(.guide-1, .k3-flight, .k5-glide, .k7-bird, .k8-curtain, .k8-p-leap, .mist-out, .night-in, .k5-shade, .k4-warm, .k1-dawn) {
+  display: none;
+}
+
+/* K1 · hills */
+.k1-mist {
+  top: 30%;
+  left: -20%;
+  width: 140%;
+  aspect-ratio: 3 / 1;
+  opacity: 0.8;
+  pointer-events: none;
+}
+.k1-mist-drift {
+  width: 100%;
+  height: 100%;
+}
+.k1-dawn {
+  background: linear-gradient(rgb(255 238 210 / 0.75), rgb(255 230 190 / 0.35));
+  opacity: 0;
+}
+.k1-scrim {
+  background:
+    radial-gradient(ellipse 62% 72% at 16% 30%, rgb(247 241 231 / 0.66), rgb(247 241 231 / 0.2) 55%, transparent 75%),
+    linear-gradient(transparent 58%, rgb(18 22 14 / 0.6));
+}
+.k1-tea {
+  right: -5vw;
+  bottom: -7svh;
+  width: 54vw;
+  aspect-ratio: 1452 / 1024;
+}
+.k1-text {
+  left: var(--m);
+  top: clamp(108px, 17svh, 190px);
+  width: min(46rem, 56vw);
+}
+.k1-text .l-lead,
+.k1-text .l-face {
+  color: var(--ink);
+}
+.k1-text .l-face {
+  font-weight: 500;
+}
+.k1-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding-top: 0.5rem;
+}
+.k1-trust {
+  left: var(--m);
+  right: var(--m);
+  bottom: 4svh;
+  max-width: 64rem;
+  color: var(--night-ink);
+  text-shadow: 0 1px 16px rgb(0 0 0 / 0.5);
+}
+.guide-1 {
+  left: 0;
+  top: 0;
+  width: 22vw;
+  aspect-ratio: 1741 / 857;
+  opacity: 0;
+}
+
+/* K2 · falls */
+.landing .k2-plate {
+  bottom: -12%;
+}
+.k2-spray {
+  left: 26%;
+  bottom: -4%;
+  width: 74%;
+  aspect-ratio: 3 / 1;
+  opacity: 0.45;
+}
+.k2-scrim {
+  background: linear-gradient(90deg, rgb(16 13 9 / 0.66), rgb(16 13 9 / 0.38) 36%, transparent 60%);
+}
+.k2-vines {
+  right: -7vw;
+  top: -8svh;
+  height: 122svh;
+  aspect-ratio: 2 / 3;
+  scale: -1 1;
+}
+.k2-text {
+  left: var(--m);
+  top: 26svh;
+  width: min(34rem, 42vw);
+}
+.mist-out {
+  background: #f4efe6;
+}
+.mist-out .l-img {
+  opacity: 0.9;
+}
+
+/* K3 · backwaters */
+.k3-boat {
+  left: 15%;
+  top: 56.5%;
+  width: 12vw;
+  aspect-ratio: 2070 / 494;
+}
+.k3-scrim {
+  background: radial-gradient(ellipse 50% 46% at 74% 26%, rgb(247 241 231 / 0.78), rgb(247 241 231 / 0.35) 55%, transparent 76%);
+}
+.k3-bird {
+  right: 2vw;
+  bottom: -3svh;
+  height: 56svh;
+  aspect-ratio: 955 / 1262;
+}
+.k3-flight {
+  right: 6vw;
+  bottom: 26svh;
+  width: 22vw;
+  aspect-ratio: 1256 / 1001;
+}
+.k3-text {
+  left: 55vw;
+  top: 17svh;
+  width: min(32rem, 38vw);
+}
+
+/* K4 · old port */
+.k4-sea {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 69.5%;
+  pointer-events: none;
+}
+.k4-ship {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 10.5vw;
+  aspect-ratio: 16 / 9;
+  translate: 70vw 0;
+  opacity: 0;
+}
+.k4-ship:first-child {
+  opacity: 0.85;
+}
+.k4-warm {
+  background: rgb(255 214 160 / 0.3);
+}
+.k4-text {
+  left: 54vw;
+  top: 15svh;
+  width: min(34rem, 40vw);
+}
+.k4-captions {
+  left: 54vw;
+  bottom: 22svh;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 19px;
+}
+.k4-caption .l-num {
+  margin-right: 0.4rem;
+}
+.k4-close {
+  left: 54vw;
+  bottom: 7svh;
+  width: min(30rem, 40vw);
+}
+
+/* K5a · under the banyan */
+.k5-scrim {
+  background: radial-gradient(ellipse 48% 46% at 50% 24%, rgb(22 17 12 / 0.66), rgb(22 17 12 / 0.25) 60%, transparent 80%);
+}
+.k5-roots {
+  top: -6svh;
+  height: 116svh;
+  aspect-ratio: 1 / 3;
+  overflow: clip;
+}
+.k5-roots .l-img,
+.k6-roots .l-img {
+  width: 200%;
+}
+.k5-roots-l {
+  left: -3vw;
+}
+.k5-roots-r {
+  right: -3vw;
+}
+.k5-roots-r .l-img,
+.k6-roots-r .l-img {
+  margin-left: -100%;
+}
+.k5-glide {
+  left: 0;
+  top: 0;
+  width: 20vw;
+  aspect-ratio: 1741 / 857;
+}
+.k5-perch {
+  right: 19vw;
+  top: 6svh;
+  height: 28svh;
+  aspect-ratio: 996 / 1502;
+}
+.k5-shade {
+  background: rgb(26 40 22 / 0.5);
+}
+.k5-text {
+  left: 50%;
+  translate: -50% 0;
+  top: 13svh;
+  width: min(46rem, 80vw);
+  text-align: center;
+}
+.k5-text .l-lead {
+  margin-inline: auto;
+}
+
+/* K6 · the week, as a still: the stories one after another on paper. */
+.k6 .ch-frame {
+  height: auto;
+}
+.k6 .ch-stage {
+  background: var(--ground-2);
+  color: var(--ink);
+  padding: clamp(5rem, 14svh, 9rem) var(--m);
+}
+.landing .k6 .ch-stage > * {
+  position: relative;
+}
+.k6-roots {
+  display: none;
+}
+.k6-head {
+  max-width: 52rem;
+}
+.k6-stories {
+  list-style: none;
+  margin: clamp(3rem, 8svh, 5rem) 0 0;
+  padding: 0;
+  display: grid;
+  gap: clamp(3rem, 8svh, 5rem);
+}
+.k6-story {
+  display: grid;
+  gap: 1.5rem;
+}
+.k6-window {
+  aspect-ratio: 4 / 5;
+  max-width: 30rem;
+  overflow: clip;
+}
+.k6-index span {
+  color: var(--ink-2);
+}
+.k6-lines {
+  list-style: none;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  font-size: 19px;
+  line-height: 1.5;
+}
+.k6-lines li + li::before {
+  content: "";
+}
+.k6-copy .l-small {
+  margin-top: 0.9rem;
+}
+.k6-more {
+  margin-top: 3rem;
+}
+@media (min-width: 768px) {
+  .k6-story {
+    grid-template-columns: minmax(0, 30rem) minmax(0, 26rem);
+    align-items: end;
+    gap: 3rem;
+  }
+}
+
+/* K7 · coast */
+.k7-dusk {
+  background: linear-gradient(rgb(46 30 64 / 0.6), transparent 62%);
+  opacity: 0;
+}
+.k7-bird {
+  left: 0;
+  top: 41%;
+  width: 4.5vw;
+  aspect-ratio: 1741 / 857;
+}
+.k7-text {
+  left: 27vw;
+  top: 15svh;
+  width: min(44rem, 50vw);
+}
+
+/* K8 · art forms, as a still: one lamp-lit beat after another. */
+.k8 .ch-frame {
+  height: auto;
+}
+.k8 .ch-stage {
+  background: #120d0a;
+}
+.k8-beat {
+  position: relative !important;
+  height: 100svh;
+  min-height: 560px;
+  overflow: clip;
+}
+.k8-beat > :not(.layer) {
+  position: absolute;
+}
+.k8-plate .l-img {
+  scale: -1 1;
+}
+.k8-kalari .k8-plate .l-img {
+  scale: 1;
+}
+.k8-glow {
+  background: radial-gradient(circle at 85% 44%, rgb(231 182 107 / 0.32), transparent 34%);
+}
+.k8-copy {
+  left: var(--m);
+  top: 30svh;
+  width: min(30rem, 32vw);
+}
+.k8-p-kathakali {
+  right: 17vw;
+  bottom: 0;
+  height: 90svh;
+  aspect-ratio: 1122 / 1402;
+}
+.k8-p-crouch {
+  left: 36vw;
+  bottom: 5svh;
+  width: 46vw;
+  aspect-ratio: 1489 / 1020;
+}
+.k8-p-leap {
+  left: 42vw;
+  bottom: 14svh;
+  width: 38vw;
+  aspect-ratio: 1292 / 1170;
+}
+.k8-p-mohini {
+  right: 22vw;
+  bottom: 0;
+  height: 92svh;
+  aspect-ratio: 936 / 1536;
+}
+.k8-sway {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+}
+.k8-curtain {
+  top: 0;
+  left: 0;
+  height: 100svh;
+  aspect-ratio: 2 / 1;
+}
+.k8-curtain .l-img {
+  object-fit: cover;
+}
+.night-in {
+  background: #0b0806;
+}
+
+/* K11 · lamplight */
+.k11-glow {
+  background: radial-gradient(circle at 73% 44%, rgb(231 182 107 / 0.3), transparent 30%);
+}
+.k11-scrim {
+  background: linear-gradient(90deg, rgb(10 8 6 / 0.6), rgb(10 8 6 / 0.2) 50%, transparent 65%);
+}
+.k11-bird {
+  right: 7vw;
+  top: 9svh;
+  height: 24svh;
+  aspect-ratio: 996 / 1502;
+}
+.k11-text {
+  left: var(--m);
+  top: 20svh;
+  width: min(44rem, 52vw);
+}
+
+/* ---------- Paper interludes ---------- */
+
+.landing .paper {
+  position: relative;
+  z-index: 2;
+  background:
+    linear-gradient(rgb(243 238 228 / 0.8), rgb(243 238 228 / 0.8)),
+    var(--ground) url("/landing/26-1536.webp") center top / 1536px auto repeat;
+}
+.landing .paper-2 {
+  background:
+    linear-gradient(rgb(234 225 207 / 0.82), rgb(234 225 207 / 0.82)),
+    var(--ground-2) url("/landing/26-1536.webp") center top / 1536px auto repeat;
+}
+/* The fringe of banyan leaves where a scene meets paper (AAL-24, one shared mask). */
+.landing .paper-rise::before,
+.landing .paper-fall::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: calc(100vw * 244 / 2172);
+  background: var(--ground);
+  mask: url("/landing/24-1600.webp") center bottom / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.landing .paper-rise::before {
+  bottom: calc(100% - 2px);
+}
+.landing .paper-fall::after {
+  top: calc(100% - 2px);
+  scale: 1 -1;
+}
+.landing .paper-2.paper-rise::before,
+.landing .paper-2.paper-fall::after {
+  background: var(--ground-2);
+}
+.landing .paper-inner {
+  width: min(100% - 2 * var(--m), 74rem);
+  margin-inline: auto;
+  padding-block: clamp(5rem, 13svh, 9rem);
+  display: grid;
+  gap: clamp(4rem, 11svh, 7.5rem);
+}
+
+/* K5b · the route of the three health days */
+.k5b-route {
+  position: relative;
+  padding-left: clamp(2.75rem, 6vw, 5rem);
+}
+.k5b-rootline {
+  position: absolute;
+  left: clamp(0.6rem, 1.6vw, 1.4rem);
+  top: 0.4rem;
+  bottom: 0;
+  width: 2px;
+  background: var(--ink);
+  transform-origin: top;
+}
+.k5b-rootline::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  bottom: -2px;
+  width: 10px;
+  height: 18px;
+  border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%;
+  background: var(--ink);
+}
+.k5b-stops {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: clamp(3rem, 8svh, 5rem);
+}
+.k5b-stop {
+  position: relative;
+}
+.k5b-stop::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * clamp(2.75rem, 6vw, 5rem) + clamp(0.6rem, 1.6vw, 1.4rem) - 6px);
+  top: 0.45rem;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ground);
+  border: 2px solid var(--ink);
+}
+.k5b-stop-label {
+  font-family: var(--serif);
+  font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.4rem);
+  line-height: 1.1;
+}
+.k5b-stop-label .l-num {
+  font-size: 0.6em;
+  margin-right: 0.35rem;
+  color: var(--ink-2);
+}
+.k5b-moments {
+  margin: 1.2rem 0 0;
+  display: grid;
+  gap: 1rem;
+}
+.k5b-moments > div {
+  display: grid;
+  gap: 0.25rem 2rem;
+}
+.k5b-moments dt {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 18px;
+  color: var(--ink-2);
+}
+.k5b-moments dd {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.55;
+  max-width: 38rem;
+}
+.k5b-claim {
+  margin-top: 1rem;
+  font-weight: 500;
+}
+@media (min-width: 768px) {
+  .k5b-moments > div {
+    grid-template-columns: 9rem minmax(0, 38rem);
+  }
+}
+.k5b-roles,
+.k5b-tested,
+.k5c-honest,
+.k5c-fit {
+  display: grid;
+  gap: 1.5rem;
+}
+.k5b-cols {
+  display: grid;
+  gap: 2rem;
+}
+@media (min-width: 768px) {
+  .k5b-cols {
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+  }
+}
+.k5b-tiers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2rem;
+}
+.k5b-tiers p {
+  margin-top: 0.5rem;
+  font-size: 18px;
+  line-height: 1.55;
+}
+@media (min-width: 1024px) {
+  .k5b-tiers {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3rem;
+  }
+}
+.k5b-numbers {
+  display: grid;
+  gap: 2rem;
+  margin: 0;
+}
+@media (min-width: 768px) {
+  .k5b-numbers {
+    grid-template-columns: 1fr 1fr;
+  }
+  .k5b-numbers figcaption {
+    grid-column: 1 / -1;
+  }
+}
+.k5b-bar {
+  margin: 0;
+  display: grid;
+  gap: 0.9rem;
+}
+.k5b-bar-track {
+  display: flex;
+  gap: 6px;
+  height: clamp(64px, 9svh, 84px);
+}
+.k5b-bar-group {
+  position: relative;
+  display: flex;
+  gap: 6px;
+}
+.k5b-bar-health {
+  flex: 3;
+}
+.k5b-bar-kerala {
+  flex: 4;
+}
+.k5b-cell {
+  flex: 1;
+  border-radius: 3px;
+  transform-origin: left;
+}
+.k5b-bar-health .k5b-cell {
+  background: var(--kasavu);
+}
+.k5b-bar-kerala .k5b-cell {
+  background: var(--backwater);
+}
+.k5b-bar-word {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(16px, 1.4vw, 19px);
+  font-weight: 500;
+  text-align: center;
+  padding: 0 0.5rem;
+}
+.k5b-bar-health .k5b-bar-word {
+  color: var(--night);
+}
+.k5b-bar-kerala .k5b-bar-word {
+  color: #fff;
+}
+.k5b-act {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+}
+.k5b-act > div {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+@media (min-width: 1024px) {
+  .k5b-act {
+    grid-template-columns: auto 1fr;
+    gap: 4rem;
+  }
+}
+
+/* K5c */
+.k5c-head {
+  display: grid;
+  gap: 1.5rem;
+}
+.k5c-qa {
+  margin: 0;
+  display: grid;
+  gap: 1.75rem;
+}
+.k5c-qa dt {
+  font-family: var(--serif);
+  font-size: clamp(1.3rem, 1.15rem + 0.6vw, 1.7rem);
+  line-height: 1.2;
+}
+.k5c-qa dd {
+  margin: 0.5rem 0 0;
+  font-size: 18px;
+  line-height: 1.6;
+  max-width: 42rem;
+}
+@media (min-width: 1024px) {
+  .k5c-qa {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3rem;
+  }
+}
+.k5c-quotes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2.5rem;
+}
+.k5c-act {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+/* K9, K10 */
+.k9 .paper-inner {
+  padding-block: clamp(4rem, 10svh, 6rem);
+}
+.k9-inner {
+  display: grid;
+  gap: 1.25rem 4rem;
+  border-top: 1px solid var(--kasavu);
+  padding-top: 2rem;
+}
+.k9-inner > div > * + * {
+  margin-top: 0.75rem;
+}
+@media (min-width: 1024px) {
+  .k9-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+}
+.k10-inner {
+  gap: 3rem;
+}
+@media (min-width: 1024px) {
+  .k10-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    align-items: start;
+  }
+}
+.l-faq {
+  border-bottom: 1px solid rgb(42 35 29 / 0.16);
+  margin-bottom: 1.5rem;
+}
+.l-faq details {
+  border-top: 1px solid rgb(42 35 29 / 0.16);
+}
+.l-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: 68px;
+  padding: 0.75rem 0;
+  font-size: clamp(18px, 1rem + 0.3vw, 21px);
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+.l-faq summary::-webkit-details-marker {
+  display: none;
+}
+.l-faq details > p {
+  padding: 0 3rem 1.5rem 0;
+  font-size: 18px;
+  line-height: 1.6;
+  max-width: 44rem;
+  color: var(--ink-2);
+}
+.l-faq details::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition:
+    block-size 280ms var(--ease-out-soft),
+    content-visibility 280ms allow-discrete;
+}
+.l-faq details[open]::details-content {
+  block-size: auto;
+}
+.l-chevron {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  transition: rotate 280ms var(--ease-out-soft);
+}
+.l-chevron::before,
+.l-chevron::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  width: 9px;
+  height: 2px;
+  background: currentColor;
+}
+.l-chevron::before {
+  left: 0;
+  rotate: 45deg;
+}
+.l-chevron::after {
+  right: 0;
+  rotate: -45deg;
+}
+.l-faq details[open] .l-chevron {
+  rotate: 180deg;
+}
+
+/* ---------- The time of day (M-TIME) ---------- */
+
+.l-time {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .l-time {
+    display: block;
+    position: fixed;
+    z-index: 30;
+    left: 1.1rem;
+    bottom: 1.5rem;
+    margin: 0;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    background: rgb(243 238 228 / 0.78);
+    color: var(--ink-2);
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 17px;
+    font-variant-numeric: tabular-nums;
+    transition:
+      background-color 400ms,
+      color 400ms;
+  }
+  html[data-tone="night"] .l-time {
+    background: rgb(33 26 21 / 0.7);
+    color: var(--night-ink-2);
+  }
+  .l-time span {
+    display: block;
+  }
+}
+
+/* ---------- The site header and footer on this page ---------- */
+
+html:has(.landing) body {
+  background: var(--color-night);
+}
+html:has(.landing) [data-header]:not([data-open]) {
+  color: #2a231d;
+}
+html:has(.landing) [data-header][data-solid]:not([data-open]) {
+  background: rgb(243 238 228 / 0.94);
+}
+html[data-tone="night"]:has(.landing) [data-header]:not([data-open]) {
+  color: #f3eadb;
+}
+html[data-tone="night"]:has(.landing) [data-header][data-solid]:not([data-open]) {
+  background: rgb(33 26 21 / 0.94);
+}
+html:has(.landing) [data-header-cta] {
+  background: #8e3f25;
+  color: #fff;
+  transition:
+    opacity 240ms,
+    visibility 240ms,
+    background-color 200ms;
+}
+html:has(.landing) [data-header-cta]:hover {
+  background: #74321d;
+}
+html[data-tone="night"]:has(.landing) [data-header-cta] {
+  background: #e7b66b;
+  color: #211a15;
+}
+/* One call to action per screen (M-NAV-3): the header's steps aside for the page's own. */
+html[data-cta-visible]:has(.landing) [data-header-cta] {
+  opacity: 0;
+  visibility: hidden;
+}
+/* The footer keeps its night ground; the canal photograph is not part of this page's day. */
+html:has(.landing) footer {
+  grid-template-columns: 1fr;
+}
+html:has(.landing) footer > :first-child {
+  display: none;
+}
+
+/* ---------- 2. Motion allowed: reveals and small loops ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Paper: each block rises once as it arrives (M-TXT-1, M-TXT-2). */
+  html[data-js] .paper [data-reveal] > *,
+  html[data-js] .k6-head {
+    opacity: 0;
+    translate: 0 16px;
+    transition:
+      opacity 700ms var(--ease-out-soft),
+      translate 700ms var(--ease-out-soft);
+  }
+  html[data-js] .paper [data-reveal] > :nth-child(2) {
+    transition-delay: 70ms;
+  }
+  html[data-js] .paper [data-reveal] > :nth-child(3) {
+    transition-delay: 140ms;
+  }
+  html[data-js] .paper [data-reveal] > :nth-child(n + 4) {
+    transition-delay: 210ms;
+  }
+  html[data-js] .paper [data-reveal][data-in] > *,
+  html[data-js] .k6-head[data-in] {
+    opacity: 1;
+    translate: 0 0;
+  }
+  html[data-js] .paper [data-reveal] .l-line > span {
+    translate: 0 105%;
+    transition: translate 900ms var(--ease-out-soft) calc(var(--i, 0) * 90ms);
+  }
+  html[data-js] .paper [data-reveal][data-in] .l-line > span {
+    translate: 0 0;
+  }
+
+  /* The 3 + 4 bar fills once (M-K5-2). */
+  html[data-js] .k5b-cell {
+    scale: 0 1;
+    transition: scale 600ms var(--ease-out-soft) calc(var(--i) * 70ms);
+  }
+  html[data-js] .k5b-bar[data-in] .k5b-cell {
+    scale: 1 1;
+  }
+
+  /* K1 on load: dawn comes up, the words rise, then the guide glides out of the mist (M-K1-1, M-GUIDE-1). */
+  .k1-dawn {
+    display: block;
+    animation: l-dawn 1800ms var(--ease-film) 100ms both;
+  }
+  html[data-js] .k1 .l-line > span {
+    animation: l-line-up 1000ms var(--ease-out-soft) both;
+    animation-delay: calc(350ms + var(--i) * 110ms);
+  }
+  html[data-js] .k1-text > :not(h1),
+  html[data-js] .k1-trust {
+    animation: l-fade-up 800ms var(--ease-out-soft) 900ms both;
+  }
+  html[data-js] .k1-trust {
+    animation-delay: 1300ms;
+  }
+  html[data-js]:not([data-lite]) .guide-1 {
+    display: block;
+    animation: l-guide-1 5200ms var(--ease-film) 2400ms both;
+  }
+
+  /* The guide settles in the lamplight (M-GUIDE-7). */
+  html[data-js] .k11-bird:not([data-in]) {
+    opacity: 0;
+  }
+  html[data-js] .k11-bird[data-in] {
+    animation: l-settle 1400ms var(--ease-out-soft) 300ms both;
+  }
+
+  /* Ambient loops, only while their chapter is on screen. */
+  .k1-mist-drift,
+  .k2-spray,
+  .k8-glow,
+  .k11-glow,
+  .k8-sway {
+    animation-play-state: paused;
+  }
+  .ch[data-live] :is(.k1-mist-drift, .k2-spray, .k8-glow, .k11-glow, .k8-sway) {
+    animation-play-state: running;
+  }
+  .k1-mist-drift {
+    animation: l-drift 26s ease-in-out infinite alternate paused;
+  }
+  .k2-spray {
+    animation: l-spray 3.2s ease-in-out infinite alternate paused;
+  }
+  .k8-glow,
+  .k11-glow {
+    animation: l-lamp 2.8s ease-in-out infinite paused;
+  }
+  .k8-sway {
+    animation: l-sway 6s ease-in-out infinite alternate paused;
+  }
+}
+
+@keyframes l-dawn {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes l-line-up {
+  from {
+    translate: 0 105%;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes l-fade-up {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes l-guide-1 {
+  0% {
+    opacity: 0;
+    translate: 74vw 34svh;
+    scale: 0.42;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    translate: -34vw 66svh;
+    scale: 1.05;
+  }
+}
+@keyframes l-settle {
+  0% {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+  60% {
+    opacity: 1;
+    translate: 0 2px;
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes l-drift {
+  to {
+    translate: -4% 0;
+  }
+}
+@keyframes l-spray {
+  from {
+    opacity: 0.32;
+  }
+  to {
+    opacity: 0.6;
+  }
+}
+@keyframes l-lamp {
+  0%,
+  100% {
+    opacity: 0.88;
+  }
+  22% {
+    opacity: 1;
+  }
+  41% {
+    opacity: 0.93;
+  }
+  63% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.9;
+  }
+}
+@keyframes l-sway {
+  from {
+    rotate: -1.5deg;
+  }
+  to {
+    rotate: 1.5deg;
+  }
+}
+
+/* ---------- 3. Scroll timelines: the cinematic page ---------- */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 560px) {
+    .landing .ch {
+      --entry: 0svh;
+      --cover: 100svh;
+      --S: calc(100% - var(--cover));
+      height: calc(100svh + var(--solo, 80svh) + var(--cover));
+      view-timeline: --ch block;
+      /* The site's scroll padding (for the fixed header) would otherwise shrink every timeline. */
+      view-timeline-inset: 0px;
+    }
+    .landing .ch[data-enter] {
+      --entry: 100svh;
+      margin-top: -100svh;
+    }
+    .landing .ch-frame {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      min-height: 0;
+    }
+    .landing .ch-stage {
+      position: absolute;
+      inset: 0;
+      height: 100svh;
+    }
+    .landing .ch[data-live] .ch-stage > * {
+      will-change: transform, opacity;
+    }
+
+    /* Paper rises over the pinned scene before it lets go (M-T5b, M-T89). */
+    .landing .paper-rise {
+      margin-top: -100svh;
+    }
+
+    /* Arrivals: the new stage is held still in the viewport while it crosses in (and not before: no backwards fill). */
+    .landing .ch[data-enter] .ch-stage {
+      animation: l-hold linear forwards;
+      animation-timeline: --ch;
+      animation-range: entry 0% entry 100%;
+    }
+    .landing .ch:is([data-enter="fade"], [data-enter="dark"]) .ch-stage {
+      animation:
+        l-hold linear forwards,
+        l-in linear both;
+      animation-timeline: --ch, --ch;
+      animation-range:
+        entry 0% entry 100%,
+        entry 10% entry 80%;
+    }
+    .landing .ch[data-enter="dark"] .ch-stage {
+      animation-range:
+        entry 0% entry 100%,
+        entry 0% entry 45%;
+    }
+    /* Down through the mist (M-T12): the hills fade into mist, then the mist clears onto the falls. */
+    .landing .ch[data-enter="mist"] .ch-stage {
+      animation:
+        l-hold linear forwards,
+        l-in linear both;
+      animation-timeline: --ch, --ch;
+      animation-range:
+        entry 0% entry 100%,
+        entry 5% entry 45%;
+    }
+    .landing .mist-out {
+      display: block;
+      animation: l-mist-clear linear both;
+      animation-timeline: --ch;
+      animation-range: entry 50% contain 35svh;
+      mask-image: linear-gradient(transparent, #000 30%);
+      mask-size: 100% 300%;
+      mask-repeat: no-repeat;
+    }
+    /* Along the current (M-T23): the backwater slides in from the right, moving west. */
+    .landing .ch[data-enter="current"] .ch-stage {
+      animation:
+        l-hold linear forwards,
+        l-current linear both;
+      animation-timeline: --ch, --ch;
+      animation-range:
+        entry 0% entry 100%,
+        entry 0% entry 100%;
+      mask-image: linear-gradient(to right, transparent 38%, #000 62%);
+      mask-size: 300% 100%;
+      mask-repeat: no-repeat;
+    }
+    /* Under paper (M-T56): the stage waits beneath the paper as it lifts away. */
+    .landing .ch[data-enter="under"] {
+      z-index: 0;
+    }
+
+    /* Headlines in scenes rise with the scroll as the chapter settles. */
+    .landing .ch[data-enter] :is(.l-copy, .k6-head) .l-line > span {
+      animation: l-line-up linear both;
+      animation-timeline: --ch;
+      animation-range: entry calc(55% + var(--i) * 9%) contain calc(5svh + var(--i) * 4svh);
+    }
+    .landing .ch[data-enter] .l-copy > :not(.l-lines, .l-eyebrow, h3) {
+      animation: l-fade-up linear both;
+      animation-timeline: --ch;
+      animation-range: entry 80% contain 18svh;
+    }
+
+    /* K1: the camera pushes in, the mist thins, the tea passes, the words leave last (M-K1-2 to 4). */
+    .k1 {
+      --solo: 70svh;
+    }
+    .k1-plate,
+    .k3-plate,
+    .k4-plate,
+    .k7-plate,
+    .k11-plate {
+      animation: l-push linear both;
+      animation-timeline: --ch;
+      animation-range: entry 0% contain 100%;
+    }
+    .k1-mist {
+      animation: l-thin linear both;
+      animation-timeline: --ch;
+      animation-range: contain 0% contain 100%;
+    }
+    .k1-tea {
+      animation: l-pass-down linear both;
+      animation-timeline: --ch;
+      animation-range: contain 0% contain 100%;
+    }
+    .k1-text,
+    .k1-trust {
+      animation: l-leave linear both;
+      animation-timeline: --ch;
+      animation-range: contain 18% contain 52%;
+    }
+    html[data-js] .k1-text > :not(h1),
+    html[data-js] .k1-trust {
+      animation:
+        l-fade-up 800ms var(--ease-out-soft) 900ms both,
+        l-leave linear both;
+      animation-timeline: auto, --ch;
+      animation-range: normal, contain 18% contain 52%;
+    }
+    html[data-js] .k1-trust {
+      animation-delay: 1300ms, 0s;
+    }
+
+    /* K2: descend with the water, vines pass the lens (M-K2-1, M-K2-2). */
+    .k2 {
+      --solo: 70svh;
+    }
+    .k2-plate {
+      animation: l-descend linear both;
+      animation-timeline: --ch;
+      animation-range: entry 0% contain 100%;
+    }
+    .k2-vines {
+      animation: l-vines linear both;
+      animation-timeline: --ch;
+      animation-range: entry 0% contain 100%;
+    }
+
+    /* K3: the boat drifts; the kingfisher leaves its stake (M-K3-1, M-GUIDE-3). */
+    .k3 {
+      --solo: 90svh;
+    }
+    .k3-boat {
+      animation: l-boat linear both;
+      animation-timeline: --ch;
+      animation-range: entry 50% contain 100%;
+    }
+    .k3-bird {
+      animation: l-perch-off linear both;
+      animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * 0.5) contain calc(var(--S) * 0.52);
+    }
+    .k3-flight {
+      display: block;
+      animation: l-kingfisher linear both;
+      animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * 0.5) contain calc(var(--S) * 0.95);
+    }
+
+    /* K4: five ships of the eras cross the horizon, one per step, each named as it passes (M-K4-1). */
+    .k4 {
+      --solo: 230svh;
+    }
+    .k4-warm {
+      display: block;
+      animation: l-out linear both;
+      animation-timeline: --ch;
+      animation-range: entry 40% contain 20svh;
+    }
+    .k4-ship,
+    .k4-ship:first-child {
+      translate: none;
+      animation: l-ship linear both;
+      animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * var(--k) / 5.15) contain calc(var(--S) * (var(--k) + 1.15) / 5.15);
+    }
+    .k4-caption {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      white-space: nowrap;
+      animation: l-caption linear both;
+      animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * var(--k) / 5.15) contain calc(var(--S) * (var(--k) + 1.15) / 5.15);
+    }
+    .k4-close {
+      animation: l-in linear both;
+      animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * 0.86) contain calc(var(--S) * 0.98);
+    }
+
+    /* K5a: walk in under the canopy; the roots part; the hornbill glides in and settles (M-K5a-1, M-GUIDE-4). */
+    .k5 {
+      --solo: 90svh;
+    }
+    .k5-plate {
+      transform-origin: 50% 62%;
+      animation: l-push-deep linear both;
+      animation-timeline: --ch;
+      animation-range: entry 0% contain 100%;
+    }
+    .k5-shade {
+      display: block;
+      animation: l-out linear both;
+      animation-timeline: --ch;
+      animation-range: entry 45% contain 15svh;
+    }
+    .k5-roots-l {
+      animation: l-part-l linear both;
+      animation-timeline: --ch;
+      animation-range: entry 30% contain 100%;
+    }
+    .k5-roots-r {
+      animation: l-part-r linear both;
+      animation-timeline: --ch;
+      animation-range: entry 30% contain 100%;
+    }
+    html:not([data-lite]) .k5-glide {
+      display: block;
+      animation: l-glide-in linear both;
+      animation-timeline: --ch;
+      animation-range: entry 85% contain calc(var(--S) * 0.42);
+    }
+    html:not([data-lite]) .k5-perch {
+      animation: l-land linear both;
+      animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * 0.4) contain calc(var(--S) * 0.5);
+    }
+
+    /* K7: the sunset deepens; the hornbill crosses the sun (M-K7-1, M-GUIDE-6). */
+    .k7 {
+      --solo: 70svh;
+    }
+    .k7-dusk {
+      animation: l-dusk linear both;
+      animation-timeline: --ch;
+      animation-range: contain 0% contain 100%;
+    }
+    .k7-bird {
+      display: block;
+      animation: l-sun-cross linear both;
+      animation-timeline: --ch;
+      animation-range: entry 60% contain calc(var(--S) * 0.9);
+    }
+
+    /* K8: lamp, Kathakali, a mural curtain, Kalaripayattu, the curtain again, Mohiniyattam (M-K8-1 to 3). */
+    .k8 {
+      --solo: 340svh;
+    }
+    .k8 .ch-frame {
+      height: 100svh;
+    }
+    .k8-beat {
+      position: absolute !important;
+      inset: 0;
+      height: auto;
+      min-height: 0;
+    }
+    .night-in {
+      display: block;
+      animation: l-out linear both;
+      animation-timeline: --ch;
+      animation-range: entry 45% contain 12svh;
+    }
+    .k8-lamp .k8-glow {
+      animation:
+        l-in linear both,
+        l-lamp 2.8s ease-in-out infinite paused;
+      animation-timeline: --ch, auto;
+      animation-range: entry 70% contain 10svh, normal;
+    }
+    /* The lamp's words leave before the dancer's arrive, so the two never sit on each other. */
+    .k8-lamp .k8-copy {
+      animation: l-out linear both;
+      animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * 0.07) contain calc(var(--S) * 0.13);
+    }
+    .k8-kathakali .k8-copy {
+      animation: l-in linear both;
+      animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * 0.16) contain calc(var(--S) * 0.24);
+    }
+    .k8-kathakali {
+      animation: l-in linear both;
+      animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * 0.12) contain calc(var(--S) * 0.24);
+    }
+    .k8-p-kathakali {
+      transform-origin: 50% 100%;
+      animation: l-emerge linear both;
+      animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * 0.1) contain calc(var(--S) * 0.3);
+    }
+    .k8-kalari {
+      animation: l-cut linear both;
+      animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * 0.505) contain calc(var(--S) * 0.515);
+    }
+    .k8-mohini {
+      animation: l-cut linear both;
+      animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * 0.785) contain calc(var(--S) * 0.795);
+    }
+    .k8-curtain {
+      display: block;
+      animation: l-curtain linear both;
+      animation-timeline: --ch;
+    }
+    .k8-curtain-1 {
+      animation-range: contain calc(var(--S) * 0.38) contain calc(var(--S) * 0.64);
+    }
+    .k8-curtain-2 {
+      animation-range: contain calc(var(--S) * 0.66) contain calc(var(--S) * 0.92);
+    }
+    html:not([data-lite]) .k8-p-crouch {
+      animation: l-out linear both;
+      animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * 0.645) contain calc(var(--S) * 0.65);
+    }
+    .k8-p-leap {
+      display: block;
+      animation: l-leap linear both;
+      animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * 0.645) contain calc(var(--S) * 0.76);
+    }
+
+    /* K11: the last push in, under the lamp (M-K11-1). */
+    .landing .k11 {
+      --solo: 70svh;
+      --cover: 0svh;
+    }
+
+    /* K6 pins only where there is room for the window and the words side by side. */
+    @media (min-width: 1024px) {
+      .k6 {
+        --solo: 300svh;
+      }
+      .k6 .ch-frame {
+        height: 100svh;
+      }
+      .k6 .ch-stage {
+        padding: 0;
+        background:
+          linear-gradient(rgb(234 225 207 / 0.84), rgb(234 225 207 / 0.84)),
+          var(--ground-2) url("/landing/26-1536.webp") center / cover;
+      }
+      .landing .k6 .ch-stage > * {
+        position: absolute;
+      }
+      .k6-roots {
+        display: block;
+        top: -4svh;
+        height: 108svh;
+        aspect-ratio: 1 / 3;
+        overflow: clip;
+      }
+      .k6-roots-l {
+        left: -2vw;
+        animation: l-part-wide-l linear both;
+        animation-timeline: --ch;
+        animation-range: contain var(--S) contain 100%;
+      }
+      .k6-roots-r {
+        right: -2vw;
+        animation: l-part-wide-r linear both;
+        animation-timeline: --ch;
+        animation-range: contain var(--S) contain 100%;
+      }
+      .k6-head {
+        left: 21vw;
+        top: 13svh;
+        width: 30vw;
+      }
+      .k6-head .l-display-xl {
+        font-size: clamp(2.25rem, 1.2rem + 2.4vw, 3.9rem);
+        line-height: 1.02;
+      }
+      .k6-stories {
+        inset: 0;
+        margin: 0;
+        display: block;
+      }
+      .k6-story {
+        position: absolute;
+        inset: 0;
+        display: block;
+      }
+      .k6-window {
+        position: absolute;
+        right: 17vw;
+        top: 11svh;
+        width: 27vw;
+        height: 78svh;
+        max-width: none;
+        aspect-ratio: auto;
+        animation: l-window linear both;
+        animation-timeline: --ch;
+        animation-range: contain calc(var(--S) * var(--k) / var(--n)) contain calc(var(--S) * (var(--k) + 0.4) / var(--n));
+      }
+      .k6-window .l-img {
+        animation: l-settle-img linear both;
+        animation-timeline: --ch;
+        animation-range: contain calc(var(--S) * var(--k) / var(--n)) contain calc(var(--S) * (var(--k) + 1) / var(--n));
+      }
+      .k6-copy {
+        position: absolute;
+        left: 21vw;
+        top: 52svh;
+        width: 26vw;
+        animation: l-story-copy linear both;
+        animation-timeline: --ch;
+        animation-range: contain calc(var(--S) * (var(--k) - 0.15) / var(--n)) contain calc(var(--S) * (var(--k) + 1) / var(--n));
+      }
+      .k6-story:first-child .k6-window {
+        animation: none;
+      }
+      .k6-story:first-child .k6-copy {
+        animation-name: l-story-copy-first;
+        animation-range: contain 0% contain calc(var(--S) / var(--n));
+      }
+      .k6-story:last-child .k6-copy {
+        animation-name: l-story-copy-last;
+      }
+      .k6-more {
+        left: 21vw;
+        bottom: 7svh;
+        margin: 0;
+      }
+    }
+    @media (max-width: 1023px) {
+      .landing .k6 {
+        height: auto;
+        --cover: 0svh;
+      }
+      .landing .k6[data-enter] {
+        margin-top: 0;
+      }
+      .k6 .ch-frame {
+        position: relative;
+        height: auto;
+      }
+      .landing .k6 .ch-stage {
+        position: relative;
+        height: auto;
+        animation: none;
+      }
+      .landing .k7[data-enter] {
+        margin-top: 0;
+        --entry: 0svh;
+      }
+      .landing .k7[data-enter] .ch-stage {
+        animation: none;
+      }
+    }
+  }
+}
+
+@keyframes l-hold {
+  from {
+    translate: 0 -100%;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes l-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes l-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes l-cut {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes l-mist-clear {
+  from {
+    mask-position: 0 100%;
+  }
+  to {
+    mask-position: 0 0%;
+  }
+}
+@keyframes l-current {
+  from {
+    mask-position: 0% 0;
+  }
+  to {
+    mask-position: 100% 0;
+  }
+}
+@keyframes l-push {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+@keyframes l-push-deep {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.1);
+  }
+}
+@keyframes l-thin {
+  to {
+    opacity: 0.35;
+    transform: translateX(-6%) translateY(-6%) scale(1.15);
+  }
+}
+@keyframes l-pass-down {
+  to {
+    transform: translateY(16svh) scale(1.06);
+  }
+}
+@keyframes l-leave {
+  to {
+    opacity: 0;
+    transform: translateY(-48px);
+  }
+}
+@keyframes l-descend {
+  to {
+    transform: translateY(-9%);
+  }
+}
+@keyframes l-vines {
+  from {
+    transform: translateY(4svh);
+  }
+  to {
+    transform: translateY(-16svh);
+  }
+}
+@keyframes l-boat {
+  to {
+    transform: translateX(-6vw);
+  }
+}
+@keyframes l-perch-off {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes l-kingfisher {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(1);
+  }
+  4% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-75vw, -70svh) scale(0.55);
+  }
+}
+@keyframes l-ship {
+  0% {
+    opacity: 0;
+    transform: translateX(94vw);
+  }
+  16% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(50vw);
+  }
+}
+@keyframes l-caption {
+  0%,
+  18% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  32%,
+  70% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  86%,
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@keyframes l-part-l {
+  to {
+    transform: translateX(-7vw);
+  }
+}
+@keyframes l-part-r {
+  to {
+    transform: translateX(7vw);
+  }
+}
+@keyframes l-part-wide-l {
+  to {
+    transform: translateX(-60%);
+  }
+}
+@keyframes l-part-wide-r {
+  to {
+    transform: translateX(60%);
+  }
+}
+@keyframes l-glide-in {
+  0% {
+    opacity: 0;
+    transform: translate(86vw, 34svh) scale(0.5);
+  }
+  12% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(64vw, 6svh) scale(0.72);
+  }
+}
+@keyframes l-land {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes l-dusk {
+  to {
+    opacity: 0.9;
+  }
+}
+@keyframes l-sun-cross {
+  from {
+    transform: translate(104vw, 0);
+  }
+  to {
+    transform: translate(64vw, -4svh);
+  }
+}
+@keyframes l-emerge {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes l-curtain {
+  from {
+    transform: translateX(100vw);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes l-leap {
+  0% {
+    opacity: 1;
+    transform: translateY(4svh);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(-3svh);
+  }
+}
+@keyframes l-window {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes l-settle-img {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes l-story-copy {
+  0%,
+  15% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  32%,
+  82% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+@keyframes l-story-copy-first {
+  0%,
+  82% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+@keyframes l-story-copy-last {
+  0%,
+  15% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  32%,
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Phones and narrow screens ---------- */
+
+@media (max-width: 767px) {
+  .landing {
+    --m: 1.5rem;
+  }
+  .landing .l-display-xl {
+    font-size: clamp(2.4rem, 1.2rem + 6vw, 3.4rem);
+  }
+  .landing .l-display-l {
+    font-size: clamp(2.1rem, 1.3rem + 4.4vw, 2.9rem);
+  }
+
+  .k1-text,
+  .k2-text,
+  .k3-text,
+  .k4-text,
+  .k7-text,
+  .k11-text {
+    left: var(--m);
+    right: var(--m);
+    width: auto;
+  }
+  .k1-text {
+    top: 92px;
+  }
+  .k1-scrim {
+    background:
+      linear-gradient(rgb(247 241 231 / 0.72), rgb(247 241 231 / 0.35) 45%, transparent 62%),
+      linear-gradient(transparent 70%, rgb(18 22 14 / 0.7));
+  }
+  .k1-tea {
+    width: 96vw;
+    right: -18vw;
+    bottom: -4svh;
+  }
+  .k1-trust {
+    bottom: 2.5svh;
+    font-size: 14px;
+  }
+  .guide-1 {
+    width: 42vw;
+  }
+
+  .k2-text {
+    top: auto;
+    bottom: 9svh;
+  }
+  .k2-scrim {
+    background: linear-gradient(transparent 38%, rgb(16 13 9 / 0.72) 72%);
+  }
+  .k2-vines {
+    height: 62svh;
+    right: -22vw;
+    top: -6svh;
+  }
+
+  .k3-text {
+    top: 92px;
+  }
+  .k3-scrim {
+    background: linear-gradient(rgb(247 241 231 / 0.6), transparent 48%);
+  }
+  .k3-boat {
+    display: none;
+  }
+  .k3-bird {
+    height: 34svh;
+    right: -2vw;
+  }
+  .k3-flight {
+    width: 40vw;
+    bottom: 16svh;
+  }
+
+  .k4-sea {
+    height: 43%;
+  }
+  /* The nets are busy behind the words on a phone: wash the lower frame toward the evening sea. */
+  .k4-plate::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 42%, rgb(243 238 228 / 0.78) 58%, rgb(243 238 228 / 0.82));
+  }
+  .k4-ship {
+    width: 32vw;
+  }
+  .k4-text {
+    top: 50svh;
+  }
+  .k4-captions {
+    left: var(--m);
+    bottom: 15svh;
+  }
+  .k4-close {
+    left: var(--m);
+    width: auto;
+    right: var(--m);
+    bottom: 5svh;
+    font-size: 1.1rem;
+  }
+
+  .k5-text {
+    top: 92px;
+  }
+  .k5-scrim {
+    background: linear-gradient(rgb(22 17 12 / 0.7), rgb(22 17 12 / 0.3) 50%, transparent 70%);
+  }
+  .k5-roots {
+    height: 100svh;
+    top: 0;
+  }
+  .k5-roots-l {
+    left: -12vw;
+  }
+  .k5-roots-r {
+    right: -12vw;
+  }
+  .k5-perch {
+    right: 8vw;
+    top: auto;
+    bottom: 26svh;
+    height: 20svh;
+  }
+
+  .k7-plate .l-img {
+    object-position: 80% 50%;
+  }
+  .k7-text {
+    top: 96px;
+  }
+  .k7-bird {
+    top: 46%;
+    width: 9vw;
+  }
+
+  .k8-copy {
+    left: var(--m);
+    right: var(--m);
+    width: auto;
+    top: auto;
+    bottom: 6svh;
+  }
+  .k8-beat::after {
+    content: "";
+    position: absolute;
+    inset: 45% 0 0;
+    background: linear-gradient(transparent, rgb(11 8 6 / 0.85) 55%);
+  }
+  .k8-copy {
+    z-index: 1;
+  }
+  .k8-glow {
+    background: radial-gradient(circle at 70% 60%, rgb(231 182 107 / 0.3), transparent 40%);
+  }
+  .k8-p-kathakali {
+    right: 50%;
+    translate: 50% 0;
+    height: 70svh;
+    bottom: 22svh;
+  }
+  .k8-p-crouch,
+  .k8-p-leap {
+    left: 2vw;
+    width: 96vw;
+    bottom: 34svh;
+  }
+  .k8-p-mohini {
+    right: 50%;
+    translate: 50% 0;
+    height: 72svh;
+    bottom: 20svh;
+  }
+
+  .k11-text {
+    top: 96px;
+  }
+  .k11-scrim {
+    background: linear-gradient(rgb(10 8 6 / 0.7), rgb(10 8 6 / 0.25) 50%, transparent 70%);
+  }
+  .k11-bird {
+    right: 4vw;
+    top: auto;
+    bottom: 30svh;
+    height: 16svh;
+  }
+  .k11-glow {
+    background: radial-gradient(circle at 74% 66%, rgb(231 182 107 / 0.3), transparent 36%);
+  }
+
+  .k5b-bar-track {
+    flex-direction: column;
+    height: auto;
+  }
+  .k5b-bar-group {
+    height: 64px;
+  }
+}
+
+/* Tablets in portrait take the phone compositions for the scenes. */
+@media (min-width: 768px) and (max-aspect-ratio: 5/6) {
+  .k1-text,
+  .k3-text,
+  .k4-text,
+  .k7-text,
+  .k11-text {
+    left: var(--m);
+    width: min(40rem, 84vw);
+  }
+  .k4-text {
+    top: 50svh;
+  }
+}
+
+/* Lite mode (05 §8): the plate and one near layer per chapter, no blend of extra layers. */
+html[data-lite] .landing .lite-drop {
+  display: none !important;
+}

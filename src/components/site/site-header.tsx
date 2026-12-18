@@ -48,7 +48,7 @@ export function SiteHeader({ phone }: { phone?: string }) {
   }, [open]);
 
   return (
-    <header className={cn("fixed inset-x-0 top-0 z-40 text-night-ink transition-[background-color,transform] duration-500 ease-out", solid || open ? "bg-night" : "bg-transparent", hidden && !open && "has-[:focus-visible]:translate-y-0 -translate-y-full")}>
+    <header data-header data-solid={solid || open ? "" : undefined} data-open={open ? "" : undefined} className={cn("fixed inset-x-0 top-0 z-40 text-night-ink transition-[background-color,transform] duration-500 ease-out", solid || open ? "bg-night" : "bg-transparent", hidden && !open && "has-[:focus-visible]:translate-y-0 -translate-y-full")}>
       <div className="flex h-20 items-center justify-between gap-4 px-5 sm:px-8 lg:px-[5vw]">
         <Link href="/" className="site-display shrink-0 text-[26px] leading-none" aria-label="Aal Care, home">
           Aal Care
@@ -79,7 +79,7 @@ export function SiteHeader({ phone }: { phone?: string }) {
           <Link href="/trip/sign-in" className="hidden min-h-12 items-center text-[16px] transition-opacity hover:opacity-70 sm:inline-flex">
             My trip
           </Link>
-          <Link href="/talk" className={cn(ctaClass, "px-5 text-[16px]")}>
+          <Link href="/talk" data-header-cta className={cn(ctaClass, "px-5 text-[16px]")}>
             <span className="whitespace-nowrap sm:hidden">Free conversation</span>
             <span className="hidden sm:inline">Book a free conversation</span>
           </Link>
