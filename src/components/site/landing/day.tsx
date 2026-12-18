@@ -20,14 +20,14 @@ export function Hills({ providersChecked }: { providersChecked: boolean }) {
         <Depth id="01-L2" d={0.16} className="k1-mist lite-drop" />
         <Depth id="01-L3" d={0.42} />
       </Scene>
-      {/* The guide sweeps in close and glides away into the mist, once, on arrival. */}
-      <div className="k1-flight lite-drop" aria-hidden="true">
-        <Sprite id="04-fly" beat="0.9s" />
-      </div>
       <div className="layer k1-dawn" aria-hidden="true" />
       <div className="layer k1-scrim" aria-hidden="true" />
       <div className="px k1-tea" style={{ "--d": 0.9 } as React.CSSProperties} aria-hidden="true">
         <Pic id="03" sizes="(max-width: 767px) 90vw, 56vw" className="fill" />
+      </div>
+      {/* The guide sweeps in close and glides away into the mist, once, on arrival; in front of the near tea, since it starts closest to us. */}
+      <div className="k1-flight lite-drop" aria-hidden="true">
+        <Sprite id="04-fly" beat="0.9s" />
       </div>
 
       <div className="k1-text l-copy">
@@ -150,7 +150,7 @@ export function Aalmaram() {
   const c = LANDING.aalmaram;
   return (
     <Chapter id="aalmaram" className="k5" time={c.time} enter="fade" labelledBy="aalmaram-title">
-      <Scene className="k5-scene" focusX={0.78}>
+      <Scene className="k5-scene" focusX={0.78} focusY={0.2}>
         <Depth id="12-L0" d={0.05} />
         <Depth id="12-L1" d={0.32} />
         <Depth id="12-L3" d={0.7} />

@@ -44,7 +44,8 @@
   margin: 0;
 }
 .landing .l-display-xl {
-  font-size: clamp(2.6rem, 1.3rem + 4.4vw, 6.5rem);
+  /* Capped by height too: on short wide screens (laptops) three lines must leave room for the button and trust line. */
+  font-size: clamp(2.6rem, min(1.3rem + 4.4vw, 10.5svh), 6.5rem);
   line-height: 0.98;
   letter-spacing: -0.025em;
   font-weight: 350;
