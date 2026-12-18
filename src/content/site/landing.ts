@@ -105,4 +105,77 @@ export const LANDING = {
     lead: "A free conversation with someone who knows the health check and Kerala. Tell us what you have in mind and ask anything.",
   },
   book: "Book a free conversation",
+  /**
+   * The "Next year" scroll story (docs/website/landing/12): one traveller's week, from
+   * the check-up she keeps postponing to the folder on her kitchen table. The Malayalam
+   * words are chapter marks (to be checked by a native speaker before launch).
+   */
+  story: {
+    nextYear: {
+      mark: "നാളെ",
+      months: ["March", "June", "September", "December"],
+      note: "Health check",
+      later: "next year",
+      postponed: ["Every year, the check-up", "moves to next year."],
+      whatIf: ["What if it took one week,", "and the week was Kerala?"],
+    },
+    pieces: {
+      mark: "പലത്",
+      title: ["Planning it alone", "looks like this."],
+      questions: [
+        "Who checked this clinic?",
+        "Is the hotel near it?",
+        "Who meets you at the airport?",
+        "Which day is which test?",
+        "Who explains the results?",
+        "Who do you call if something changes?",
+      ],
+      end: ["Six bookings,", "and nobody holding them together."],
+    },
+    onePerson: {
+      mark: "ഒരാൾ",
+      title: ["One person", "carries all of it."],
+      lead: "Your coordinator gathers every piece into one plan on your private trip page, and stays your one call from the first conversation to the flight home.",
+      card: "Your trip",
+      confirm: "Confirm my week",
+      confirmed: "Confirmed. We book everything now.",
+    },
+    arrival: {
+      mark: "പുലരി",
+      title: ["Kochi,", "just after dawn."],
+      waiting: ["Someone is waiting", "when you land."],
+      board: "Mrs A. Parker",
+      notice: { title: "Ravi (demo) is at arrivals", text: "Holding your name at the exit. Your coordinator knows you have landed." },
+    },
+    mornings: {
+      mark: "പ്രഭാതം",
+      title: ["Three mornings.", "Then the day is yours."],
+      days: [
+        {
+          label: "Health day 1",
+          items: [
+            { at: "07:00", text: "A nurse comes to your room for one blood sample, about fifteen minutes" },
+            { at: "08:00", text: "Breakfast, unhurried" },
+            { at: "09:00", text: "Your driver at the porch, then about three hours at MediVision" },
+            { at: "12:30", text: "Done. The afternoon is yours" },
+          ],
+        },
+        { label: "Health day 2", items: [{ at: "All day", text: "Further tests only if the doctor advises. Otherwise a free day" }] },
+        { label: "Health day 3", items: [{ at: "10:00", text: "A MediVision doctor goes through every result with you, in person" }] },
+      ],
+    },
+    roots: {
+      mark: "വേരുകൾ",
+      lead: "Aalmaram is Malayalam for the banyan: one tree, standing on many roots. The roots are ours to put down. The trunk is MediVision's.",
+      roots: ["Your hotel, chosen and checked", "Your driver, every day", "Your guides and evenings out", "Your coordinator, one person to call"],
+      trunk: "MediVision's doctors",
+    },
+    home: {
+      mark: "വീട്",
+      done: "Done",
+      title: ["Next year", "is already sorted."],
+      lead: "Every report and the doctor's summary come home with you. And when you want to come back, we already know you.",
+    },
+    sample: "Sample screen",
+  },
 } as const;

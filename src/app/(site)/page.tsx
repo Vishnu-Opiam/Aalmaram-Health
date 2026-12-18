@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import { newsreader } from "@/app/fonts";
-import { ArtForms, Lamplight, TheWeek } from "@/components/site/landing/evening";
+import { AgenciesBand } from "@/components/site/landing/bands";
+import { Lamplight, TheWeek } from "@/components/site/landing/evening";
 import { LandingObserver } from "@/components/site/landing/observer";
-import { AgencyWindow, Banyan, HealthDays, Hero, HowItWorks } from "@/components/site/landing/offer";
 import { Questions, TakeHome, ThreeDays } from "@/components/site/landing/paper";
+import { Story } from "@/components/site/landing/story/story";
 import { LANDING } from "@/content/site/landing";
 import { loadSitePackage } from "@/lib/services/site-package";
 import { loadSiteTestimonials } from "@/lib/services/feedback";
 import { loadSiteTrust } from "@/lib/services/standards";
 import "./landing.css";
+import "./story.css";
 
 // The price comes from the package once confirmed (AC2.9), refreshed in the background.
 export const revalidate = 300;
@@ -24,13 +26,13 @@ export const metadata: Metadata = {
  * device keeps two layers per chapter. `data-js` lets reveals start hidden only
  * when something will show them.
  */
-const BOOT = `(function(d,n){d.dataset.js="";if((n.connection&&n.connection.saveData)||(n.deviceMemory&&n.deviceMemory<=4))d.dataset.lite=""})(document.documentElement,navigator)`;
+const BOOT = `(function(d,n,w){d.dataset.js="";if((n.connection&&n.connection.saveData)||(n.deviceMemory&&n.deviceMemory<=4))d.dataset.lite="";if(w.matchMedia("(prefers-reduced-motion: no-preference)").matches&&w.innerHeight>=480)d.dataset.story=""})(document.documentElement,navigator,window)`;
 
 /**
- * Homepage: the Aal Care week, told through Kerala (Brief §6 Home). What it is (the
- * calm traveller), how it works (the boat past three landings), the health days (dinner
- * on the roof to the doctor's desk), what's tested and costs, who does what (the banyan),
- * what you take home, the other four days, evenings, agencies, questions, lamplight.
+ * Homepage (Brief §6 Home, docs/website/landing/12): the "Next year" story first, one
+ * traveller's week from the check-up she keeps postponing to the folder on her kitchen
+ * table, then the facts in plain bands: what's tested and costs, what you take home, the
+ * other four days, agencies, questions, and the lamplit invitation.
  */
 export default async function HomePage() {
   const [{ prices }, testimonials, { providersChecked }] = await Promise.all([loadSitePackage(), loadSiteTestimonials(), loadSiteTrust()]);
@@ -39,15 +41,11 @@ export default async function HomePage() {
       <script dangerouslySetInnerHTML={{ __html: BOOT }} />
       <LandingObserver />
 
-      <Hero providersChecked={providersChecked} />
-      <HowItWorks />
-      <HealthDays />
+      <Story providersChecked={providersChecked} />
       <ThreeDays prices={prices} providersChecked={providersChecked} />
-      <Banyan />
       <TakeHome testimonials={testimonials} />
       <TheWeek />
-      <ArtForms />
-      <AgencyWindow />
+      <AgenciesBand />
       <Questions />
       <Lamplight />
     </div>

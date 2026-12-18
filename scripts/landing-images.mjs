@@ -29,6 +29,38 @@ const MANIFEST = path.join(ROOT, "src/components/site/landing/images.json");
  */
 const ASSETS = {
   // Depth layers made from the paintings (10-layer-plan.md). "layers/…" lives next to the delivered folder.
+  // The "Next year" story (docs/website/landing/12, 13): plates, then cut-outs on green.
+  "n1-room": { file: "layers/n1-room", widths: [828, 1200, 1536] },
+  "n1-card": { file: "layers/n1-card", widths: [828, 1200, 1536] },
+  "n7-room": { file: "layers/n7-room", widths: [828, 1200, 1536] },
+  "n2-table": { file: "layers/n2-table", widths: [828, 1200, 1536] },
+  "n4-sky": { file: "layers/n4-sky", widths: [828, 1200, 1536] },
+  "n4-hall": { file: "layers/n4-hall", widths: [828, 1200, 1536] },
+  "n5-room": { file: "layers/n5-room", widths: [828, 1200, 1536] },
+  // The cabin wall keeps its window open (keyed), so the sky shows through it.
+  "n4-cabin": { file: "layers/n4-cabin", widths: [828, 1200, 1536], green: true },
+  "n1-her": { file: "layers/n1-her", widths: [360, 590], trim: true, green: true },
+  "n7-her": { file: "layers/n7-her", widths: [200, 288], trim: true, green: true },
+  "n4-her": { file: "layers/n4-her", widths: [240, 363], trim: true, green: true },
+  "n2-s1": { file: "layers/n2-s1", widths: [320, 649], trim: true, green: true },
+  "n2-s2": { file: "layers/n2-s2", widths: [240, 462], trim: true, green: true },
+  "n2-s3": { file: "layers/n2-s3", widths: [220, 412], trim: true, green: true },
+  "n2-s4": { file: "layers/n2-s4", widths: [300, 572], trim: true, green: true },
+  "n2-s5": { file: "layers/n2-s5", widths: [320, 608], trim: true, green: true },
+  "n2-s6": { file: "layers/n2-s6", widths: [160, 272], trim: true, green: true },
+  "n4-cloud1": { file: "layers/n4-cloud1", widths: [640, 1304], trim: true, green: true },
+  "n4-cloud2": { file: "layers/n4-cloud2", widths: [520, 1036], trim: true, green: true },
+  "n4-cloud3": { file: "layers/n4-cloud3", widths: [560, 1134], trim: true, green: true },
+  "n5-hand": { file: "layers/n5-hand", widths: [300, 604], trim: true, green: true },
+  "n5-tray": { file: "layers/n5-tray", widths: [400, 782], trim: true, green: true },
+  "n6-r1": { file: "layers/n6-r1", widths: [200, 412], trim: true, green: true },
+  "n6-r2": { file: "layers/n6-r2", widths: [200, 427], trim: true, green: true },
+  "n6-r3": { file: "layers/n6-r3", widths: [200, 427], trim: true, green: true },
+  "n6-r4": { file: "layers/n6-r4", widths: [200, 409], trim: true, green: true },
+  "n3-gather": { file: "layers/n3-gather", widths: [768, 1536] },
+  "n3-folder": { file: "layers/n3-folder", widths: [768, 1536] },
+  "n4-board": { file: "layers/n4-board", widths: [768, 1536] },
+  "n4-wing": { file: "layers/n4-wing", widths: [768, 1536] },
   "01-L0": { file: "layers/01-L0", widths: [828, 1200, 1536] },
   "01-L2": { file: "layers/01-L2", widths: [828, 1536], blur: 1.5 },
   "01-L3": { file: "layers/01-L3", widths: [828, 1200, 1536] },
@@ -147,7 +179,8 @@ for (const [id, a] of Object.entries(ASSETS)) {
     continue;
   }
   let img = sharp(path.join(src, file));
-  const green = await isGreenScreen(path.join(src, file));
+  // A cut-out that fills most of its crop fools the detector; recipes cut from a green sheet say so.
+  const green = a.green || (await isGreenScreen(path.join(src, file)));
   if (green) img = sharp(await (await keyGreen(path.join(src, file), { warm: a.warm })).png().toBuffer());
   const meta = await img.metadata();
   const alpha = Boolean(a.trim || a.luma || meta.hasAlpha || green);
@@ -165,7 +198,8 @@ for (const [id, a] of Object.entries(ASSETS)) {
   const { width, height } = await sharp(base).metadata();
   const widths = a.widths.filter((w) => w <= width);
   // Plates keep their full master width for large screens; layers never need more than listed.
-  if (!widths.length || (!alpha && widths.at(-1) < width * 0.9)) widths.push(width);
+  // A listed width above a trimmed cut-out means "its full size": keep that too.
+  if (!widths.length || (!alpha && widths.at(-1) < width * 0.9) || (a.widths.some((w) => w > width) && widths.at(-1) !== width)) widths.push(width);
   const q = alpha ? QA : Q;
   let bytes = [];
   for (const w of widths) {

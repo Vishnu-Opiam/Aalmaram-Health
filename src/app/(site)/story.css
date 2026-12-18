@@ -1,0 +1,636 @@
+/*
+  The "Next year" scroll story (src/components/site/landing/story, docs/website/landing/12).
+  Two modes:
+  - Still (default): every stage is a painting in a 3:2 box with its words beneath, in
+    reading order. Used with reduced motion, without script and on very short screens.
+  - Pinned (html[data-story], set before first paint by the boot script): one sticky world,
+    stages stacked, and the engine moves every layer by its tracks.
+*/
+
+.story {
+  --gold: #d9a441;
+  --ink-cream: #f6efe2;
+  position: relative;
+  background: #100d0a;
+  color: var(--ink-cream);
+}
+
+/* ---------- shared pieces ---------- */
+
+.story .L {
+  position: absolute;
+  left: var(--l);
+  top: var(--t);
+  width: var(--w);
+  height: var(--h, auto);
+  transform-origin: 50% 50%;
+}
+.story .L picture,
+.story .L img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.story .fr {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--fw, max(100vw, 150svh));
+  aspect-ratio: 3 / 2;
+  transform-origin: 0 0;
+}
+@media (max-aspect-ratio: 1/1) {
+  /* The medallions gather in the middle on a phone; the roots drawn for the wide frame would miss them. */
+  .story .s-roots {
+    display: none;
+  }
+  .story .L-phone {
+    left: var(--pl);
+    top: var(--pt);
+    width: var(--pw);
+  }
+}
+
+.s-mark {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  margin: 0 0 0.9rem;
+  color: var(--gold);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.s-mark [lang="ml"] {
+  font-size: 1.5rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.story .l-display-l {
+  color: inherit;
+}
+.story .l-lead {
+  margin-top: 1rem;
+  max-width: 34rem;
+}
+
+/* Rain on the glass: two drifting sheets of streaks, lighter on the last evening. */
+.s-rain {
+  background-image:
+    repeating-linear-gradient(104deg, transparent 0 13px, rgb(225 233 242 / 0.22) 13px 14px, transparent 14px 31px),
+    repeating-linear-gradient(98deg, transparent 0 21px, rgb(225 233 242 / 0.16) 21px 22px, transparent 22px 47px);
+  background-size:
+    140px 180px,
+    210px 260px;
+  mix-blend-mode: screen;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.s-rain-soft {
+  opacity: 0.3;
+}
+
+/* The wall calendar's month, written onto the painted calendar's blank header. */
+.s-cal-m {
+  display: block;
+  padding-top: calc(var(--fw, 100vw) * 0.0185);
+  color: #3a3027;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: calc(var(--fw, 100vw) * 0.0105);
+  font-style: italic;
+  text-align: center;
+}
+/* The sticky note that keeps moving. */
+.s-note {
+  display: grid;
+  aspect-ratio: 1;
+  place-content: center;
+  gap: 0.15em;
+  padding: 0.3em;
+  background: linear-gradient(160deg, #f6dc7d, #ecc85a);
+  box-shadow: 0 3px 8px rgb(40 30 10 / 0.35);
+  color: #3b2f1e;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: calc(var(--fw, 100vw) * 0.0072);
+  font-style: italic;
+  line-height: 1.1;
+  text-align: center;
+}
+.s-note-b {
+  display: none;
+  color: #9a3b1c;
+  font-weight: 600;
+}
+.s-note[data-later="1"] .s-note-a,
+.s-note-done .s-note-a {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+.s-note[data-later="1"] .s-note-b,
+.s-note-done .s-note-b {
+  display: block;
+}
+.s-note-done .s-note-b {
+  color: #2f5a3a;
+}
+
+/* The postcard: the painted card on the sill, and the dream it opens into. */
+.s-dream {
+  outline: calc(var(--fw, 100vw) * 0.012) solid #f4eee2;
+  box-shadow: 0 30px 70px rgb(0 0 0 / 0.45);
+}
+.s-dream-rest {
+  outline-width: calc(var(--fw, 100vw) * 0.0036);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.4);
+}
+.s-scrap {
+  filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.35));
+}
+
+/* The gold root: the one line that runs through the week. */
+.s-root path,
+.s-roots path {
+  fill: none;
+  stroke: var(--gold);
+  /* In the 0..100 box, stretched to the frame. The engine draws it on (dash); still, it shows whole. */
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+/* The glow goes on the svg: on the path it would blur in the stretched 0..100 units. */
+.s-root,
+.s-roots {
+  filter: drop-shadow(0 0 5px rgb(255 205 110 / 0.75));
+}
+.s-roots path {
+  stroke-width: 0.55;
+}
+
+.s-board-name {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  top: 33%;
+  color: #1c2838;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: calc(var(--fw, 100vw) * 0.22 * 0.058);
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.s-medal img {
+  border-radius: 50%;
+}
+.s-medal {
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px var(--gold),
+    0 10px 24px rgb(0 0 0 / 0.45);
+}
+
+/* Morning in the hotel room: the light that moves, the dawn that lifts, the knock. */
+.s-beam {
+  background: linear-gradient(162deg, rgb(255 228 170 / 0) 10%, rgb(255 226 168 / 0.42) 45%, rgb(255 226 168 / 0) 80%);
+  clip-path: polygon(14% 0, 40% 0, 100% 100%, 30% 100%);
+  mix-blend-mode: screen;
+  transform-origin: 30% 0;
+  pointer-events: none;
+}
+.s-tint {
+  background: linear-gradient(rgb(22 30 62 / 0.7), rgb(52 40 66 / 0.5));
+  pointer-events: none;
+}
+.s-knock {
+  aspect-ratio: 1;
+}
+.s-knock i {
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgb(255 238 205 / 0.85);
+  border-radius: 50%;
+  opacity: 0;
+}
+.s-knock[data-on="1"] i {
+  animation: s-knock 1.2s ease-out infinite;
+}
+.s-knock[data-on="1"] i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.s-knock[data-on="1"] i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes s-knock {
+  0% {
+    opacity: 0.9;
+    scale: 0.3;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.6;
+  }
+}
+
+/* ---------- words and interface cards ---------- */
+
+.s-scrim {
+  pointer-events: none;
+}
+.s-scrim-l {
+  background: linear-gradient(90deg, rgb(14 11 8 / 0.74), rgb(14 11 8 / 0.4) 38%, transparent 62%);
+}
+.s-scrim-r {
+  background: linear-gradient(270deg, rgb(14 11 8 / 0.74), rgb(14 11 8 / 0.4) 38%, transparent 62%);
+}
+.s-scrim-b {
+  background: linear-gradient(transparent 45%, rgb(14 11 8 / 0.7));
+}
+.s-say,
+.s-hero {
+  text-shadow: 0 2px 22px rgb(0 0 0 / 0.45);
+}
+.s-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.2rem;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+.s-facts li::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--gold);
+  vertical-align: middle;
+}
+.s-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.4rem;
+  margin-top: 1.5rem;
+}
+.story .l-face {
+  color: inherit;
+}
+.s-trust {
+  margin-top: 1.2rem;
+  font-size: 13px;
+  opacity: 0.9;
+}
+.s-ask {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+}
+.s-ask q {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: clamp(1.5rem, 1rem + 1.6vw, 2.4rem);
+  quotes: "“" "”";
+}
+.s-ask-n {
+  color: var(--gold);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+}
+
+.s-ui {
+  width: min(24rem, calc(100vw - 2 * var(--m, 24px)));
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid rgb(255 255 255 / 0.5);
+  border-radius: 16px;
+  background: rgb(250 246 238 / 0.9);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
+  color: #2a241d;
+  backdrop-filter: blur(10px);
+  font-size: 14px;
+  text-shadow: none;
+}
+.s-ui-bar {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.7rem;
+  font-weight: 600;
+}
+.s-sample {
+  color: #8a7b66;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.s-ui-foot {
+  margin: 0.8rem 0 0;
+  color: #6b5d4b;
+  font-size: 12.5px;
+}
+.s-steps {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.s-step {
+  display: flex;
+  gap: 0.7rem;
+  opacity: 0.4;
+  transition: opacity 0.3s;
+}
+.s-step b {
+  display: block;
+  font-size: 14px;
+}
+.s-step span {
+  color: #5f5243;
+  font-size: 13px;
+}
+.s-step i,
+.s-today li i {
+  display: grid;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 1.5px solid #c9b89c;
+  border-radius: 50%;
+  color: transparent;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+.s-step[data-on="1"] {
+  opacity: 1;
+}
+.s-step[data-on="1"] i {
+  border-color: #b4532a;
+  background: #b4532a;
+  color: #fff;
+}
+.s-confirm {
+  margin: 0.9rem 0 0;
+  padding: 0.6rem 0.9rem;
+  border-radius: 999px;
+  background: #b4532a;
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
+  transition: background 0.3s;
+}
+.s-confirm-b {
+  display: none;
+}
+.s-confirm[data-on="1"] {
+  background: #2f5a3a;
+}
+.s-confirm[data-on="1"] .s-confirm-a {
+  display: none;
+}
+.s-confirm[data-on="1"] .s-confirm-b {
+  display: inline;
+}
+.s-notice {
+  display: grid;
+  gap: 0.25rem;
+}
+.s-notice b {
+  font-size: 15px;
+}
+.s-day-label {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 0.5rem;
+  color: #b4532a;
+  font-weight: 600;
+}
+.s-today ul {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.s-today li {
+  display: grid;
+  grid-template-columns: 3.6rem 1fr auto;
+  gap: 0.6rem;
+  align-items: start;
+}
+.s-today time {
+  color: #8a7b66;
+  font-variant-numeric: tabular-nums;
+}
+.s-today[data-day] .s-day {
+  display: none;
+}
+.s-today[data-day="0"] .s-day[data-day="0"],
+.s-today[data-day="1"] .s-day[data-day="1"],
+.s-today[data-day="2"] .s-day[data-day="2"] {
+  display: block;
+}
+.s-today:is([data-done="1"], [data-done="2"], [data-done="3"], [data-done="4"]) li[data-i="0"] i,
+.s-today:is([data-done="2"], [data-done="3"], [data-done="4"]) li[data-i="1"] i,
+.s-today:is([data-done="3"], [data-done="4"]) li[data-i="2"] i,
+.s-today[data-done="4"] li[data-i="3"] i {
+  border-color: #2f5a3a;
+  background: #2f5a3a;
+  color: #fff;
+}
+.s-roles-t {
+  margin: 0 0 0.5rem;
+  color: #b4532a;
+  font-weight: 600;
+}
+.s-roles ul,
+.s-trunk ul {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.s-roles li {
+  padding-left: 0.8rem;
+  border-left: 2px solid var(--gold);
+}
+.s-trunk li::before {
+  content: "· ";
+}
+
+/* ---------- still mode ---------- */
+
+.story-world {
+  display: grid;
+}
+.st {
+  position: relative;
+  padding-bottom: 3rem;
+}
+.st .fr {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+.st .fr ~ .fr,
+.s-scrim,
+.s-card,
+.s-tr,
+.story:not(.story-on) [data-k="gather"],
+.story:not(.story-on) [data-k^="g"]:is(.L),
+.s-tint,
+.s-beam {
+  display: none;
+}
+.st .cp {
+  position: relative;
+  margin: 2rem var(--m, 24px) 0;
+}
+.story:not(.story-on) .s-step {
+  opacity: 1;
+}
+.story:not(.story-on) .s-today .s-day {
+  display: block;
+  margin-bottom: 0.8rem;
+}
+
+/* ---------- pinned mode ---------- */
+
+html[data-story] .story {
+  height: var(--story-h);
+}
+html[data-story] .story-world {
+  position: sticky;
+  top: 0;
+  display: block;
+  height: 100svh;
+  overflow: hidden;
+}
+html[data-story] .st {
+  position: absolute;
+  inset: 0;
+  display: none;
+  padding: 0;
+  overflow: hidden;
+}
+html[data-story] .st.st-near,
+html[data-story] .story:not(.story-on) .st:first-child {
+  display: block;
+}
+html[data-story] .story-on .st:not(.st-live) {
+  visibility: hidden;
+}
+html[data-story] .st .fr {
+  position: absolute;
+  width: var(--fw, max(100vw, 150svh));
+  overflow: visible;
+}
+html[data-story] .st .fr ~ .fr,
+html[data-story] .s-scrim,
+html[data-story] .s-card,
+html[data-story] .s-tint,
+html[data-story] .s-beam {
+  display: block;
+}
+html[data-story] .s-scrim {
+  position: absolute;
+  inset: 0;
+}
+html[data-story] .s-rain {
+  animation: s-rain 0.45s linear infinite;
+}
+@keyframes s-rain {
+  to {
+    background-position:
+      -14px 180px,
+      -10px 260px;
+  }
+}
+html[data-story] .st .cp {
+  position: absolute;
+  margin: 0;
+}
+html[data-story] .s-hero {
+  left: var(--m, 24px);
+  top: clamp(92px, 14svh, 150px);
+  width: min(40rem, 46vw);
+}
+html[data-story] .s-say-l {
+  left: var(--m, 24px);
+  top: clamp(96px, 16svh, 160px);
+  width: min(36rem, 44vw);
+}
+html[data-story] .s-say-r {
+  right: var(--m, 24px);
+  bottom: 14svh;
+  width: min(34rem, 44vw);
+  text-align: right;
+}
+html[data-story] .s-say-low {
+  top: auto;
+  bottom: 12svh;
+}
+html[data-story] .s-ask {
+  left: var(--m, 24px);
+  bottom: 12svh;
+  width: min(40rem, 60vw);
+}
+html[data-story] .s-ui-r {
+  right: var(--m, 24px);
+  top: clamp(96px, 18svh, 170px);
+}
+html[data-story] .s-notice {
+  right: var(--m, 24px);
+  top: clamp(84px, 12svh, 120px);
+}
+/* Up top, clear of the medallions along the ground. */
+html[data-story] .s-roles {
+  left: var(--m, 24px);
+  top: clamp(96px, 16svh, 160px);
+  width: min(22rem, 40vw);
+}
+html[data-story] .s-trunk {
+  right: var(--m, 24px);
+}
+html[data-story] .s-close {
+  top: auto;
+  bottom: 12svh;
+}
+
+@media (max-width: 767px) {
+  html[data-story] :is(.s-hero, .s-say-l, .s-say-r, .s-ask, .s-roles) {
+    left: var(--m, 20px);
+    right: var(--m, 20px);
+    width: auto;
+    text-align: left;
+  }
+  html[data-story] .s-hero {
+    top: 84px;
+  }
+  html[data-story] .s-facts {
+    display: none;
+  }
+  html[data-story] .s-say-l {
+    top: 88px;
+  }
+  html[data-story] :is(.s-ui-r, .s-trunk, .s-notice) {
+    left: var(--m, 20px);
+    right: var(--m, 20px);
+    top: auto;
+    bottom: 4svh;
+    width: auto;
+  }
+  html[data-story] .s-notice {
+    top: 84px;
+    bottom: auto;
+  }
+  html[data-story] .s-scrim-l {
+    background: linear-gradient(rgb(14 11 8 / 0.78), rgb(14 11 8 / 0.35) 50%, rgb(14 11 8 / 0.55));
+  }
+  .s-ui {
+    font-size: 13px;
+  }
+}
