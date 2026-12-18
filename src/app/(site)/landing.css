@@ -666,11 +666,12 @@
   bottom: auto;
   translate: -50% -100%;
 }
-/* Feet on the lit floor; nearer performers stand lower and taller (scene coordinates). */
+/* Feet on the lit floor; nearer performers stand lower and taller (scene coordinates). Sized so each
+   fits head to toe even on wide, short screens, where the painting is cropped top and bottom. */
 .k8-kk {
   left: 78%;
-  top: 92%;
-  height: 60%;
+  top: 84%;
+  height: 50%;
 }
 .k8-mo {
   left: 62%;
@@ -679,8 +680,8 @@
 }
 .k8-ka {
   left: 24%;
-  top: 86%;
-  height: 54%;
+  top: 84%;
+  height: 52%;
 }
 /* The dancer sways from her feet. */
 .k8-mo .l-img {
@@ -2726,9 +2727,9 @@ html[data-lite] .landing .lite-drop {
   }
   20%,
   34% {
-    --zoom: 1.4;
+    --zoom: 1.2;
     --zx: 1;
-    --zy: 0.84;
+    --zy: 1;
     --fx: 0.9;
     --cx: 2;
     --focus: 0.3;
@@ -2736,9 +2737,9 @@ html[data-lite] .landing .lite-drop {
   }
   45%,
   59% {
-    --zoom: 1.5;
+    --zoom: 1.3;
     --zx: 0.55;
-    --zy: 0.7;
+    --zy: 0.72;
     --fx: 0.66;
     --cx: 0;
     --focus: 0.14;
@@ -2746,9 +2747,9 @@ html[data-lite] .landing .lite-drop {
   }
   70%,
   84% {
-    --zoom: 1.55;
+    --zoom: 1.15;
     --zx: 0;
-    --zy: 0.74;
+    --zy: 1;
     --fx: 0.12;
     --cx: -2;
     --focus: 0.22;
