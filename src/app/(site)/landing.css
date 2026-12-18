@@ -1,5 +1,5 @@
 /*
-  Homepage: "from the hills to the sea" (docs/website/landing/01, 03, 05).
+  Homepage: the Aal Care week, told through Kerala (docs/website/landing/01, 03, 05, 11).
 
   The page is HTML and CSS that happens to move. Three tiers, in this file's order:
   1. Base: every chapter is a still, full-screen painting with its words. This is
@@ -271,140 +271,19 @@
 
 /* Things that only exist in motion: flights, curtains, the crossing overlays. */
 /* Zero specificity, so the motion tiers can switch them on with a single class. */
-:where(.k1-flight, .k3-flight, .k7-flight, .k5-glide, .k7-bird, .mist-out, .night-in, .k5-shade, .k4-warm, .k1-dawn) {
-  display: none;
-}
 
 /* K1 · hills */
-.k1-dawn {
-  background: linear-gradient(rgb(255 238 210 / 0.75), rgb(255 230 190 / 0.35));
-  opacity: 0;
-}
-.k1-scrim {
-  background:
-    radial-gradient(ellipse 62% 72% at 16% 30%, rgb(247 241 231 / 0.66), rgb(247 241 231 / 0.2) 55%, transparent 75%),
-    linear-gradient(transparent 58%, rgb(18 22 14 / 0.6));
-}
-.landing .px.k1-tea {
-  inset: auto;
-  scale: none;
-  right: -5vw;
-  bottom: -7svh;
-  width: 54vw;
-  aspect-ratio: 1452 / 1024;
-}
-.k1-text {
-  left: var(--m);
-  top: clamp(108px, 17svh, 190px);
-  width: min(46rem, 56vw);
-}
-.k1-text .l-lead,
-.k1-text .l-face {
-  color: var(--ink);
-}
-.k1-text .l-face {
-  font-weight: 500;
-}
-.k1-act {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1.25rem;
-  padding-top: 0.5rem;
-}
-.k1-trust {
-  left: var(--m);
-  right: var(--m);
-  bottom: 4svh;
-  max-width: 64rem;
-  color: var(--night-ink);
-  text-shadow: 0 1px 16px rgb(0 0 0 / 0.5);
-}
-.k1-flight {
-  left: 0;
-  top: 0;
-  width: clamp(130px, 19cqw, 330px);
-  transform-origin: 0 0;
-}
 
 /* K2 · falls */
-.k2-spray {
-  left: 26%;
-  bottom: -4%;
-  width: 74%;
-  aspect-ratio: 3 / 1;
-  opacity: 0.45;
-}
-.k2-scrim {
-  background: linear-gradient(90deg, rgb(16 13 9 / 0.66), rgb(16 13 9 / 0.38) 36%, transparent 60%);
-}
-.k2-vines {
-  right: -7vw;
-  top: -8svh;
-  height: 122svh;
-  aspect-ratio: 2 / 3;
-  scale: -1 1;
-}
-.k2-text {
-  left: var(--m);
-  top: 26svh;
-  width: min(34rem, 42vw);
-}
-.mist-out {
-  background: #f4efe6;
-}
-.mist-out .l-img {
-  opacity: 0.9;
-}
 
 /* K3 · backwaters */
-.k3-scrim {
-  background: radial-gradient(ellipse 50% 46% at 74% 26%, rgb(247 241 231 / 0.78), rgb(247 241 231 / 0.35) 55%, transparent 76%);
-}
 /* Scene coordinates are percent of the painting. The waterline of the open water is at 66%. */
 /* Nearer than the far bank, so larger and a little lower than the waterline of the open water. */
-.k3-boat {
-  left: 47%;
-  bottom: 30.5%;
-  width: 27%;
-  aspect-ratio: 1246 / 280;
-}
-.k3-boat-mirror {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  scale: 1 -1;
-  opacity: 0.32;
-  filter: blur(1.5px);
-  mask-image: linear-gradient(transparent 35%, #000);
-}
 /* The stake top is at (81%, 58%); the kingfisher's feet are placed on it. */
-.k3-stake {
-  right: 11%;
-  bottom: -10%;
-  height: 52%;
-  aspect-ratio: 588 / 1426;
-}
 /*
   Measured, not eyeballed: the stake top is centred at 85.4% across and 58.5% down the painting;
   the kingfisher toes sit at 60% across and 72% down its image. Width 9% puts the toes on the wood.
 */
-.k3-perch {
-  left: 80%;
-  top: 48.2%;
-  width: 9%;
-  aspect-ratio: 480 / 523;
-}
-.k3-flight {
-  left: 79.5%;
-  top: 47%;
-  width: 9.5%;
-}
-.k3-text {
-  left: 55vw;
-  top: 17svh;
-  width: min(32rem, 38vw);
-}
 
 /* ---------- Depth-layer scenes (10-layer-plan.md) ---------- */
 
@@ -490,58 +369,11 @@
   background-size: 100% 100%;
   background-repeat: no-repeat;
 }
-.k1-mist .l-img {
-  scale: 1.12;
-}
 
 /* K4 · old port */
 /* The horizon of the port painting is at 68.5%; ships ride on it. */
-.landing .px.k4-sea {
-  bottom: 31.5%;
-  pointer-events: none;
-}
 /* Ships sail in from beyond the right edge and on behind the nets: nothing fades out mid-sea. */
-.k4-ship {
-  left: 0;
-  bottom: -0.6%;
-  width: 16%;
-  aspect-ratio: 16 / 9;
-  translate: 104cqw 0;
-}
-.k4-ship:first-child {
-  translate: 60cqw 0;
-}
-.k4-warm {
-  background: rgb(255 214 160 / 0.3);
-}
 /* Sky haze behind the title, where a net pole crosses. */
-.k4-haze {
-  background: radial-gradient(ellipse 30% 24% at 68% 22%, rgb(250 226 204 / 0.82), rgb(250 226 204 / 0.4) 55%, transparent 80%);
-}
-.k4-text {
-  left: 54vw;
-  top: 15svh;
-  width: min(34rem, 40vw);
-}
-.k4-captions {
-  left: 54vw;
-  bottom: 22svh;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: clamp(1.25rem, 0.6rem + 1.1vw, 1.75rem);
-  text-shadow: 0 0 18px rgb(250 226 204 / 0.9);
-}
-.k4-caption .l-num {
-  margin-right: 0.4rem;
-}
-.k4-close {
-  left: 54vw;
-  bottom: 7svh;
-  width: min(30rem, 40vw);
-}
 
 /* K5a · under the banyan */
 .k5-scrim {
@@ -568,16 +400,6 @@
 }
 .k5-shade {
   background: rgb(26 40 22 / 0.5);
-}
-.k5-text {
-  left: 50%;
-  translate: -50% 0;
-  top: 13svh;
-  width: min(46rem, 80vw);
-  text-align: center;
-}
-.k5-text .l-lead {
-  margin-inline: auto;
 }
 
 /* K6 · the week, as a still: the stories one after another on paper. */
@@ -642,21 +464,7 @@
 }
 
 /* K7 · coast */
-.k7-dusk {
-  background: linear-gradient(rgb(46 30 64 / 0.6), transparent 62%);
-  opacity: 0;
-}
 /* The sun sits on the horizon at (77%, 49%) of the painting. */
-.k7-flight {
-  left: 0;
-  top: 41%;
-  width: 5.5%;
-}
-.k7-text {
-  left: 27vw;
-  top: 15svh;
-  width: min(44rem, 50vw);
-}
 
 /* K8 · after dark: one courtyard theatre, three performers at their own depths. */
 .k8 .ch-stage {
@@ -1144,38 +952,6 @@
 
 /* ---------- The time of day (M-TIME) ---------- */
 
-.l-time {
-  display: none;
-}
-@media (min-width: 1024px) {
-  .l-time {
-    display: block;
-    position: fixed;
-    z-index: 30;
-    left: 1.1rem;
-    bottom: 1.5rem;
-    margin: 0;
-    padding: 0.3rem 0.8rem;
-    border-radius: 999px;
-    background: rgb(243 238 228 / 0.78);
-    color: var(--ink-2);
-    font-family: var(--serif);
-    font-style: italic;
-    font-size: 17px;
-    font-variant-numeric: tabular-nums;
-    transition:
-      background-color 400ms,
-      color 400ms;
-  }
-  html[data-tone="night"] .l-time {
-    background: rgb(33 26 21 / 0.7);
-    color: var(--night-ink-2);
-  }
-  .l-time span {
-    display: block;
-  }
-}
-
 /* ---------- The site header and footer on this page ---------- */
 
 html:has(.landing) body {
@@ -1265,26 +1041,7 @@ html:has(.landing) footer > :first-child {
   }
 
   /* K1 on load: dawn comes up, the words rise, then the guide glides out of the mist (M-K1-1, M-GUIDE-1). */
-  .k1-dawn {
-    display: block;
-    animation: l-dawn 1800ms var(--ease-film) 100ms both;
-  }
-  html[data-js] .k1 .l-line > span {
-    animation: l-line-up 1000ms var(--ease-out-soft) both;
-    animation-delay: calc(350ms + var(--i) * 110ms);
-  }
-  html[data-js] .k1-text > :not(h1),
-  html[data-js] .k1-trust {
-    animation: l-fade-up 800ms var(--ease-out-soft) 900ms both;
-  }
-  html[data-js] .k1-trust {
-    animation-delay: 1300ms;
-  }
   /* The guide sweeps past and leads the eye into the hills, once (M-GUIDE-1). */
-  html[data-js]:not([data-lite]) .k1-flight {
-    display: block;
-    animation: l-hornbill-1 6800ms cubic-bezier(0.25, 0.1, 0.35, 1) 900ms both;
-  }
   /* Wings beat whenever a bird is on screen; reduced motion keeps the first frame. */
   .landing .sprite-strip {
     animation: l-flap var(--beat, 0.8s) steps(var(--frames)) infinite;
@@ -1303,31 +1060,12 @@ html:has(.landing) footer > :first-child {
   }
 
   /* Ambient loops, only while their chapter is on screen. */
-  .k1-mist .l-img,
-  .k3-boat,
-  .k2-spray,
   .k8-glow,
   .k11-glow,
   .k8-mo > picture .l-img {
     animation-play-state: paused;
   }
-  .ch[data-live] :is(.k1-mist .l-img, .k3-boat, .k4-ship .l-img, .k8-glow, .k11-glow, .k8-mo > picture .l-img, .k11-lamp .l-img) {
-    animation-play-state: running;
-  }
-  .k1-mist .l-img {
-    animation: l-drift 28s ease-in-out infinite alternate paused;
-  }
-  .k3-boat {
-    animation: l-bob 5s ease-in-out infinite alternate paused;
-  }
   /* Ships pitch on the swell, each to its own count. */
-  .k4-ship .l-img {
-    transform-origin: 50% 90%;
-    animation: l-bob calc(4.2s + var(--k) * 0.7s) ease-in-out infinite alternate paused;
-  }
-  .k2-spray {
-    animation: l-spray 3.2s ease-in-out infinite alternate paused;
-  }
   .k8-glow,
   .k11-glow {
     animation: l-lamp 2.8s ease-in-out infinite paused;
@@ -1528,52 +1266,12 @@ html:has(.landing) footer > :first-child {
   initial-value: 0;
 }
 /* Where each camera rests: still pages, reduced motion, and before the move starts. */
-.k1 {
-  --cy: 0;
-  --zoom: 1.06;
-  --zx: 0.6;
-  --zy: 0.42;
-  --focus: 0.3;
-  --dof: 1.6;
-}
-.k2 {
-  --cy: 14;
-  --zoom: 1.14;
-  --zx: 0.6;
-  --zy: 0.12;
-  --focus: 0.06;
-  --dof: 1.8;
-}
-.k3 {
-  --cx: 9;
-  --zoom: 1;
-  --zx: 0.6;
-  --zy: 0.55;
-  --focus: 0.14;
-  --dof: 2.2;
-}
-.k4 {
-  --cx: 8;
-  --zoom: 1.32;
-  --zx: 0.32;
-  --zy: 0.3;
-  --focus: 0.24;
-  --dof: 2.4;
-}
 .k5 {
   --cz: 0;
   --zoom: 1;
   --zx: 0.5;
   --zy: 0.45;
   --focus: 0.32;
-  --dof: 1.8;
-}
-.k7 {
-  --cy: -6;
-  --zoom: 1.14;
-  --zx: 0.22;
-  --zy: 0.55;
-  --focus: 0.38;
   --dof: 1.8;
 }
 .k11 {
@@ -1652,16 +1350,6 @@ html:has(.landing) footer > :first-child {
         entry 0% entry 100%,
         entry 5% entry 45%;
     }
-    .landing .mist-out {
-      display: block;
-      animation: l-mist-clear linear both;
-      animation-timeline: --ch;
-      animation-range: entry 50% contain 35svh;
-      /* The top third of the mask is clear, so the mist is fully gone once it has risen. */
-      mask-image: linear-gradient(transparent 34%, #000 56%);
-      mask-size: 100% 300%;
-      mask-repeat: no-repeat;
-    }
     /* Along the current (M-T23): the backwater slides in from the right, moving west. */
     .landing .ch[data-enter="current"] .ch-stage {
       animation:
@@ -1692,135 +1380,24 @@ html:has(.landing) footer > :first-child {
       animation-range: entry 80% contain 18svh;
     }
 
-    /* K1: the camera pushes in, the mist thins, the tea passes, the words leave last (M-K1-2 to 4). */
-    .k1 {
-      --solo: 70svh;
-    }
     /*
       Camera moves. Each runs while its chapter is pinned and alone on screen (contain 0% to --S);
       before that it holds its first frame, after it its last. Keyframes are in camera.css terms
       above: zoom and look-at for the lens, cx/cy/cz for the dolly, focus for the rack.
     */
-    .landing .ch .scene,
-    .landing .k1-tea {
+    .landing .ch .scene {
       animation-timing-function: linear;
       animation-fill-mode: both;
       animation-timeline: --ch;
       animation-range: contain 0% contain var(--S);
     }
-    /* K1: the camera lifts off the tea and pulls back; focus runs out from the hills to the far ridges. */
-    .k1 :is(.scene, .k1-tea) {
-      animation-name: cam-k1;
-    }
-    /* K2: it tilts down the falls into the spray; focus comes forward onto the wet rocks. */
-    .k2 .scene {
-      animation-name: cam-k2;
-    }
-    /* K3: on the boat, then in on the kingfisher (focus pulls to the stake), then after it upstream. */
-    .k3 .scene {
-      animation-name: cam-k3;
-    }
-    /* K4: close on the nets, then out to sea with focus on the ships, walking the shore as they pass. */
-    .k4 .scene {
-      animation-name: cam-k4;
-    }
     /* K5: walking in under the tree, then up to the limb as the hornbill lands. */
     .k5 .scene {
       animation-name: cam-k5;
     }
-    /* K7: from the red cliff out to the sun; the cliff goes soft as the bird crosses. */
-    .k7 .scene {
-      animation-name: cam-k7;
-    }
     /* K11: down and in to the lamp. */
     .k11 .scene {
       animation-name: cam-k11;
-    }
-    .k1-text,
-    .k1-trust {
-      animation: l-leave linear both;
-      animation-timeline: --ch;
-      animation-range: contain 18% contain 52%;
-    }
-    html[data-js] .k1-text > :not(h1),
-    html[data-js] .k1-trust {
-      animation:
-        l-fade-up 800ms var(--ease-out-soft) 900ms both,
-        l-leave linear both;
-      animation-timeline: auto, --ch;
-      animation-range: normal, contain 18% contain 52%;
-    }
-    html[data-js] .k1-trust {
-      animation-delay: 1300ms, 0s;
-    }
-
-    /* K2: descend with the water, vines pass the lens (M-K2-1, M-K2-2). */
-    .k2 {
-      --solo: 70svh;
-    }
-    .k2-vines {
-      animation: l-vines linear both;
-      animation-timeline: --ch;
-      animation-range: entry 0% contain 100%;
-    }
-
-    /* K3: the boat drifts; the kingfisher leaves its stake (M-K3-1, M-GUIDE-3). */
-    .k3 {
-      --solo: 90svh;
-    }
-    /* K3: the boat glides downstream the whole time the chapter is on screen. */
-    .k3-water > .k3-boat {
-      translate: var(--glide, 0);
-    }
-    .k3-water {
-      animation: l-boat-glide linear both;
-      animation-timeline: --ch;
-      animation-range: cover 0% cover 100%;
-    }
-    .k3-perch {
-      animation: l-perch-off linear both;
-      animation-timeline: --ch;
-      animation-range: contain calc(var(--S) * 0.42) contain calc(var(--S) * 0.425);
-    }
-    /* Hidden until take-off: no backwards fill, the perched bird is the one we see. */
-    .k3-flight {
-      display: block;
-      opacity: 0;
-      animation: l-kingfisher linear forwards;
-      animation-timeline: --ch;
-      animation-range: contain calc(var(--S) * 0.42) contain calc(var(--S) * 0.95);
-    }
-
-    /* K4: five ships of the eras cross the horizon, one per step, each named as it passes (M-K4-1). */
-    .k4 {
-      --solo: 230svh;
-    }
-    .k4-warm {
-      display: block;
-      animation: l-out linear both;
-      animation-timeline: --ch;
-      animation-range: entry 40% contain 20svh;
-    }
-    .k4-ship,
-    .k4-ship:first-child {
-      translate: none;
-      animation: l-ship linear both;
-      animation-timeline: --ch;
-      animation-range: contain calc(var(--S) * var(--k) / 5.15) contain calc(var(--S) * (var(--k) + 1.15) / 5.15);
-    }
-    .k4-caption {
-      position: absolute;
-      left: 0;
-      bottom: 0;
-      white-space: nowrap;
-      animation: l-caption linear both;
-      animation-timeline: --ch;
-      animation-range: contain calc(var(--S) * var(--k) / 5.15) contain calc(var(--S) * (var(--k) + 1.15) / 5.15);
-    }
-    .k4-close {
-      animation: l-in linear both;
-      animation-timeline: --ch;
-      animation-range: contain calc(var(--S) * 0.86) contain calc(var(--S) * 0.98);
     }
 
     /* K5a: walk in under the canopy; the roots part; the hornbill glides in and settles (M-K5a-1, M-GUIDE-4). */
@@ -1848,22 +1425,6 @@ html:has(.landing) footer > :first-child {
       animation: l-frames steps(var(--frames), jump-none) both;
       animation-timeline: --ch;
       animation-range: contain calc(var(--S) * 0.4) contain calc(var(--S) * 0.56);
-    }
-
-    /* K7: the sunset deepens; the hornbill crosses the sun (M-K7-1, M-GUIDE-6). */
-    .k7 {
-      --solo: 70svh;
-    }
-    .k7-dusk {
-      animation: l-dusk linear both;
-      animation-timeline: --ch;
-      animation-range: contain 0% contain 100%;
-    }
-    .k7-flight {
-      display: block;
-      animation: l-sun-cross linear both;
-      animation-timeline: --ch;
-      animation-range: entry 60% contain calc(var(--S) * 0.9);
     }
 
     /* K8: wide on the courtyard, then right to left past each performer, focus on one at a time. */
@@ -2026,13 +1587,6 @@ html:has(.landing) footer > :first-child {
       .landing .k6 .ch-stage {
         position: relative;
         height: auto;
-        animation: none;
-      }
-      .landing .k7[data-enter] {
-        margin-top: 0;
-        --entry: 0svh;
-      }
-      .landing .k7[data-enter] .ch-stage {
         animation: none;
       }
     }
@@ -2347,93 +1901,15 @@ html:has(.landing) footer > :first-child {
     font-size: clamp(2.1rem, 1.3rem + 4.4vw, 2.9rem);
   }
 
-  .k1-text,
-  .k2-text,
-  .k3-text,
-  .k4-text,
-  .k7-text,
   .k11-text {
     left: var(--m);
     right: var(--m);
     width: auto;
   }
-  .k1-text {
-    top: 92px;
-  }
-  .k1-scrim {
-    background:
-      linear-gradient(rgb(247 241 231 / 0.72), rgb(247 241 231 / 0.35) 45%, transparent 62%),
-      linear-gradient(transparent 70%, rgb(18 22 14 / 0.7));
-  }
-  .landing .px.k1-tea {
-    width: 96vw;
-    right: -18vw;
-    bottom: -4svh;
-  }
-  .k1-trust {
-    bottom: 2.5svh;
-    font-size: 14px;
-  }
-
-  .k2-text {
-    top: auto;
-    bottom: 9svh;
-  }
-  .k2-scrim {
-    background: linear-gradient(transparent 38%, rgb(16 13 9 / 0.72) 72%);
-  }
-  .k2-vines {
-    height: 62svh;
-    right: -22vw;
-    top: -6svh;
-  }
-
-  .k3-text {
-    top: 92px;
-  }
-  .k3-scrim {
-    background: linear-gradient(rgb(247 241 231 / 0.6), transparent 48%);
-  }
-
-  .k4-haze {
-    display: none;
-  }
   /* Ships cross the part of the sea a phone shows. */
-  .k4 {
-    --ship-from: 44cqw;
-    --ship-to: -12cqw;
-  }
   /* The nets are busy behind the words on a phone: wash the lower frame toward the evening sea. */
-  .k4-scene::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(transparent 42%, rgb(243 238 228 / 0.78) 58%, rgb(243 238 228 / 0.82));
-  }
-  .k4-text {
-    top: 50svh;
-  }
-  .k4-captions {
-    left: var(--m);
-    bottom: 15svh;
-  }
-  .k4-close {
-    left: var(--m);
-    width: auto;
-    right: var(--m);
-    bottom: 5svh;
-    font-size: 1.1rem;
-  }
-
-  .k5-text {
-    top: 92px;
-  }
   .k5-scrim {
     background: linear-gradient(rgb(22 17 12 / 0.7), rgb(22 17 12 / 0.3) 50%, transparent 70%);
-  }
-
-  .k7-text {
-    top: 96px;
   }
 
   .k8-title {
@@ -2480,16 +1956,9 @@ html:has(.landing) footer > :first-child {
 
 /* Tablets in portrait take the phone compositions for the scenes. */
 @media (min-width: 768px) and (max-aspect-ratio: 5/6) {
-  .k1-text,
-  .k3-text,
-  .k4-text,
-  .k7-text,
   .k11-text {
     left: var(--m);
     width: min(40rem, 84vw);
-  }
-  .k4-text {
-    top: 50svh;
   }
 }
 
@@ -2499,142 +1968,6 @@ html[data-lite] .landing .lite-drop {
 }
 
 /* Camera moves (see the camera note in the depth-layer scenes block). */
-@keyframes cam-k1 {
-  0% {
-    --cy: 0;
-    --zoom: 1.06;
-    --zx: 0.6;
-    --zy: 0.42;
-    --focus: 0.3;
-    --dof: 1.6;
-  }
-  50% {
-    --cy: 16;
-    --zoom: 1.03;
-    --zx: 0.6;
-    --zy: 0.4;
-    --focus: 0.16;
-    --dof: 1.8;
-  }
-  100% {
-    --cy: 36;
-    --zoom: 1;
-    --zx: 0.6;
-    --zy: 0.4;
-    --focus: 0.05;
-    --dof: 2;
-  }
-}
-@keyframes cam-k2 {
-  0% {
-    --cy: 14;
-    --zoom: 1.14;
-    --zx: 0.6;
-    --zy: 0.12;
-    --focus: 0.06;
-    --dof: 1.8;
-  }
-  60% {
-    --cy: 0;
-    --zoom: 1.1;
-    --zx: 0.6;
-    --zy: 0.6;
-    --focus: 0.2;
-    --dof: 1.8;
-  }
-  100% {
-    --cy: -10;
-    --zoom: 1.06;
-    --zx: 0.6;
-    --zy: 0.88;
-    --focus: 0.48;
-    --dof: 1.8;
-  }
-}
-@keyframes cam-k3 {
-  0% {
-    --cx: 9;
-    --zoom: 1;
-    --zx: 0.6;
-    --zy: 0.55;
-    --focus: 0.14;
-    --dof: 2.2;
-  }
-  28% {
-    --cx: 5;
-    --zoom: 1.2;
-    --zx: 0.86;
-    --zy: 0.6;
-    --focus: 0.6;
-    --dof: 2.2;
-  }
-  42% {
-    --cx: 4;
-    --zoom: 1.22;
-    --zx: 0.86;
-    --zy: 0.6;
-    --focus: 0.6;
-    --dof: 2.2;
-  }
-  72% {
-    --cx: -4;
-    --zoom: 1.12;
-    --zx: 0.35;
-    --zy: 0.6;
-    --focus: 0.2;
-    --dof: 2.2;
-  }
-  100% {
-    --cx: -9;
-    --zoom: 1.02;
-    --zx: 0.45;
-    --zy: 0.55;
-    --focus: 0.14;
-    --dof: 2.2;
-  }
-}
-@keyframes cam-k4 {
-  0% {
-    --cx: 8;
-    --zoom: 1.32;
-    --zx: 0.32;
-    --zy: 0.3;
-    --focus: 0.24;
-    --dof: 2.4;
-  }
-  14% {
-    --cx: 6;
-    --zoom: 1.14;
-    --zx: 0.66;
-    --zy: 0.64;
-    --focus: 0.06;
-    --dof: 2.4;
-  }
-  50% {
-    --cx: 0;
-    --zoom: 1.12;
-    --zx: 0.7;
-    --zy: 0.64;
-    --focus: 0.06;
-    --dof: 2.4;
-  }
-  84% {
-    --cx: -6;
-    --zoom: 1.12;
-    --zx: 0.74;
-    --zy: 0.64;
-    --focus: 0.06;
-    --dof: 2.4;
-  }
-  100% {
-    --cx: -8;
-    --zoom: 1;
-    --zx: 0.5;
-    --zy: 0.5;
-    --focus: 0.22;
-    --dof: 2;
-  }
-}
 @keyframes cam-k5 {
   0% {
     --cz: 0;
@@ -2666,32 +1999,6 @@ html[data-lite] .landing .lite-drop {
     --zx: 1;
     --zy: 0.22;
     --focus: 0.32;
-    --dof: 2;
-  }
-}
-@keyframes cam-k7 {
-  0% {
-    --cy: -6;
-    --zoom: 1.14;
-    --zx: 0.22;
-    --zy: 0.55;
-    --focus: 0.38;
-    --dof: 1.8;
-  }
-  50% {
-    --cy: 2;
-    --zoom: 1.1;
-    --zx: 0.55;
-    --zy: 0.5;
-    --focus: 0.18;
-    --dof: 1.8;
-  }
-  100% {
-    --cy: 10;
-    --zoom: 1.04;
-    --zx: 0.76;
-    --zy: 0.45;
-    --focus: 0.03;
     --dof: 2;
   }
 }
@@ -2834,5 +2141,719 @@ html[data-lite] .landing .lite-drop {
     --cx: -2;
     --focus: 0.05;
     --dof: 2.4;
+  }
+}
+
+/*
+  ---------- The offer chapters (docs/website/landing/11-offer-storyboard.md) ----------
+  Hero (o1), how it works (o2), the health days (o3), the banyan's roles (k5),
+  for travel agencies (o7). Same three tiers as above: still, motion, scroll.
+*/
+
+/* O1 · the calm traveller. Still pages and the end of the move: the whole veranda, her in focus. */
+.o1 {
+  --zoom: 1;
+  --zx: 0.5;
+  --zy: 0.5;
+  --focus: 0.5;
+  --dof: 1.4;
+}
+.o1-mist .l-img {
+  scale: 1.12;
+}
+.o1-dawn {
+  background: linear-gradient(rgb(255 238 210 / 0.75), rgb(255 230 190 / 0.35));
+  opacity: 0;
+}
+.o1-scrim {
+  background:
+    radial-gradient(ellipse 58% 95% at 12% 48%, rgb(247 241 231 / 0.86), rgb(247 241 231 / 0.5) 50%, transparent 78%);
+}
+.o1-text {
+  left: var(--m);
+  top: clamp(92px, 13svh, 150px);
+  width: min(52rem, 50vw);
+}
+.o1-text .l-display-l {
+  font-size: clamp(2.25rem, 1.4rem + 2.6vw, 4.25rem);
+}
+.o1-text .l-lead {
+  max-width: 36rem;
+}
+.o1-text .l-lead {
+  color: var(--ink);
+}
+.o1-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  margin: 1rem 0 0.4rem;
+  padding: 0;
+  list-style: none;
+  font-weight: 500;
+  font-size: 15px;
+}
+.o1-facts li::before {
+  content: "";
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--kasavu);
+  vertical-align: 0.1em;
+}
+.o1-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding-top: 0.6rem;
+}
+.o1-trust {
+  margin-top: 1.1rem;
+  max-width: 40rem;
+  font-size: 13px;
+}
+.o1-flight {
+  left: 0;
+  top: 0;
+  width: clamp(130px, 19cqw, 330px);
+  transform-origin: 0 0;
+}
+
+/* O2 · how it works. The bank's landings: talk (3% to 28% across), plan (40% to 68%), travel (79% to 98%). */
+.o2 {
+  --zoom: 1;
+  --zx: 0.5;
+  --zy: 0.5;
+  --focus: 0.06;
+  --dof: 2;
+}
+/* Both edges darken: the title and last card sit left, the other cards right. */
+.o2-scrim {
+  background:
+    linear-gradient(90deg, rgb(14 20 16 / 0.6), transparent 36%, transparent 62%, rgb(14 20 16 / 0.6)),
+    linear-gradient(rgb(14 20 16 / 0.3), transparent 30%);
+}
+.o2-text {
+  left: var(--m);
+  top: 16svh;
+  width: min(34rem, 44vw);
+  color: var(--night-ink);
+}
+/* Our boat: anchored bottom-left, its own size, so it frames the landings without hiding them. */
+.landing .o2-prow {
+  inset: auto auto -2svh 0;
+  width: min(40vw, 72svh);
+  transform-origin: 20% 100%;
+}
+.o2-prow-soft {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+/* Still pages: the four steps in a row along the top of the water. */
+.o2-steps {
+  left: var(--m);
+  right: var(--m);
+  top: 42svh;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.o2-step h3 {
+  margin: 0.2rem 0 0.5rem;
+}
+.o2-step .l-num span,
+.o3-at {
+  font-family: var(--serif);
+  font-style: italic;
+}
+.o2-wake {
+  right: var(--m);
+  bottom: 5svh;
+  width: min(26rem, 40vw);
+  margin: 0;
+  color: var(--night-ink);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+.o2-wake-track {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  height: 8px;
+}
+.o2-wake .o2-cell {
+  border-radius: 4px;
+  background: rgb(247 241 231 / 0.55);
+}
+.o2-wake .o2-cell-health {
+  background: var(--lamp);
+}
+.o2-wake figcaption {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.6);
+}
+
+/* O3 · the health days. Still pages: the evening on the roof, every moment listed beside it. */
+.o3-shot {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  opacity: 0;
+}
+.o3-shot:first-child {
+  opacity: 1;
+}
+.o3-shot > picture .l-img {
+  position: absolute;
+  inset: 0;
+}
+.o3-night {
+  background: #0d1424;
+  opacity: 0;
+}
+.o3-scrim {
+  background:
+    linear-gradient(90deg, rgb(12 10 8 / 0.7), rgb(12 10 8 / 0.3) 42%, transparent 62%),
+    linear-gradient(rgb(12 10 8 / 0.35), transparent 28%);
+}
+.o3-text {
+  left: var(--m);
+  top: 14svh;
+  width: min(34rem, 44vw);
+}
+.o3-caps {
+  left: var(--m);
+  top: 38svh;
+  width: min(34rem, 42vw);
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
+}
+.o3-caps .l-lead {
+  font-size: clamp(1.05rem, 0.9rem + 0.4vw, 1.3rem);
+  line-height: 1.45;
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.55);
+}
+.o3-at {
+  margin: 0 0 0.3rem;
+  color: var(--lamp);
+  font-size: clamp(1.4rem, 1rem + 1vw, 2rem);
+}
+
+/* K5 · the banyan's roles. */
+.k5-text {
+  left: var(--m);
+  top: 16svh;
+  width: min(36rem, 46vw);
+}
+/* A dark lime-wash panel, so the lists read over the busy roots. */
+.k5-roles {
+  left: var(--m);
+  bottom: 6svh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5rem;
+  width: min(60rem, calc(100% - 2 * var(--m)));
+  padding: 1.4rem 1.8rem;
+  border-radius: 6px;
+  background: rgb(22 18 12 / 0.72);
+  font-size: 15px;
+}
+.k5-roles ul {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.6rem 0 0.8rem;
+  padding: 0;
+  list-style: none;
+}
+.k5-we li {
+  padding-left: 1.1rem;
+  border-left: 2px solid var(--lamp);
+}
+.k5-trunk li::before {
+  content: "· ";
+  color: var(--lamp);
+}
+.k5-roles .l-small {
+  opacity: 0.85;
+}
+
+/* O7 · for travel agencies. Still pages: the lit agency window on the wet street. */
+.o7-shot {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+}
+.o7-shot > picture .l-img {
+  position: absolute;
+  inset: 0;
+}
+.o7-sunset {
+  display: none;
+}
+.o7-dusk {
+  background: linear-gradient(90deg, rgb(10 12 18 / 0.72), rgb(10 12 18 / 0.3) 45%, transparent 65%);
+}
+.o7-text {
+  left: var(--m);
+  top: 20svh;
+  width: min(32rem, 44vw);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* O1 on load: dawn comes up, the words rise, then the guide sweeps past into the hills. */
+  .o1-dawn {
+    animation: l-dawn 1800ms var(--ease-film) 100ms both;
+  }
+  html[data-js] .o1 .l-line > span {
+    animation: l-line-up 1000ms var(--ease-out-soft) both;
+    animation-delay: calc(350ms + var(--i) * 110ms);
+  }
+  html[data-js] .o1-text > :not(h1),
+  html[data-js] .o1-trust {
+    animation: l-fade-up 800ms var(--ease-out-soft) 900ms both;
+  }
+  html[data-js] .o1-facts {
+    animation-delay: 1150ms;
+  }
+  html[data-js] .o1-trust {
+    animation-delay: 1400ms;
+  }
+  html[data-js]:not([data-lite]) .o1-flight {
+    display: block;
+    animation: l-hornbill-1 6800ms cubic-bezier(0.25, 0.1, 0.35, 1) 900ms both;
+  }
+  .o1-mist .l-img {
+    animation: l-drift 26s ease-in-out infinite alternate;
+  }
+  /* Our boat rocks a little on the water. */
+  .landing .o2-prow {
+    animation: l-bob 5.5s ease-in-out infinite alternate;
+  }
+  .ch:not([data-live]) :is(.o1-mist .l-img, .o2-prow) {
+    animation-play-state: paused;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 560px) {
+    .o1 .scene {
+      animation-name: cam-o1;
+    }
+    .o2 .scene {
+      animation-name: cam-o2;
+    }
+
+    /* O2: the title leaves as the boat reaches the first landing; a card at each landing. */
+    .o2 {
+      --solo: 320svh;
+    }
+    .o2-text {
+      animation: l-out linear both;
+      animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * 0.08) contain calc(var(--S) * 0.13);
+    }
+    .o2-steps {
+      inset: 0;
+      display: block;
+    }
+    .o2-step {
+      position: absolute;
+      right: var(--m);
+      top: 20svh;
+      width: min(27rem, 34vw);
+      animation: l-card linear both;
+      animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * (0.12 + var(--k) * 0.19)) contain calc(var(--S) * (0.31 + var(--k) * 0.19));
+    }
+    /* The last landing is on the right of the frame, so its card goes left. */
+    .o2-step:last-child {
+      right: auto;
+      left: var(--m);
+    }
+    /* Close on the bank, our own boat goes soft. */
+    .o2-prow-soft {
+      animation: l-prow-soft linear both;
+      animation-timeline: --ch;
+      animation-range: contain 0% contain var(--S);
+    }
+    /* The wake draws the week behind us, a day at a time. */
+    .o2-wake .o2-cell {
+      animation: l-appear linear both;
+      animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * (0.1 + var(--i) * 0.11)) contain calc(var(--S) * (0.14 + var(--i) * 0.11));
+    }
+
+    /* O3: one shot dissolves into the next while the camera drifts through each. */
+    .o3 {
+      --solo: 460svh;
+    }
+    .o3-text {
+      animation: l-out linear both;
+      animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * 0.09) contain calc(var(--S) * 0.13);
+    }
+    .o3-shot {
+      animation: l-shot linear both;
+      animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * (var(--k) * 0.165 - 0.04)) contain calc(var(--S) * ((var(--k) + 1) * 0.165 + 0.02));
+    }
+    .o3-shot:first-child {
+      animation-name: l-shot-first;
+      animation-range: contain 0% contain calc(var(--S) * 0.185);
+    }
+    .o3-shot:nth-child(6) {
+      animation-name: l-shot-last;
+      animation-range: contain calc(var(--S) * 0.785) contain var(--S);
+    }
+    .o3-shot > picture .l-img {
+      animation: l-shot-move linear both;
+      animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * (var(--k) * 0.165 - 0.04)) contain calc(var(--S) * ((var(--k) + 1) * 0.165 + 0.02));
+      transform-origin: var(--o, 50% 50%);
+    }
+    /* Each shot's move: scale and offset at its start (0) and end (1). */
+    .o3-roof {
+      --o: 78% 55%;
+      --s0: 1.04;
+      --s1: 1.22;
+    }
+    .o3-gate {
+      --s0: 1.32;
+      --s1: 1.32;
+      --y0: 12%;
+      --y1: -11%;
+      --x0: -6%;
+      --x1: 4%;
+    }
+    .o3-porch {
+      --o: 55% 62%;
+      --s0: 1.02;
+      --s1: 1.18;
+    }
+    .o3-mv {
+      --o: 70% 55%;
+      --s0: 1.15;
+      --s1: 1.02;
+      --x0: 5%;
+      --x1: 0%;
+    }
+    .o3-pool {
+      --s0: 1.12;
+      --s1: 1.12;
+      --x0: 4%;
+      --x1: -4%;
+    }
+    .o3-desk {
+      --o: 50% 65%;
+      --s0: 1;
+      --s1: 1.25;
+    }
+    /* Night falls over the roof and lifts into dawn at the gate. */
+    .o3-night {
+      animation: l-night linear both;
+      animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * 0.1) contain calc(var(--S) * 0.24);
+    }
+    .o3-caps {
+      inset: auto auto 9svh var(--m);
+      top: auto;
+      display: block;
+      height: 14rem;
+    }
+    .o3-cap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      animation: l-card linear both;
+      animation-timeline: --ch;
+    }
+    .o3-cap:nth-child(1) {
+      animation-range: contain calc(var(--S) * -0.04) contain calc(var(--S) * 0.19);
+    }
+    .o3-cap:nth-child(2) {
+      animation-range: contain calc(var(--S) * 0.17) contain calc(var(--S) * 0.35);
+    }
+    .o3-cap:nth-child(3) {
+      animation-range: contain calc(var(--S) * 0.33) contain calc(var(--S) * 0.68);
+    }
+    .o3-cap:nth-child(4) {
+      animation-range: contain calc(var(--S) * 0.66) contain calc(var(--S) * 0.84);
+    }
+    .o3-cap:nth-child(5) {
+      animation-range: contain calc(var(--S) * 0.82) contain calc(var(--S) * 1.2);
+    }
+
+    /* K5: the roles come in one by one as the camera rises toward the limb. */
+    .k5 {
+      --solo: 150svh;
+    }
+    .k5-we li {
+      animation: l-fade-up linear both;
+      animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * (0.12 + var(--k) * 0.12)) contain calc(var(--S) * (0.2 + var(--k) * 0.12));
+    }
+    .k5-trunk {
+      animation: l-fade-up linear both;
+      animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * 0.62) contain calc(var(--S) * 0.74);
+    }
+
+    /* O7: the Kerala sunset dissolves into the wet street, then we walk toward the agency's window. */
+    .o7 {
+      --solo: 140svh;
+    }
+    .o7-sunset {
+      display: block;
+      animation: l-out linear both;
+      animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * 0.12) contain calc(var(--S) * 0.4);
+    }
+    .o7-street > picture .l-img {
+      transform-origin: 62% 52%;
+      animation: l-window-in linear both;
+      animation-timeline: --ch;
+      animation-range: contain 0% contain var(--S);
+    }
+    .o7-text {
+      animation: l-fade-up linear both;
+      animation-timeline: --ch;
+      animation-range: contain calc(var(--S) * 0.36) contain calc(var(--S) * 0.5);
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .o1-text,
+  .o2-text,
+  .o3-text,
+  .k5-text,
+  .o7-text {
+    width: auto;
+    right: var(--m);
+  }
+  .o1-text {
+    top: 92px;
+  }
+  /* The lead already says three days and a week: on a phone the facts row would push the button off screen. */
+  .o1-facts {
+    display: none;
+  }
+  .o1-scrim {
+    background: linear-gradient(rgb(247 241 231 / 0.86), rgb(247 241 231 / 0.7) 60%, rgb(247 241 231 / 0.5) 82%, transparent);
+  }
+  .o2-steps {
+    grid-template-columns: 1fr 1fr;
+  }
+  .o2-wake {
+    width: auto;
+    left: var(--m);
+  }
+  .o3-caps {
+    width: auto;
+    right: var(--m);
+  }
+  .k5-roles {
+    grid-template-columns: 1fr;
+    gap: 0.7rem;
+    bottom: 2svh;
+    padding: 1rem 1.1rem;
+    font-size: 14px;
+  }
+  .k5-roles ul {
+    margin-block: 0.3rem 0;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) and (min-height: 560px) {
+      .o2-step {
+        left: var(--m);
+        right: var(--m);
+        top: auto;
+        bottom: 16svh;
+        width: auto;
+      }
+      .o2-step:last-child {
+        right: var(--m);
+      }
+      .o2 .scene {
+        animation-name: cam-o2-phone;
+      }
+      /* The roles panel fills a phone, so the lead steps aside first. */
+      .landing .ch[data-enter] .k5-text > p.l-lead {
+        animation: l-out linear both;
+        animation-timeline: --ch;
+        animation-range: contain calc(var(--S) * 0.04) contain calc(var(--S) * 0.1);
+      }
+    }
+  }
+}
+
+@keyframes l-prow-soft {
+  0%,
+  8% {
+    opacity: 0;
+  }
+  14%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes l-shot {
+  0% {
+    opacity: 0;
+  }
+  18%,
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes l-shot-first {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes l-shot-last {
+  0% {
+    opacity: 0;
+  }
+  20%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes l-shot-move {
+  from {
+    transform: translate(var(--x0, 0%), var(--y0, 0%)) scale(var(--s0, 1.05));
+  }
+  to {
+    transform: translate(var(--x1, 0%), var(--y1, 0%)) scale(var(--s1, 1.12));
+  }
+}
+@keyframes l-night {
+  0% {
+    opacity: 0;
+  }
+  45%,
+  55% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes l-window-in {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.3);
+  }
+}
+
+/* O1: from the hills, back through the doorway onto the veranda; focus comes forward onto her. */
+@keyframes cam-o1 {
+  0% {
+    --zoom: 1.45;
+    --zx: 0.42;
+    --zy: 0.42;
+    --focus: 0.04;
+  }
+  100% {
+    --zoom: 1;
+    --zx: 0.5;
+    --zy: 0.5;
+    --focus: 0.5;
+  }
+}
+/* O2: wide on the canal, then each landing in turn: talk, plan, decide (closer on the table), travel. */
+@keyframes cam-o2 {
+  0%,
+  6% {
+    --zoom: 1;
+    --zx: 0.5;
+    --zy: 0.5;
+  }
+  16%,
+  28% {
+    --zoom: 2.2;
+    --zx: 0.08;
+    --zy: 0.46;
+  }
+  35%,
+  47% {
+    --zoom: 2;
+    --zx: 0.55;
+    --zy: 0.44;
+  }
+  54%,
+  66% {
+    --zoom: 2.7;
+    --zx: 0.54;
+    --zy: 0.48;
+  }
+  73%,
+  86% {
+    --zoom: 2.2;
+    --zx: 0.98;
+    --zy: 0.46;
+  }
+  100% {
+    --zoom: 1.08;
+    --zx: 0.6;
+    --zy: 0.5;
+  }
+}
+/* Phones see a slice of the bank already: pan from landing to landing. */
+@keyframes cam-o2-phone {
+  0%,
+  6% {
+    --fx: 0.5;
+    --zoom: 1;
+  }
+  16%,
+  28% {
+    --fx: 0.08;
+    --zoom: 1.2;
+    --zx: 0.1;
+    --zy: 0.5;
+  }
+  35%,
+  66% {
+    --fx: 0.62;
+    --zoom: 1.2;
+    --zx: 0.6;
+  }
+  73%,
+  86% {
+    --fx: 1;
+    --zoom: 1.2;
+    --zx: 0.95;
+  }
+  100% {
+    --fx: 0.6;
+    --zoom: 1;
   }
 }

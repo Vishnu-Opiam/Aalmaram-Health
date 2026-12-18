@@ -8,14 +8,13 @@ import { startWater } from "./water";
  * just tells the CSS what is on screen, without touching layout or React state:
  * - `data-live` on a chapter while it is on screen (ambient loops run, layers get GPU hints)
  * - `data-in` once on a reveal block or a guide flight when it first comes into view
- * - `data-tone` and the time of day on <html> for the chapter at the middle of the screen
+ * - `data-tone` on <html> for the chapter at the middle of the screen
  * - `data-cta-visible` on <html> while an in-page button is on screen, so the header's steps aside
  */
 export function LandingObserver() {
   useEffect(() => {
     const root = document.documentElement;
     const chapters = [...document.querySelectorAll<HTMLElement>("[data-chapter]")];
-    const time = document.querySelector<HTMLElement>("[data-time-now]");
 
     const live = new IntersectionObserver((entries) => {
       for (const e of entries) e.target.toggleAttribute("data-live", e.isIntersecting);
@@ -34,12 +33,6 @@ export function LandingObserver() {
         const current = onTop ?? chapters.filter((c) => atMiddle.has(c)).at(-1);
         if (!current) return;
         root.dataset.tone = current.dataset.tone ?? "day";
-        const t = current.dataset.time;
-        if (time && t && time.dataset.timeNow !== t) {
-          time.dataset.timeNow = t;
-          time.dataset.turn = time.dataset.turn === "a" ? "b" : "a";
-          time.textContent = t;
-        }
       },
       { rootMargin: "-50% 0px -50% 0px" },
     );

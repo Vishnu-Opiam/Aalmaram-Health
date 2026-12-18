@@ -1,75 +1,25 @@
 import { claim } from "@/content/claims";
 import { AT_A_GLANCE } from "@/content/site/health-check";
-import { HOME } from "@/content/site/home";
 import { LANDING } from "@/content/site/landing";
 import { FAQ, RIGHT_FOR_YOU } from "@/content/site/shared";
 import { BookButton, ClaimText, Lines, MoreLink, RealFace, TrustStrip } from "./parts";
 
 /**
- * The paper interludes (02 K5b, K5c, K9, K10): where the practical information
- * lives, on lime-wash paper with a fringe of banyan leaves where a scene meets
- * it. Typographic and calm; only fade-ups, the growing root line and the bar.
+ * The paper interludes: where the practical information lives, on lime-wash
+ * paper with a fringe of banyan leaves where a scene meets it. Typographic and
+ * calm; only fade-ups and the bar.
  */
 
 type Testimonial = { id: string; quote: string; attribution: string };
 
-/** K5b · Seven days in Kerala, three of them for your health. */
+/** What's tested and what it costs, after the health days have been shown. */
 export function ThreeDays({ prices, providersChecked }: { prices: { ours: string; uk: string } | null; providersChecked: boolean }) {
   const c = LANDING.threeDays;
   return (
-    <section id="three-days" data-chapter data-tone="day" aria-labelledby="three-days-title" className="paper paper-rise k5b">
+    <section id="three-days" data-chapter data-tone="day" aria-labelledby="three-days-title" className="paper paper-rise paper-fall k5b">
       <div className="paper-inner">
         <div data-reveal>
           <Lines id="three-days-title" lines={c.title} className="l-display-l" />
-        </div>
-
-        {/* The route: one aerial root drawn down the margin, a stop for each health day (M-K5-1). */}
-        <div className="k5b-route">
-          <span className="k5b-rootline" aria-hidden="true" />
-          <ol className="k5b-stops">
-            {c.stops.map((stop, i) => (
-              <li key={stop.label} className="k5b-stop" data-reveal>
-                <p className="k5b-stop-label">
-                  <span className="l-num">{String(i + 1).padStart(2, "0")}</span> {stop.label}
-                </p>
-                <dl className="k5b-moments">
-                  {stop.moments.map((m) => (
-                    <div key={m.at}>
-                      <dt>{m.at}</dt>
-                      <dd>{m.text}</dd>
-                    </div>
-                  ))}
-                </dl>
-                {"claim" in stop && <ClaimText id={stop.claim} className="k5b-claim" />}
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        <div className="k5b-roles" data-reveal>
-          <h3 className="l-head-m">{claim("whoDoesWhat")}</h3>
-          <div className="k5b-cols">
-            {[
-              { title: "Aal Care", items: HOME.whoDoesWhat.we },
-              { title: "MediVision's doctors", items: HOME.whoDoesWhat.medivision },
-            ].map((col) => (
-              <div key={col.title}>
-                <h4 className="l-label">{col.title}</h4>
-                <ul className="l-list">
-                  {col.items.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-          <p className="l-small">
-            {claim("nablStandard")}{" "}
-            <a href="/is-it-safe#nabl" className="l-link">
-              What NABL means
-            </a>
-          </p>
-          <ClaimText id="noMedicalAdvice" className="l-small" />
         </div>
 
         <div className="k5b-tested" data-reveal>
@@ -135,7 +85,7 @@ export function ThreeDays({ prices, providersChecked }: { prices: { ours: string
 export function TakeHome({ testimonials }: { testimonials: Testimonial[] }) {
   const c = LANDING.takeHome;
   return (
-    <section id="take-home" data-chapter data-tone="day" aria-labelledby="take-home-title" className="paper paper-2 paper-fall k5c">
+    <section id="take-home" data-chapter data-tone="day" aria-labelledby="take-home-title" className="paper paper-2 paper-rise paper-fall k5c">
       <div className="paper-inner">
         <div className="k5c-head" data-reveal>
           <Lines id="take-home-title" lines={c.title} className="l-display-l" />
@@ -211,29 +161,10 @@ export function TakeHome({ testimonials }: { testimonials: Testimonial[] }) {
   );
 }
 
-/** K9 · For travel agencies: one band, one link, never in the traveller's way. */
-export function AgenciesBand() {
-  const c = LANDING.agencies;
-  return (
-    <section id="agencies" data-chapter data-tone="day" aria-labelledby="agencies-title" className="paper paper-2 paper-rise k9">
-      <div className="paper-inner k9-inner" data-reveal>
-        <h2 id="agencies-title" className="l-head-m">
-          {c.title}
-        </h2>
-        <div>
-          <p className="l-body">{c.line}</p>
-          <ClaimText id="neverMarketToClients" className="l-body" />
-          <MoreLink href="/for-travel-agencies">{c.link}</MoreLink>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /** K10 · Questions people ask, as native disclosure (M-FAQ). */
 export function Questions() {
   return (
-    <section id="faq" data-chapter data-tone="day" aria-labelledby="faq-title" className="paper paper-fall k10">
+    <section id="faq" data-chapter data-tone="day" aria-labelledby="faq-title" className="paper paper-rise paper-fall k10">
       <div className="paper-inner k10-inner">
         <h2 id="faq-title" className="l-display-l" data-reveal>
           {LANDING.faq.title}

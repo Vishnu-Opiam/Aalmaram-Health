@@ -1,5 +1,5 @@
 /**
- * Homepage copy: "from the hills to the sea" (docs/website/landing/02).
+ * Homepage copy (Brief §6 Home): every scene says what the week is and what we do in it.
  * Headlines are authored as lines so they can rise from masks without
  * runtime text splitting. Factual and health sentences come from `claim()`.
  */
@@ -10,61 +10,37 @@ export const LANDING = {
   metaDescription:
     "A thorough preventive health check at MediVision in Kochi takes three days. Kerala takes the rest. Aal Care is a concierge, not a clinic.",
 
-  hills: {
-    time: "06:10",
+  hero: {
     eyebrow: "Aal Care · Kochi, Kerala",
-    title: ["A week in Kerala.", "A clearer picture", "of your health."],
-    lead: "A thorough preventive health check at MediVision in Kochi takes three days. Kerala takes the rest. We are a concierge, not a clinic.",
+    title: ["A thorough health check", "in Kerala, inside a week", "worth taking."],
+    lead: "Three days with MediVision in Kochi for your health, the rest of the week in Kerala. We are a concierge, not a clinic: we arrange everything around the tests.",
+    facts: ["7 days in Kerala", "3 health days with MediVision, Kochi", "One coordinator, from landing to leaving"],
   },
-  falls: {
-    time: "08:00",
-    title: ["Where the", "rivers begin."],
-    lead: "Forest, spice and falling water: the morning of the journey west.",
-    claim: "riversWest" satisfies ClaimId,
+  howItWorks: {
+    eyebrow: "How it works",
+    title: ["Tell us what you want.", "We carry the rest."],
+    wake: "Your week: three days for health, four for Kerala.",
   },
-  backwaters: {
-    time: "10:30",
-    title: ["Then everything", "slows down."],
-    lead: "Still water, palm-lined banks and paddy fields, travelled by boat.",
-    claim: "kuttanadBelowSea" satisfies ClaimId,
+  healthDays: {
+    eyebrow: "The health days",
+    title: ["Three mornings,", "then the day is yours."],
+    shots: [
+      { at: "The evening before", text: "Dinner on the roof and an early night. MediVision's sample containers and notes are waiting in your room." },
+      { at: "07:00", text: "A nurse comes to your hotel room for a single blood sample, about fifteen minutes. Then breakfast, unhurried." },
+      { at: "09:00", text: "Your driver is at the door. MediVision's scans and checks take about three hours, all in one centre." },
+      { at: "By lunchtime", text: "Done. The afternoon is yours. Day two holds further tests only if the doctor advises; otherwise it is a free day." },
+      { at: "Health day 3", text: "A MediVision doctor goes through every result with you in person, with time for a repeat test or a specialist visit before you fly home if anything needs a closer look." },
+    ],
+    claim: "resultsDirect" satisfies ClaimId,
   },
-  port: {
-    time: "13:00",
-    title: ["And the river", "reaches the sea."],
-    claim: "tradingCoast" satisfies ClaimId,
-    // Captions name what each painting shows; the history they stand for is the claim above.
-    ships: ["A Roman merchant ship", "An Arab dhow", "A Chinese junk", "A Portuguese carrack", "A Dutch East Indiaman"],
-    close: "Today it is Kochi, Kerala's port city, and the place your health check happens.",
-  },
-  aalmaram: {
-    time: "15:00",
+  banyan: {
     eyebrow: "Why “Aal Care”",
-    title: ["Aalmaram is Malayalam", "for the banyan."],
-    lead: "The tree a village gathers under: long life, shelter and staying rooted. A banyan stands on many roots. So does your week.",
+    lead: "Aalmaram is Malayalam for the banyan: one tree, standing on many roots. Every part of your week is one of ours.",
+    roots: ["Your hotel, chosen and checked", "Your driver, every day", "Your guides and evenings out", "Your coordinator, one person to call"],
+    trunk: "MediVision's doctors",
   },
   threeDays: {
-    title: ["Seven days in Kerala,", "three of them for your health."],
-    stops: [
-      {
-        label: "Health day 1",
-        moments: [
-          { at: "07:00", text: "At your hotel. A nurse takes a single blood sample in your room, about fifteen minutes, and collects the samples from containers given to you the evening before. Then breakfast, unhurried." },
-          { at: "09:00", text: "Your driver takes you to MediVision for scans and checks, about three hours, all in one centre." },
-          { at: "By lunchtime", text: "Done. The afternoon is yours." },
-        ],
-      },
-      { label: "Health day 2", moments: [{ at: "If advised", text: "Further tests only if the doctor advises. Otherwise, a free day." }] },
-      {
-        label: "Health day 3",
-        moments: [
-          {
-            at: "Your results",
-            text: "A MediVision doctor goes through every result with you in person, with time for a repeat test or a specialist visit before you fly home if anything needs a closer look.",
-          },
-        ],
-        claim: "resultsDirect" satisfies ClaimId,
-      },
-    ],
+    title: ["What's tested,", "and what it costs."],
     testedTitle: "What's tested",
     barCaption: "The three health days can fall anywhere in your week, never straight after a long flight.",
   },
@@ -78,8 +54,8 @@ export const LANDING = {
     fitTitle: "Is this right for you?",
   },
   week: {
-    time: "16:30",
-    title: ["The health check takes three days.", "Kerala takes the rest."],
+    title: ["Three days for your health.", "Kerala fills the rest."],
+    lead: "Pick what the other four days hold. We book it around your health days.",
     stories: [
       { name: "Heritage", image: "10p", lines: ["Muziris heritage trail", "Fort Kochi and Mattancherry walk", "Kathakali evening", "Spice-route cooking class"] },
       { name: "Nature", image: "14", lines: ["A night on a backwater houseboat", "Munnar's tea hills", "A bird sanctuary at dawn"] },
@@ -94,13 +70,8 @@ export const LANDING = {
     ],
     link: "See how a week can look",
   },
-  coast: {
-    time: "18:00",
-    title: ["A week of memories,", "and a reason to come back", "next year."],
-  },
   artForms: {
-    time: "19:30",
-    title: ["After dark,", "Kerala performs."],
+    title: ["Evenings we can", "add to your week."],
     lead: "Three of Kerala's oldest arts, a short drive from where you stay. We can put any of them into your week.",
     forms: [
       {
@@ -124,18 +95,14 @@ export const LANDING = {
     ],
   },
   agencies: {
-    title: "For travel agencies.",
+    title: ["Sell this week", "as your own."],
     line: "Offer this week to your clients, under your own brand or co-branded. We handle everything on the ground in Kerala, with one case manager for every trip.",
     link: "Working with travel agencies",
   },
   faq: { title: "Questions people ask", link: "Is it safe?" },
   lamplight: {
-    time: "21:00",
     title: ["Come and sit with us", "for twenty minutes."],
     lead: "A free conversation with someone who knows the health check and Kerala. Tell us what you have in mind and ask anything.",
   },
   book: "Book a free conversation",
 } as const;
-
-/** The times of day in the left margin, in page order. */
-export const TIMES = ["06:10", "08:00", "10:30", "13:00", "15:00", "16:30", "18:00", "19:30", "21:00"] as const;

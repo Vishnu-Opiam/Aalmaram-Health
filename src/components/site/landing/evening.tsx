@@ -9,11 +9,11 @@ import { BookButton, Chapter, Lines, MoreLink, RealFace } from "./parts";
  * through them with the scroll, or leaves them as a list where it can't.
  */
 
-/** K6 · The rest of the week, 16:30: each story seen through the banyan's roots (M-K6-1). */
+/** The other four days: each story a postcard, seen through the banyan's roots (M-K6-1). */
 export function TheWeek() {
   const c = LANDING.week;
   return (
-    <Chapter id="week" className="k6" time={c.time} enter="under" labelledBy="week-title">
+    <Chapter id="week" className="k6" enter="under" labelledBy="week-title">
       <div className="k6-roots k6-roots-l" aria-hidden="true">
         <Pic id="13" sizes="(max-width: 1023px) 1px, 40vw" className="fill" />
       </div>
@@ -22,6 +22,7 @@ export function TheWeek() {
       </div>
       <div className="k6-head" data-reveal>
         <Lines id="week-title" lines={c.title} className="l-display-xl" />
+        <p className="l-lead">{c.lead}</p>
       </div>
       <ol className="k6-stories" style={{ "--n": c.stories.length } as React.CSSProperties}>
         {c.stories.map((story, i) => (
@@ -65,7 +66,7 @@ const STOPS = [
 export function ArtForms() {
   const c = LANDING.artForms;
   return (
-    <Chapter id="art-forms" className="k8" tone="night" time={c.time} enter="dark" labelledBy="art-forms-title">
+    <Chapter id="art-forms" className="k8" tone="night" enter="dark" labelledBy="art-forms-title">
       <Scene className="k8-scene">
         <Depth id="25-L0" d={0.05} />
         {STOPS.map((s) => (
@@ -114,7 +115,7 @@ export function ArtForms() {
 export function Lamplight() {
   const c = LANDING.lamplight;
   return (
-    <Chapter id="lamplight" className="k11" tone="night" time={c.time} enter="under" labelledBy="lamplight-title">
+    <Chapter id="lamplight" className="k11" tone="night" enter="under" labelledBy="lamplight-title">
       <Scene className="k11-scene" focusX={0.85}>
         <Depth id="22-L0" d={0.05} />
         {/* The lamp stands on the platform, so it keeps the platform's depth; it is its own layer only to flicker. */}
@@ -132,7 +133,7 @@ export function Lamplight() {
       <div className="k11-text l-copy l-on-dark" data-reveal>
         <Lines id="lamplight-title" lines={c.title} className="l-display-xl" />
         <p className="l-lead">{c.lead}</p>
-        <div className="k1-act">
+        <div className="o1-act">
           <BookButton night />
           <RealFace />
         </div>

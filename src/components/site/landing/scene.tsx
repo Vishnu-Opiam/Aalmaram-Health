@@ -36,7 +36,7 @@ export function Scene({
  */
 const SOFT = new Set<string>([
   "01-L0", "01-L2", "01-L3", "03", "25-L0", "06-L0", "06-L2", "08-L0", "08-L2", "10-L0", "10-L2", "10-L3",
-  "12-L0", "12-L1", "12-L3", "17-L0", "17-L2", "22-L0", "22-L1", "22-L2",
+  "12-L0", "12-L1", "12-L3", "17-L0", "17-L2", "22-L0", "22-L1", "22-L2", "30-L0", "30-L1", "31-L0",
 ]);
 
 /** One painted depth: 0 is the far sky, 1 moves with the page. Children ride on the same depth. */

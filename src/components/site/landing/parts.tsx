@@ -14,7 +14,6 @@ export function Chapter({
   id,
   className,
   tone = "day",
-  time,
   enter,
   labelledBy,
   children,
@@ -23,7 +22,6 @@ export function Chapter({
   id: string;
   className?: string;
   tone?: "day" | "night";
-  time?: string;
   enter?: "mist" | "current" | "fade" | "dark" | "under";
   labelledBy: string;
   children: React.ReactNode;
@@ -31,7 +29,7 @@ export function Chapter({
   after?: React.ReactNode;
 }) {
   return (
-    <section id={id} data-chapter data-tone={tone} data-time={time} data-enter={enter} aria-labelledby={labelledBy} className={cn("ch", className)}>
+    <section id={id} data-chapter data-tone={tone} data-enter={enter} aria-labelledby={labelledBy} className={cn("ch", className)}>
       <div className="ch-frame">
         <div className="ch-stage">{children}</div>
       </div>

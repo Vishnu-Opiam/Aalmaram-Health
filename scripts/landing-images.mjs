@@ -48,6 +48,21 @@ const ASSETS = {
   "22-L0": { file: "layers/22-L0", widths: [828, 1200, 1536] },
   "22-L1": { file: "layers/22-L1", widths: [828, 1200, 1536] },
   "22-L2": { file: "layers/22-L2", widths: [828, 1200, 1536], warm: "flame" },
+  // Hero: the far view, then the veranda and the traveller on green.
+  "30-L0": { file: "layers/30-L0", widths: [828, 1200, 1536] },
+  "30-L1": { file: "layers/30-L1", widths: [828, 1200, 1536] },
+  // How it works: the bank with its three landings, then the prow of our boat on green.
+  "31-L0": { file: "layers/31-L0", widths: [828, 1200, 1536] },
+  // Only the prow: the frond and water hyacinth of the generated layer read as stickers at this size.
+  "31-L2": { file: "layers/31-L2", widths: [480, 728], extract: { left: 0, top: 500, width: 760, height: 524 }, trim: true },
+  // The health days, one painting per moment; the agency's street in the UK.
+  "32-roof": { file: "layers/32-roof", widths: [828, 1200, 1536] },
+  "32-gate": { file: "layers/32-gate", widths: [828, 1200, 1536] },
+  "32-porch": { file: "layers/32-porch", widths: [828, 1200, 1536] },
+  "32-mv": { file: "layers/32-mv", widths: [828, 1200, 1536] },
+  "32-pool": { file: "layers/32-pool", widths: [828, 1200, 1536] },
+  "32-desk": { file: "layers/32-desk", widths: [828, 1200, 1536] },
+  "33": { file: "layers/33", widths: [828, 1200, 1536] },
   // K8 courtyard: the plate, then each performer cut out on green (cream cloth despilled warm).
   "25-L0": { file: "layers/25-L0", widths: [828, 1200, 1536] },
   "25-kk": { file: "layers/25-kk", widths: [480, 920], trim: true, warm: true },
