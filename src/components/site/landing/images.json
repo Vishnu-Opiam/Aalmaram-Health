@@ -523,6 +523,69 @@
     ],
     "alpha": false
   },
+  "n2-bill": {
+    "w": 272,
+    "h": 305,
+    "widths": [
+      200,
+      272
+    ],
+    "alpha": true
+  },
+  "n2-laptop": {
+    "w": 494,
+    "h": 477,
+    "widths": [
+      360,
+      494
+    ],
+    "alpha": true
+  },
+  "n2-map": {
+    "w": 434,
+    "h": 390,
+    "widths": [
+      260,
+      434
+    ],
+    "alpha": true
+  },
+  "n2-passport": {
+    "w": 236,
+    "h": 340,
+    "widths": [
+      180,
+      236
+    ],
+    "alpha": true
+  },
+  "n2-pen": {
+    "w": 426,
+    "h": 44,
+    "widths": [
+      220,
+      426
+    ],
+    "alpha": true
+  },
+  "n2-phone": {
+    "w": 183,
+    "h": 366,
+    "widths": [
+      160,
+      183
+    ],
+    "alpha": true
+  },
+  "n2-receipt": {
+    "w": 181,
+    "h": 436,
+    "widths": [
+      160,
+      181
+    ],
+    "alpha": true
+  },
   "n2-s1": {
     "w": 590,
     "h": 439,
@@ -568,12 +631,21 @@
     ],
     "alpha": true
   },
-  "n2-s6": {
-    "w": 212,
-    "h": 418,
+  "n2-sticky1": {
+    "w": 202,
+    "h": 175,
     "widths": [
       160,
-      212
+      202
+    ],
+    "alpha": true
+  },
+  "n2-sticky2": {
+    "w": 197,
+    "h": 191,
+    "widths": [
+      160,
+      197
     ],
     "alpha": true
   },
@@ -587,6 +659,15 @@
     ],
     "alpha": false
   },
+  "n2-ticket": {
+    "w": 433,
+    "h": 191,
+    "widths": [
+      260,
+      433
+    ],
+    "alpha": true
+  },
   "n3-folder": {
     "w": 1536,
     "h": 1024,
@@ -594,7 +675,7 @@
       768,
       1536
     ],
-    "alpha": true
+    "alpha": false
   },
   "n3-gather": {
     "w": 1536,
@@ -603,16 +684,7 @@
       768,
       1536
     ],
-    "alpha": true
-  },
-  "n4-board": {
-    "w": 1536,
-    "h": 1024,
-    "widths": [
-      768,
-      1536
-    ],
-    "alpha": true
+    "alpha": false
   },
   "n4-cabin": {
     "w": 1536,
@@ -662,11 +734,22 @@
     "alpha": false
   },
   "n4-her": {
-    "w": 303,
-    "h": 930,
+    "w": 1536,
+    "h": 1024,
     "widths": [
-      240,
-      303
+      828,
+      1200,
+      1536
+    ],
+    "alpha": true
+  },
+  "n4-man": {
+    "w": 1536,
+    "h": 1024,
+    "widths": [
+      828,
+      1200,
+      1536
     ],
     "alpha": true
   },
@@ -689,6 +772,14 @@
     ],
     "alpha": true
   },
+  "n5-breakfast": {
+    "w": 280,
+    "h": 160,
+    "widths": [
+      280
+    ],
+    "alpha": false
+  },
   "n5-hand": {
     "w": 574,
     "h": 635,
@@ -708,50 +799,41 @@
     ],
     "alpha": false
   },
-  "n5-tray": {
-    "w": 722,
-    "h": 442,
-    "widths": [
-      400,
-      722
-    ],
-    "alpha": true
-  },
   "n6-r1": {
-    "w": 399,
-    "h": 372,
+    "w": 520,
+    "h": 520,
     "widths": [
-      200,
-      399
+      240,
+      480
     ],
-    "alpha": true
+    "alpha": false
   },
   "n6-r2": {
-    "w": 427,
-    "h": 372,
+    "w": 520,
+    "h": 520,
     "widths": [
-      200,
-      427
+      240,
+      480
     ],
-    "alpha": true
+    "alpha": false
   },
   "n6-r3": {
-    "w": 427,
-    "h": 371,
+    "w": 520,
+    "h": 520,
     "widths": [
-      200,
-      427
+      240,
+      480
     ],
-    "alpha": true
+    "alpha": false
   },
   "n6-r4": {
-    "w": 397,
-    "h": 372,
+    "w": 520,
+    "h": 520,
     "widths": [
-      200,
-      397
+      240,
+      480
     ],
-    "alpha": true
+    "alpha": false
   },
   "n7-her": {
     "w": 227,

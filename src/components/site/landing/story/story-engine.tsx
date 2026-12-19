@@ -28,6 +28,7 @@ const say = (t0: number, t1 = 2, d = 0.04, dy = 4): Spec => ({
 });
 const fadeOut: Spec = { "o@out": [[0, 1], [0.6, 0]] };
 const merge = (...s: Spec[]): Spec => Object.assign({}, ...s);
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 // Draws a path from its start: t 0..1. (pathLength={1} dashes don't scale in Chrome here, so measure.)
 const dash = (el: Element | null, t: number) => {
   if (!(el instanceof SVGPathElement)) return;
@@ -44,9 +45,9 @@ const setData = (el: HTMLElement | null, key: string, v: string) => {
 // Rest placement (story.tsx SCRAPS) and each picture's height ÷ width.
 const REST = [
   { x: 5, y: 8, w: 26, r: -10, h: 0.744 },
-  { x: 71, y: 3, w: 17, r: 8, h: 1.244 },
+  { x: 72, y: 0, w: 15, r: 8, h: 1.244 },
   { x: 38, y: 5, w: 22, r: 3, h: 0.69 },
-  { x: 86, y: 36, w: 8, r: 14, h: 1.97 },
+  { x: 88, y: 40, w: 9, r: 10, h: 2 },
   { x: 66, y: 64, w: 22, r: -7, h: 0.78 },
   { x: 10, y: 62, w: 15, r: 6, h: 0.98 },
 ];
@@ -82,6 +83,14 @@ function scrapGather(i: number): Spec {
     s: [[t, 1], [t + 0.14, 0.3]],
     o: [[t + 0.1, 1], [t + 0.15, 0]],
   };
+}
+
+// story.tsx CLUTTER (kept in step by hand, like REST).
+const CLUTTER_COUNT = 9;
+// The rest of the clutter drops onto the table as the postcard shrinks, before the scraps.
+function clutterIn(i: number): Spec {
+  const t = 0.17 + i * 0.011;
+  return { o: [[t, 0], [t + 0.012, 1]], s: [[t, 1.12], [t + 0.022, 1]], y: [[t, -2], [t + 0.022, 0]] };
 }
 
 /* ---------- the stages ---------- */
@@ -127,6 +136,7 @@ const s2: StageSpec = {
     dreamcard: { r: [[0.1, 0], [0.23, -6]] },
     table: { o: [[0.1, 0], [0.2, 1]], s: [[0.1, 1.18], [0.26, 1]], b: [[0.84, 0], [0.92, 1]] },
     scard: { o: [[0, 0]] },
+    ...Object.fromEntries(Array.from({ length: CLUTTER_COUNT }, (_, i) => [`c${i}`, clutterIn(i)])),
     ...Object.fromEntries(REST.map((_, i) => [`s${i}`, scrapIn(i)])),
     ...Object.fromEntries(
       REST.map((_, i) => {
@@ -138,6 +148,17 @@ const s2: StageSpec = {
     h: say(0.13, 0.26),
     end: merge(say(0.83), fadeOut),
   },
+  hook(p, { q }) {
+    // The hotel results scroll on; the phone search is typed in, a letter at a time.
+    const list = q("cresults");
+    if (list) list.style.transform = `translateY(${(-50 * clamp01((p - 0.3) / 0.5)).toFixed(2)}%)`;
+    const typed = q("ssearch"), span = typed?.firstElementChild;
+    if (typed && span) {
+      const full = typed.dataset.q ?? "";
+      const text = full.slice(0, Math.round(full.length * clamp01((p - 0.3) / 0.14)));
+      if (span.textContent !== text) span.textContent = text;
+    }
+  },
 };
 
 const s3: StageSpec = {
@@ -147,7 +168,8 @@ const s3: StageSpec = {
     table: { s: [[0, 1], [1, 1.06]] },
     gcard: { x: [[0.2, 0], [0.34, 0]], s: [[0.2, 1], [0.34, 0.3]], r: [[0.2, -6], [0.34, 0]], y: [[0.2, 0], [0.34, 6]], o: [[0.3, 1], [0.35, 0]] },
     ...Object.fromEntries(REST.map((_, i) => [`g${i}`, scrapGather(i)])),
-    gather: { y: [[0.16, -62], [0.32, 0]], o: [[0.16, 0], [0.18, 1], [0.46, 1], [0.52, 0]] },
+    // The turn to real photographs: the painted pieces are gathered into real pages.
+    gather: { o: [[0.3, 0], [0.38, 1], [0.46, 1], [0.52, 0]], s: [[0.3, 1.06], [0.52, 1]] },
     folder: { o: [[0.46, 0], [0.52, 1]], y: [[0.46, 0], [1, -2]] },
     scrim: { o: [[0, 1]] },
     h: say(0.05, 0.5),
@@ -177,9 +199,18 @@ const s4: StageSpec = {
     cl3: cloud([[0, 4], [0.4, -18]], 0.32),
     wing: { y: [[0, 0], [0.12, -1], [0.24, 0.6], [0.3, 0]], x: [[0.28, 0], [0.45, -30]], b: [[0.3, 0], [0.45, 6]], o: [[0.38, 1], [0.46, 0]] },
     cabin: { s: [[0, 1], [0.22, 1.06], [0.44, 5]], cx: [[0, 0.498]], cy: [[0, 0.462]], b: [[0.3, 0], [0.44, 8]], o: [[0.38, 1], [0.45, 0]] },
-    hall: { o: [[0.5, 0], [0.6, 1]], s: [[0.5, 1.12], [0.64, 1], [0.76, 1], [0.95, 1.85]], cx: [[0, 0.5]], cy: [[0.76, 0.5], [0.95, 0.42]] },
-    her: { x: [[0.55, -6], [0.76, 0], [0.92, -14]], y: [[0.55, 5], [0.76, 0]], s: [[0.55, 1.15], [0.8, 0.94]], b: [[0.76, 0], [0.9, 4]], o: [[0.86, 1], [0.94, 0]] },
-    board: { o: [[0.6, 0], [0.66, 1]], y: [[0.6, 5], [0.68, 0]] },
+    // Focus starts on her, then pulls to the man holding her name; the camera walks up to it
+    // and she passes out of frame, nearer the lens, faster.
+    hall: {
+      o: [[0.5, 0], [0.6, 1]],
+      s: [[0.5, 1.08], [0.64, 1], [0.76, 1], [0.95, 1.7]],
+      // Off-centre toward him: the cover clamp ignores it on wide screens, a phone sees him whole.
+      cx: [[0.76, 0.58], [0.95, 0.6]],
+      cy: [[0.76, 0.5], [0.95, 0.34]],
+    },
+    hallbg: { b: [[0.6, 1], [0.66, 2.5]] },
+    man: { b: [[0.6, 4], [0.66, 0]], s: [[0.6, 1], [0.95, 1.03]] },
+    her: { b: [[0.6, 1.2], [0.66, 5]], x: [[0.55, 3], [0.76, 0], [0.95, -16]], s: [[0.55, 1.04], [0.76, 1], [0.95, 1.12]], o: [[0.86, 1], [0.95, 0]] },
     scrim: { o: [[0, 0.8], [0.32, 0.8], [0.4, 0], [0.62, 0], [0.68, 0.8]] },
     h1: say(0.02, 0.3),
     h2: merge(say(0.66), fadeOut),
@@ -199,14 +230,14 @@ const s5: StageSpec = {
     _: { "wipe@in": [[0, 0], [1, 100]] },
     room: {
       s: [[0, 1.08], [0.1, 1], [0.42, 1], [0.5, 2.2], [0.56, 2.2], [0.63, 1]],
-      cx: [[0.42, 0.5], [0.5, 0.51], [0.56, 0.51], [0.63, 0.5]],
-      cy: [[0.42, 0.5], [0.5, 0.36], [0.56, 0.36], [0.63, 0.5]],
+      cx: [[0.42, 0.5], [0.5, 0.42], [0.56, 0.42], [0.63, 0.5]],
+      cy: [[0.42, 0.5], [0.5, 0.3], [0.56, 0.3], [0.63, 0.5]],
       o: [[0.74, 1], [0.8, 0]],
     },
     tint: { o: [[0, 0.85], [0.12, 0.85], [0.42, 0], [0.57, 0], [0.6, 0.75], [0.67, 0]] },
     beam: { o: [[0.1, 0], [0.3, 0.6], [0.48, 0.6], [0.54, 0]], r: [[0.1, -5], [0.5, 4]] },
     knock: { o: [[0.13, 0], [0.15, 1], [0.22, 1], [0.24, 0]] },
-    tray: { o: [[0.25, 0], [0.29, 1]], y: [[0.25, -3], [0.29, 0]] },
+    tray: { o: [[0.25, 0], [0.29, 1]] },
     desk: { o: [[0.72, 0], [0.8, 1]], s: [[0.72, 1.15], [1, 1]] },
     scrim: { o: [[0, 0.9]] },
     h: say(0, 0.16, 0.001),

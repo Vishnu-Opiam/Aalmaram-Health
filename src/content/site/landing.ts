@@ -107,8 +107,7 @@ export const LANDING = {
   book: "Book a free conversation",
   /**
    * The "Next year" scroll story (docs/website/landing/12): one traveller's week, from
-   * the check-up she keeps postponing to the folder on her kitchen table. The Malayalam
-   * words are chapter marks (to be checked by a native speaker before launch).
+   * the check-up she keeps postponing to the folder on her kitchen table.
    */
   story: {
     nextYear: {
@@ -129,6 +128,24 @@ export const LANDING = {
         "Who do you call if something changes?",
       ],
       end: ["Six bookings,", "and nobody holding them together."],
+      // What the laptop and phone on the table show: invented, unbranded pages.
+      laptop: {
+        search: "Kochi · 6 nights · 1 adult",
+        results: [
+          { name: "Harbourside Residency", area: "Fort Kochi · 3.1 km from centre", score: "8.6", price: "₹7,480", note: "Only 2 rooms left" },
+          { name: "Lotus Garden Stay", area: "Ernakulam · 0.8 km from centre", score: "7.9", price: "₹5,120", note: "Free cancellation" },
+          { name: "Backwater Heritage Villa", area: "Kumbalam · 9.4 km from centre", score: "9.1", price: "₹11,900", note: "Booked 14 times today" },
+        ],
+      },
+      phone: {
+        search: "safe place to stay in Kochi alone",
+        results: [
+          "Is Kochi safe for women travelling solo?",
+          "Best areas to stay in Kochi for first-timers",
+          "Kochi hotels near MG Road: 212 reviews",
+          "Which part of Kochi is quiet at night?",
+        ],
+      },
     },
     onePerson: {
       title: ["One person", "carries all of it."],
