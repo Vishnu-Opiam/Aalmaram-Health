@@ -112,7 +112,6 @@ export const LANDING = {
    */
   story: {
     nextYear: {
-      mark: "നാളെ",
       months: ["March", "June", "September", "December"],
       note: "Health check",
       later: "next year",
@@ -120,7 +119,6 @@ export const LANDING = {
       whatIf: ["What if it took one week,", "and the week was Kerala?"],
     },
     pieces: {
-      mark: "പലത്",
       title: ["Planning it alone", "looks like this."],
       questions: [
         "Who checked this clinic?",
@@ -133,7 +131,6 @@ export const LANDING = {
       end: ["Six bookings,", "and nobody holding them together."],
     },
     onePerson: {
-      mark: "ഒരാൾ",
       title: ["One person", "carries all of it."],
       lead: "Your coordinator gathers every piece into one plan on your private trip page, and stays your one call from the first conversation to the flight home.",
       card: "Your trip",
@@ -141,14 +138,12 @@ export const LANDING = {
       confirmed: "Confirmed. We book everything now.",
     },
     arrival: {
-      mark: "പുലരി",
       title: ["Kochi,", "just after dawn."],
       waiting: ["Someone is waiting", "when you land."],
       board: "Mrs A. Parker",
       notice: { title: "Ravi (demo) is at arrivals", text: "Holding your name at the exit. Your coordinator knows you have landed." },
     },
     mornings: {
-      mark: "പ്രഭാതം",
       title: ["Three mornings.", "Then the day is yours."],
       days: [
         {
@@ -165,13 +160,11 @@ export const LANDING = {
       ],
     },
     roots: {
-      mark: "വേരുകൾ",
       lead: "Aalmaram is Malayalam for the banyan: one tree, standing on many roots. The roots are ours to put down. The trunk is MediVision's.",
       roots: ["Your hotel, chosen and checked", "Your driver, every day", "Your guides and evenings out", "Your coordinator, one person to call"],
       trunk: "MediVision's doctors",
     },
     home: {
-      mark: "വീട്",
       done: "Done",
       title: ["Next year", "is already sorted."],
       lead: "Every report and the doctor's summary come home with you. And when you want to come back, we already know you.",

@@ -42,13 +42,8 @@ function Layer({ k, id, at, className, children, priority }: { k?: string; id: I
 /** A whole painting: the frame's own plate. */
 const Plate = ({ id, k, priority }: { id: ImageId; k?: string; priority?: boolean }) => <Layer k={k} id={id} at={{ x: 0, y: 0, w: 100 }} priority={priority} />;
 
-/** The chapter mark: a Malayalam word and its English sense, as TechDor marks its chapters in Hindi. */
-const Mark = ({ ml, en }: { ml: string; en: string }) => (
-  <p className="s-mark">
-    <span lang="ml">{ml}</span>
-    <span>{en}</span>
-  </p>
-);
+/** The chapter mark: a small gold label over each stage's words. */
+const Mark = ({ en }: { en: string }) => <p className="s-mark">{en}</p>;
 
 const SampleTag = () => <span className="s-sample">{S.sample}</span>;
 
@@ -90,7 +85,7 @@ export function Story({ providersChecked }: { providersChecked: boolean }) {
           </div>
           <div className="s-scrim s-scrim-r" data-k="scrimr" aria-hidden="true" />
           <div className="cp s-say s-say-r" data-k="say1">
-            <Mark ml={S.nextYear.mark} en="Next year" />
+            <Mark en="Next year" />
             <Lines lines={S.nextYear.postponed} className="l-display-l" />
           </div>
           <div className="cp s-say s-say-l" data-k="say2">
@@ -111,7 +106,7 @@ export function Story({ providersChecked }: { providersChecked: boolean }) {
           </div>
           <div className="s-scrim s-scrim-b" data-k="scrim" aria-hidden="true" />
           <div className="cp s-say s-say-l" data-k="h">
-            <Mark ml={S.pieces.mark} en="Too many pieces" />
+            <Mark en="Too many pieces" />
             <Lines lines={S.pieces.title} className="l-display-l" />
           </div>
           {S.pieces.questions.map((q, i) => (
@@ -140,7 +135,7 @@ export function Story({ providersChecked }: { providersChecked: boolean }) {
           </div>
           <div className="s-scrim s-scrim-l" data-k="scrim" aria-hidden="true" />
           <div className="cp s-say s-say-l" data-k="h">
-            <Mark ml={S.onePerson.mark} en="One person" />
+            <Mark en="One person" />
             <Lines lines={S.onePerson.title} className="l-display-l" />
             <p className="l-lead">{S.onePerson.lead}</p>
           </div>
@@ -192,7 +187,7 @@ export function Story({ providersChecked }: { providersChecked: boolean }) {
           </div>
           <div className="s-scrim s-scrim-l" data-k="scrim" aria-hidden="true" />
           <div className="cp s-say s-say-l" data-k="h1">
-            <Mark ml={S.arrival.mark} en="Dawn" />
+            <Mark en="Dawn" />
             <Lines lines={S.arrival.title} className="l-display-l" />
           </div>
           <div className="cp s-say s-say-l" data-k="h2">
@@ -226,7 +221,7 @@ export function Story({ providersChecked }: { providersChecked: boolean }) {
           </div>
           <div className="s-scrim s-scrim-l" data-k="scrim" aria-hidden="true" />
           <div className="cp s-say s-say-l" data-k="h">
-            <Mark ml={S.mornings.mark} en="Mornings" />
+            <Mark en="Mornings" />
             <Lines lines={S.mornings.title} className="l-display-l" />
           </div>
           <div className="cp s-ui s-ui-r s-today" data-k="today" aria-label="A sample of the day plan on the trip page">
@@ -274,7 +269,7 @@ export function Story({ providersChecked }: { providersChecked: boolean }) {
           </div>
           <div className="s-scrim s-scrim-l" data-k="scrim" aria-hidden="true" />
           <div className="cp s-say s-say-l" data-k="h">
-            <Mark ml={S.roots.mark} en="Roots" />
+            <Mark en="Roots" />
             <h2 className="l-display-l">{claim("whoDoesWhat")}</h2>
             <p className="l-lead">{S.roots.lead}</p>
           </div>
@@ -316,7 +311,7 @@ export function Story({ providersChecked }: { providersChecked: boolean }) {
           </div>
           <div className="s-scrim s-scrim-l" data-k="scrim" aria-hidden="true" />
           <div className="cp s-say s-say-l s-close" data-k="h">
-            <Mark ml={S.home.mark} en="Home" />
+            <Mark en="Home" />
             <Lines lines={S.home.title} className="l-display-l" />
             <p className="l-lead">{S.home.lead}</p>
             <div className="s-act">
