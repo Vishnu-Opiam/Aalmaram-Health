@@ -103,6 +103,19 @@ export function Hero({ cue }: { cue: React.ReactNode }) {
 
 const PICTURES: Record<string, string> = { car: "obj-car", breakfast: "obj-breakfast", boat: "obj-boat", suitcase: "obj-suitcase" };
 
+/** Phones have no room for the header's links, so the three people ask for most sit under the hero. */
+export function Jump() {
+  return (
+    <nav className="hp-jump" aria-label="Jump to">
+      <ul className="hp-wrap">
+        {MAIN.nav.filter((item) => ["#health-check", "#price", "#questions"].includes(item.href)).map((item) => (
+          <li key={item.href}><a href={item.href}>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 /** The whole offer in one sentence, with the things it mentions set into the line. */
 export function OneLine() {
   return (
@@ -179,13 +192,13 @@ export function Week() {
                   <span className="hp-day-art hp-rise" aria-hidden="true"><Art id={DAY_ART[day.n]} sizes="(min-width: 64rem) 14vw, 40vw" /></span>
                 )}
                 <h3>{day.name}</h3>
-                {"text" in day && <p>{day.text}</p>}
+                {"text" in day && <p><Copy text={day.text} /></p>}
                 {"times" in day && (
                   <dl>
                     {day.times.map((t) => (
                       <div key={t.at}>
                         <dt>{t.at}</dt>
-                        <dd>{t.text}</dd>
+                        <dd><Copy text={t.text} /></dd>
                       </div>
                     ))}
                   </dl>
@@ -238,7 +251,7 @@ export function Check({ sources }: { sources: React.ReactNode }) {
         <Tests title={check.personal.title} items={check.personal.items} className="hp-tests-personal" />
         <div className="hp-limit">
           <h3 className="hp-serif">{check.limitTitle}</h3>
-          {check.limit.map((p) => <p key={p}>{p}</p>)}
+          {check.limit.map((p) => <p key={p}><Copy text={p} /></p>)}
           {sources}
         </div>
       </div>
@@ -319,7 +332,7 @@ export function TakeHome() {
               </li>
             ))}
           </ul>
-          <p className="hp-small">{home.gp}</p>
+          <p className="hp-small"><Copy text={home.gp} /></p>
         </div>
         <div className="hp-folder" aria-hidden="true">
           <div className="hp-folder-back" />
@@ -353,6 +366,7 @@ export function Price({ amount, children }: { amount?: string; children?: React.
           <div className="hp-price-amount">
             <p>{price.label}</p>
             <p className="hp-serif"><Copy text={amount ?? price.amount} /></p>
+            <p className="hp-price-total"><Copy text={price.total} /></p>
             <Cta />
           </div>
         </div>
@@ -456,7 +470,8 @@ export function Fit() {
 type Item = { q: string; a: string; link?: { href: string; label: string } };
 const Answer = ({ item }: { item: Item }) => (
   <p>
-    <Copy text={item.a} /> {item.link && <a href={item.link.href}>{item.link.label}</a>}
+    <Copy text={item.a} />
+    {item.link && <a href={item.link.href} className="hp-link">{item.link.label}</a>}
   </p>
 );
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { gambarino, generalSansLazy } from "@/app/fonts";
-import { Call, Check, Closer, Copy, Fit, Header, Hero, OneLine, People, Price, Proof, Questions, StickyCall, Stories, TakeHome, Travel, Week } from "@/components/site/home/sections";
+import { Call, Check, Closer, Copy, Fit, Header, Hero, Jump, OneLine, People, Price, Proof, Questions, StickyCall, Stories, TakeHome, Travel, Week } from "@/components/site/home/sections";
 import { BanyanMark } from "@/components/site/cues";
 import { SITE_MENU } from "@/components/site/nav";
 import { MAIN, SOURCES } from "@/content/site/main";
@@ -61,10 +61,12 @@ export default async function MainLandingPage() {
       <main id="main">
         <Hero cue={<p className="hp-cue"><BanyanMark />{MAIN.hero.cue}</p>} />
         <div className="hp-journey">
+          <Jump />
           <OneLine />
           <Proof title={MAIN.proof.title} items={MAIN.proof.items} testimonials={testimonials} />
           <Week />
           <Check sources={<a href="#sources" className="hp-link">Where this comes from</a>} />
+          <Closer />
           <People />
           <TakeHome />
           <Price amount={prices?.ours}>
@@ -74,7 +76,6 @@ export default async function MainLandingPage() {
             </div>
           </Price>
           <Stories />
-          <Closer />
           <Fit />
           <Travel />
           <Questions />

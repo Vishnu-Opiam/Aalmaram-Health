@@ -73,7 +73,7 @@ body:has(.hp) {
   text-wrap: balance;
 }
 .hp h1 {
-  font-size: clamp(2.9rem, 1.35rem + 5.6vw, 6.9rem);
+  font-size: clamp(2.9rem, 1.35rem + 5.2vw, 6.9rem);
   line-height: 0.96;
 }
 .hp h2 {
@@ -242,11 +242,15 @@ body:has(.hp) {
   font-size: 1.0625rem;
   white-space: nowrap;
 }
-@media (min-width: 64rem) {
+@media (min-width: 72rem) {
   .hp-nav {
     display: block;
   }
 }
+.hp-jump { border-bottom: 1px solid var(--line); }
+.hp-jump ul { display: flex; justify-content: space-between; }
+.hp-jump a { display: inline-flex; min-height: 3.5rem; align-items: center; font-weight: 500; }
+@media (min-width: 72rem) { .hp-jump { display: none; } }
 /* On phones the bottom bar is the one that follows you, so the header stays at the top of the page. */
 @media (max-width: 63.99rem) {
   .hp-head {
@@ -504,6 +508,7 @@ body:has(.hp) {
     align-items: end;
   }
   .hp-hero-text { align-self: center; padding: 0 0 7vh; }
+  .hp-hero-text h1 { font-size: clamp(3.5rem, 6.1vw, 6.9rem); }
   .hp-isle { width: 118%; margin: 0 -9% 1.5vh -9%; }
   .hp-far-isle-b { display: block; }
   .hp-tag-story { display: block; left: 41%; bottom: 23%; rotate: 2deg; }
@@ -715,6 +720,7 @@ body:has(.hp) {
 .hp-price .hp-lead { margin-top: 1.5rem; max-width: 30rem; }
 .hp-price-amount { background: var(--forest); color: var(--cream); padding: clamp(1.75rem, 3vw, 2.75rem); border-radius: 1.25rem 1.25rem 1.25rem 6rem; }
 .hp-price-amount .hp-serif { margin-block: 0.75rem 1.75rem; font-size: clamp(1.6rem, 1.3rem + 1.4vw, 2.5rem); line-height: 1.25; }
+.hp-price-total { margin: -1rem 0 1.75rem; }
 .hp-price-amount .hp-btn { background: var(--ochre-pale); color: var(--forest-deep); }
 .hp-price-lists { display: grid; gap: 2.5rem; margin-top: clamp(3rem, 5vw, 4.5rem); }
 .hp-price-lists h3 { border-bottom: 1px solid var(--forest); padding-bottom: 0.85rem; }
@@ -822,10 +828,21 @@ body:has(.hp) {
 .hp-form-message[role="status"] { background: #dce9db; color: var(--forest); }
 .hp-consent { display: grid; grid-template-columns: 1.5rem 1fr; gap: 0.4rem 0.9rem; font-size: 1rem; line-height: 1.5; }
 .hp-consent input { width: 1.5rem; height: 1.5rem; accent-color: var(--forest); }
-.hp-consent .hp-field-error { grid-column: 2; }
+.hp-consent .hp-field-error, .hp-consent p { grid-column: 2; }
 .hp-next { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: 1.5rem; }
 .hp-next ol { margin-top: 0.6rem; list-style: decimal; padding-left: 1.3rem; }
 .hp-next li { padding-block: 0.3rem; }
+
+/* ---- Thank you ---- */
+.hp-thanks { min-height: 100svh; background: linear-gradient(var(--sky-high), #cfe3e3 38%, var(--sky-low) 66%); }
+.hp-thanks main { display: grid; gap: 3rem; padding-block: 1rem 4rem; }
+.hp-thanks h1 { margin-top: clamp(3rem, 8vh, 6rem); font-size: clamp(2.9rem, 1.35rem + 4.4vw, 5.5rem); }
+.hp-thanks .hp-lead { margin-top: 1.5rem; }
+.hp-thanks h2 { margin-top: 3rem; font-size: 2rem; }
+.hp-thanks ol { margin-top: 1rem; max-width: 34rem; list-style: decimal; padding-left: 1.3rem; }
+.hp-thanks li { padding-block: 0.4rem; }
+.hp-thanks .hp-art { width: 100%; }
+@media (min-width: 64rem) { .hp-thanks main { grid-template-columns: 1fr 1fr; align-items: center; } }
 
 /* ---- Phones: the call button, always in reach ---- */
 .hp-sticky { position: sticky; bottom: 0; z-index: 20; padding: 0.75rem var(--pad) calc(0.75rem + env(safe-area-inset-bottom)); background: var(--cream); border-top: 1px solid var(--line); }

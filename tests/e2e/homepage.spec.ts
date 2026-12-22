@@ -9,7 +9,7 @@ test("homepage says what we offer, who does the medicine and what we still owe, 
   await expect(page.getByText("No health check can rule out every condition").first()).toBeVisible();
   await expect(page.locator("main")).toContainText("certificate MC-8072");
   for (const name of [
-    "Three things you can check before you trust us",
+    "What you can check, and what we don’t have yet",
     "Seven days, three of them for your health",
     "What the health check includes",
     "We arrange the week. MediVision’s doctors do the medicine.",
@@ -30,7 +30,7 @@ test("homepage says what we offer, who does the medicine and what we still owe, 
 
   await page.getByText("When do I get my results?").click();
   await expect(page.getByText("On day 3, from a doctor, in person.")).toBeVisible();
-  await page.getByRole("link", { name: "Follow one traveller’s week" }).first().click();
+  await page.getByRole("link", { name: "Walk the week first" }).first().click();
   await expect(page).toHaveURL(/\/experience$/);
 });
 
@@ -78,7 +78,8 @@ test("a visitor asks for a free call from the homepage", async ({ page }) => {
   await expect(form.getByRole("link", { name: "Privacy notice" })).toHaveAttribute("href", "/privacy");
 
   await form.getByRole("button", { name: "Ask for my free call" }).click();
-  await expect(page.getByText("Please correct the highlighted fields.")).toBeFocused();
+  await expect(page.getByText("Please correct the highlighted fields.")).toBeVisible();
+  await expect(form.getByLabel("Your name")).toBeFocused();
   await expect(page.getByText("Choose where you live.")).toBeVisible();
 
   await form.getByLabel("Your name").fill("E2E Visitor (demo)");
@@ -88,8 +89,8 @@ test("a visitor asks for a free call from the homepage", async ({ page }) => {
   await form.getByLabel(/You may contact me/).check();
   await form.getByRole("button", { name: "Ask for my free call" }).click();
 
-  await expect(page).toHaveURL(/\/talk\/thanks$/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("we will be in touch");
+  await expect(page).toHaveURL(/\/thank-you$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("We’ll be in touch");
 });
 
 test("every page is one click from the menu", async ({ page }) => {

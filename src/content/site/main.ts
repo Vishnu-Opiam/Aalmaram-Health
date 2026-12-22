@@ -14,7 +14,7 @@ export const MAIN = {
     { href: "#week", label: "The week" },
     { href: "#health-check", label: "The health check" },
     { href: "#price", label: "Price" },
-    { href: "#stories", label: "Five stories" },
+    { href: "#stories", label: "Days 4 to 6" },
     { href: "#questions", label: "Questions" },
   ],
 
@@ -22,22 +22,22 @@ export const MAIN = {
     title: ["A thorough health check,", "inside a week in Kerala."],
     lead: "Three days in Kochi for your health, with a doctor who explains every result in person. The rest of the week is yours to choose.",
     reassure: "Free, no obligation. Nothing is booked until you say so.",
-    cue: "Every test and all medical advice come from MediVision, a diagnostic centre in Kochi. We arrange everything around it.",
-    experience: "Follow one traveller’s week",
-    tags: { health: ["Days 1 to 3", "Your health check"], story: ["Days 4 to 6", "Your choice of story"] },
+    cue: "Every test in your health check, and the advice on your results, comes from MediVision, a diagnostic centre in Kochi. We arrange everything around it.",
+    experience: "Walk the week first",
+    tags: { health: ["Days 1 to 3", "Your health check"], story: ["Days 4 to 6", "Your choice of days out"] },
   },
 
   /** One sentence with objects set into it. {car} and friends are pictures. */
   line: "Your driver {car} meets you at the airport. A nurse comes to your hotel before breakfast {breakfast}. A doctor talks you through the results. Then Kerala {boat} is yours, until you head home {suitcase} with it all in writing.",
 
   proof: {
-    title: "Three things you can check before you trust us",
+    title: "What you can check, and what we don’t have yet",
     items: [
-      { title: "The laboratory", text: "MediVision’s laboratory in Ravipuram, Kochi, is accredited by NABL, India’s national accreditation body, to ISO 15189:2022 (certificate MC-8072, valid to 3 May 2030). That covers the laboratory, not the scans, and not every test on our list. [[MediVision to confirm which laboratory runs each test]]", link: { href: "https://nabl-india.org/lab-accreditation/", label: "Check it on NABL’s register" } },
+      { title: "The laboratory", text: "MediVision’s laboratory in Ravipuram, Kochi, is accredited by NABL, India’s national accreditation body, to ISO 15189:2022 (certificate MC-8072, valid to 3 May 2030). That covers the laboratory, not the scans, and not every test on our list. [[MediVision to confirm which laboratory runs each test]]", link: { href: "https://nabl-india.org/lab-accreditation/", label: "Search “Medivision” on NABL’s register" } },
       { title: "The people", text: "The founders are named on this page, along with who does what, and who is responsible for the medicine.", link: { href: "#people", label: "See who is behind it" } },
     ] as { title: string; text: string; link?: { href: string; label: string } }[],
     /** Shown until the first traveller's words are approved in the admin; then theirs replace it. */
-    noReviews: { title: "What we don’t have yet", text: "Reviews. We are a new company and we won’t borrow or invent any. Ask us hard questions on a call instead." },
+    noReviews: { title: "Reviews", text: "None yet. We are a new company and we won’t borrow or invent any. Ask us hard questions on a call instead." },
     reviews: "What travellers say",
   },
 
@@ -50,12 +50,12 @@ export const MAIN = {
         n: "2",
         name: "The tests, done by lunchtime",
         times: [
-          { at: "7:00", text: "A nurse comes to your hotel and takes one blood sample. It takes about fifteen minutes. Then breakfast." },
+          { at: "7:00", text: "A nurse comes to your hotel and takes one blood sample. It takes about fifteen minutes. Then breakfast. [[How and when urine and stool samples are collected]]" },
           { at: "9:00", text: "Your driver takes you to MediVision for about three hours of scans and checks, all in one centre." },
           { at: "Lunch", text: "You are finished. The afternoon is yours." },
         ],
       },
-      { n: "3", name: "A doctor explains every result", text: "You sit down with a MediVision doctor and go through all of it: what looks healthy, what to keep an eye on and what to take to your GP. If something needs a closer look, there is time for a repeat test or a specialist visit before you fly home." },
+      { n: "3", name: "A doctor explains every result", text: "You sit down with a MediVision doctor and go through all of it: what looks healthy, what to keep an eye on and what to take to your GP. If something needs a closer look, there is time for a repeat test or a specialist visit before you fly home. [[MediVision to confirm results are ready by day 3]]" },
       { n: "4–6", name: "Your story", text: "Heritage, Nature, Fun, Refresh or Ayurveda. Pick one or mix them. We plan these days with you before you travel." },
       { n: "7", name: "Home", text: "Your driver takes you back to the airport, with your reports in your bag." },
     ],
@@ -64,7 +64,7 @@ export const MAIN = {
 
   check: {
     title: "What the health check includes",
-    lead: "Everyone has the same essential tests, plus a wider set for a fuller picture. A MediVision doctor then adjusts the list to your age, sex and history.",
+    lead: "Everyone has the same essential tests, plus a wider set for a fuller picture. You fill in MediVision’s health questionnaire first, and a doctor there approves the list for your age, sex and history.",
     essential: {
       title: "Essential tests, for everyone",
       items: [
@@ -101,7 +101,7 @@ export const MAIN = {
     limitTitle: "What a health check can and can’t do",
     limit: [
       "No health check can rule out every condition, and a normal result is not a guarantee. Some people are told something may be wrong when it isn’t, which can mean worry and more tests. Some problems are missed.",
-      "UK screening guidance does not recommend many of these tests for everyone without symptoms, and large studies have not shown that general health checks help people live longer. That is why a doctor goes through the list with you first, and the results with you after.",
+      "UK screening guidance does not recommend many of these tests for everyone without symptoms, and large studies have not shown that general health checks help people live longer. So ask what each test is for, and leave out any you would rather not have. [[When you speak to a doctor before the tests]]",
       "If you have symptoms, see your GP now. Keep going to your NHS screening appointments.",
     ],
   },
@@ -119,8 +119,8 @@ export const MAIN = {
     line: "Aal Care gives no medical advice, diagnosis or treatment. MediVision is in India, so UK regulators such as the CQC do not oversee it.",
     foundersTitle: "The people who answer for it",
     founders: [
-      { name: "Nivedith", role: "Aal Care", bio: "[[Two lines about Nivedith]]", photo: "Photo of Nivedith" },
-      { name: "Bibu", role: "MediVision, and co-founder of Aal Care", bio: "[[Role at MediVision, and two lines about Bibu]]", photo: "Photo of Bibu" },
+      { name: "Nivedith", role: "Aal Care", bio: "[[Full name, and two lines about Nivedith]]", photo: "Photo of Nivedith" },
+      { name: "Bibu", role: "MediVision, and co-founder of Aal Care", bio: "[[Full name, role at MediVision, and two lines about Bibu]]", photo: "Photo of Bibu" },
     ],
     link: "Bibu is part of MediVision and also a co-founder of Aal Care. We say so here so you can weigh it up.",
     doctor: { role: "The doctor who explains your results", bio: "[[Doctor’s name, qualification and registration number]]", photo: "Photo of the MediVision doctor" },
@@ -135,7 +135,7 @@ export const MAIN = {
       { name: "A written plan", text: "What looks healthy, what to watch, and when to test again." },
       { name: "A one-page letter for your GP", text: "The main findings on one sheet." },
     ],
-    gp: "We can’t promise how any GP practice will use private results. The letter is there to make it easy for them.",
+    gp: "We can’t promise how any GP practice will use private results. The letter is there to make it easy for them. [[MediVision to confirm the scan copies and the GP letter]]",
   },
 
   price: {
@@ -145,6 +145,7 @@ export const MAIN = {
     amount: "[[Price to be confirmed]]",
     includedTitle: "In the health check price",
     included: ["Every essential test and the wider set", "The nurse’s visit to your hotel", "Your results appointment with a doctor", "Reports, scan copies, plan and GP letter"],
+    total: "[[Typical total for one person, without flights]]",
     quotedTitle: "Quoted for your week",
     quoted: ["Your hotel", "Your driver, all week", "Days 4 to 6", "Our planning and your case manager"],
     yoursTitle: "You arrange",
@@ -153,7 +154,7 @@ export const MAIN = {
 
   stories: {
     title: "Then choose your story",
-    lead: "Days 4 to 6 are yours. Take one of these, or mix two. Your driver and case manager stay with you.",
+    lead: "Days 4 to 6 are yours. Take one of these, or mix two. Your driver and case manager stay with you. Dental, eye, ENT and Ayurveda appointments are with other providers and are not part of the health check.",
     items: [
       { id: "heritage", name: "Heritage", text: "Fort Kochi and Mattancherry on foot, the ancient port of Muziris, an evening of Kathakali, a spice-route cooking class." },
       { id: "nature", name: "Nature", text: "A night on a backwater houseboat, the tea hills of Munnar, a bird sanctuary at dawn." },
@@ -190,6 +191,8 @@ export const MAIN = {
       { q: "When to come", a: "Kerala is hot and humid all year. November to February is the most comfortable time to visit. June to August brings heavy rain, green landscapes and fewer visitors.", link: { href: "https://www.keralatourism.org/faq/20-things-to-know-before-you-visit-kerala", label: "Kerala Tourism’s guide" } },
       { q: "Insurance", a: "Take out travel insurance, and tell the insurer about any medical conditions and that your trip includes a health check." },
       { q: "Health advice", a: "See your GP or a travel clinic at least eight weeks before you go, and check the current advice for India.", link: { href: "https://travelhealthpro.org.uk/country/105/india", label: "TravelHealthPro: India" } },
+      { q: "Feeling safe", a: "The same driver takes you everywhere we plan, and your case manager is one call away. Read the government’s travel advice for India before you book.", link: { href: "https://www.gov.uk/foreign-travel-advice/india", label: "FCDO: India" } },
+      { q: "If you feel unwell", a: "Call your case manager, who will help you reach a doctor. [[Out-of-hours cover and nearest hospital]]" },
       { q: "Food", a: "Tell us about allergies and what you like to eat. The only rule is the fast before your blood sample, and breakfast comes straight after." },
     ] as { q: string; a: string; link?: { href: string; label: string } }[],
   },
@@ -197,11 +200,11 @@ export const MAIN = {
   faq: {
     title: "Questions people ask",
     items: [
-      { q: "Do I actually need a health check like this?", a: "You may not, and we will say so. If you feel well, look first at what your own health service offers. People come to us because they want more time, more tests and a doctor to talk it all through with, and they accept the limits of testing people who feel well." },
+      { q: "Do I actually need a health check like this?", a: "You may not, and we will say so. If you feel well, look first at what your own health service offers. This is for people who want more time, more tests and a doctor to talk it all through with, and who accept the limits of testing people who feel well." },
       { q: "Does it replace the NHS Health Check or NHS screening?", a: "No. In England, the NHS offers a free Health Check every five years to people aged 40 to 74 who do not already have certain conditions. If you are invited to that, or to any NHS screening, go.", link: { href: "https://www.nhs.uk/tests-and-treatments/nhs-health-check/", label: "NHS Health Check" } },
       { q: "Who is responsible for the medical side?", a: "MediVision. Its doctors approve your tests, carry them out and explain the results. Aal Care arranges the week around them and gives no medical advice." },
       { q: "When do I get my results?", a: "On day 3, from a doctor, in person. If a result needs a second look, there is time in the week to repeat a test or see a specialist before you fly home." },
-      { q: "Is a chest X-ray safe?", a: "It uses a very small dose of radiation, about the same as three days of natural background radiation. The doctor will discuss whether you need one." },
+      { q: "Is a chest X-ray safe?", a: "It uses a very small dose of radiation, about the same as three days of natural background radiation. If you would rather not have one, say so and it comes off your list." },
       { q: "Can I bring my partner or a friend?", a: "Tell us on the call and we will plan the week for both of you, whether or not they want a health check too. [[Price for a second traveller]]" },
       { q: "What if I need to change or cancel?", a: "[[Deposit, change and cancellation terms]] You will see the terms in writing before you pay anything." },
       { q: "Who sees my health information?", a: "MediVision gives your reports to you directly, and you decide who else sees them. Please don’t send medical details through this website.", link: { href: "/privacy", label: "Privacy notice" } },
@@ -210,9 +213,15 @@ export const MAIN = {
 
   call: {
     title: "Come and sit under the tree for twenty minutes",
-    lead: "Tell us when you might travel and ask us anything. If it isn’t right for you, we will say so.",
+    lead: "Leave your details and we’ll agree a time. Ask us anything on the call. If it isn’t right for you, we will say so.",
     nextTitle: "What happens next",
     next: ["We email you to agree a time. [[Reply within: time to confirm]]", "You talk to a person, by phone or video, for about twenty minutes.", "If you like the sound of it, we send a plan and a written price. You decide."],
+  },
+
+  thanks: {
+    title: "Thank you. We’ll be in touch.",
+    lead: "Your request has reached us. There is nothing else to do for now.",
+    back: "Back to the page",
   },
 
   compare: {

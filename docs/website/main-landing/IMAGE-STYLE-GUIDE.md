@@ -28,23 +28,35 @@ island: does it look like the same model-maker and the same morning? If not, reg
 
 ## Asset list
 
-| id | Kind | Shape | Prompt body |
-|----|------|-------|-------------|
-| hero-island | K+I | 3:2 | One magnificent old banyan tree on a small island: a very broad, dense, rounded canopy wider than the island, several thick trunks fused together, and many slender aerial roots hanging from the branches, some reaching the ground as pillars. Under it, a low round laterite stone seat circles the trunk. On the right bank, a short weathered wooden jetty with one slim country canoe with a curved prow. Moss, small ferns, a few red hibiscus. The canopy is full and healthy, with sky-gaps at its edge |
-| isle-heritage | K+I | 4:3 | A single Chinese fishing net (cheena vala) of teak poles and hanging net over the left bank; behind it a small old spice warehouse with a whitewashed wall, blue-green wooden shutters and a mossy terracotta-tile roof; two burlap sacks of black pepper and a clay jar by the door; one frangipani tree |
-| isle-nature | K+I | 4:3 | A steep little hill clipped into contour rows of bright tea bushes, one silver oak on top, a thin waterfall over dark rock to the front, and a thatched kettuvallam houseboat moored at the right bank |
-| isle-fun | K+I | 4:3 | A small curved golden sand beach with three leaning coconut palms, one ochre-yellow sea kayak with its paddle pulled up on the sand, a cream canvas parasol with a low wooden stool, and a little wooden tea stall with a striped cloth awning and glass jars |
-| isle-refresh | K+I | 4:3 | An open tiled-roof veranda with a tailor's dress form wearing half-pinned cream linen, bolts of folded cloth on a teak bench, a tall oval mirror, a stack of white towels with a clay bowl, and potted ferns and aloe on the steps |
-| isle-ayurveda | K+I | 4:3 | A small open teak pavilion with a terracotta roof; inside, a carved wooden bench with a folded cream cloth, a wide brass uruli bowl of water with floating jasmine, a row of glass bottles of amber oil; around it, a kitchen garden of tulsi, turmeric and lemongrass; a rolled yoga mat at the edge |
-| cloud-1, cloud-2, cloud-3 | K | 3:2 | A single real cumulus cloud, white with soft pale-grey undersides, wispy translucent edges. (1) broad and flat-based (2) tall and rounded (3) a long thin wisp |
-| far-shore | K | 3:1 | A long low far shoreline seen across water: a continuous line of distant coconut palms with one or two tiny tiled roofs, pale blue-green with distance, perfectly level base, runs off both sides of the frame |
-| near-left | K | 2:3 | Out-of-focus foreground foliage growing in from the LEFT edge and bottom: large banyan leaves and fern fronds, wet with rain, strong shallow-focus blur |
-| near-right | K | 2:3 | The same for the RIGHT edge and bottom: banyan leaves and a drooping palm frond, strong shallow-focus blur |
-| obj-car | K | 3:2 | A clean white classic Indian saloon car of the 1980s, rounded, unbranded, no badges, blank number plate, three-quarter front view facing left |
-| obj-breakfast | K | 1:1 | From about 35 degrees above: a round brass plate lined with banana leaf holding two lacy appams and a small bowl of vegetable stew, and beside it a steel tumbler of milky filter coffee |
-| obj-boat | K | 3:2 | A thatched Kerala houseboat (kettuvallam), side three-quarter view, coir-bound teak hull, no water |
-| obj-suitcase | K | 1:1 | A small well-used tan leather suitcase, standing, with a blank cream luggage tag on a green cord and a folded cream cotton cloth with a gold border laid over the top |
-| leaf-1, leaf-2 | K | 1:1 | One fresh banyan leaf, glossy oval with pale veins and a drop of rain: (1) flat, seen from above (2) curling, seen from the side |
-| under-tree | plate, no K | 16:9 | Looking OUT from beneath a banyan canopy toward bright backwater. Canopy leaves and thin hanging roots dark along the top edge; far shore of palms, pale morning sky. In the lower right, two old cane chairs angled toward each other with a small round teak table, a brass pot and two glasses of tea. The left half is calm open water and sky with nothing in it |
+These images are modelled and rendered, not generated. Python scripts in `scripts/islands/` build each scene in
+Blender 5.1 (Cycles) from procedural geometry and shaders, with one shared sun, lens and set of materials. Nothing is
+downloaded. The light, palette, checks and "never show" rules in this guide still apply; the prompt wording above does
+not. One rule changed: each island now carries its own pool of real reflecting water that fades to nothing.
+
+Status on 2026-12-22: every scene is scripted; no master is approved yet. An id is done when it appears in
+`src/components/site/home/images.json`.
+
+1. Follow `D:/f1/renders/GPU_BOARD.md`, then `sh scripts/islands/r.sh <id> <samples> <scale>` (scale 1 = full size).
+2. Check the render, then `python scripts/islands/finish.py <id>` writes `masters/<id>.png`.
+3. `node scripts/home-images.mjs "D:/f1/renders/aalcare-islands/masters" <id>` writes the web files.
+
+| id | Script | Frame | What is modelled |
+|----|--------|-------|------------------|
+| hero-island | hero.py | 2700x1800 | Banyan with a clumped crown, strand trunk, hanging and rooted aerial roots; round laterite seat with a granite top and steps; brass lantern, clay pots; jetty and stitched canoe; hibiscus, ferns |
+| isle-heritage | stories.py | 1700x1275 | Chinese fishing net; limewashed spice store with blue-green shutters and a tiled roof; two sacks, clay jars; frangipani |
+| isle-nature | stories.py | 1700x1275 | Tea hill in contour rows, silver oak, small waterfall, moored houseboat |
+| isle-fun | stories.py | 1700x1275 | Sand beach, three coconut palms, ochre kayak and paddle, cream parasol and stool, tea stall |
+| isle-refresh | stories.py | 1700x1275 | Tiled veranda, dress form in pinned linen, folded cloth and bolts, oval mirror, towels and clay bowl, potted plants |
+| isle-ayurveda | stories.py | 1700x1275 | Teak pavilion with a pyramid tiled roof, bench and cream cloth, brass uruli with jasmine, oil bottles, herb beds, rolled mat |
+| cloud-1, cloud-2, cloud-3 | objects.py | 2000 to 1700 wide | Volumetric clouds: broad, tall, thin wisp |
+| far-shore | objects.py | 3400x420 | Distant palms and broad-leaved trees with two small houses; runs off both sides |
+| near-left, near-right | objects.py | 1100x1650 | Out-of-focus banyan leaves and ferns; the right one adds a palm frond |
+| obj-car | objects.py | 1200x1050 | Not a car: a wooden arrivals board with the banyan mark and no words |
+| obj-breakfast | objects.py | 1200x900 | Brass plate, banana leaf, two appams, bowl of stew, steel tumbler of coffee |
+| obj-boat | objects.py | 1500x900 | Houseboat, side three-quarter view |
+| obj-suitcase | objects.py | 1100x1000 | Tan leather suitcase, blank tag on a green cord, cream cloth with a gold border |
+| leaf-1 | objects.py | 1100x800 | One banyan leaf from above with drops of rain. There is no leaf-2: the page does not use it |
+| under-tree | objects.py | 2400x1350 | Opaque plate: two cane chairs, teak table, brass pot and two glasses of tea, lower right; calm water on the left |
+| water-1 | objects.py | 2700x900 | Rippled water, solid at the foot, fading out at the top |
 
 Never show or suggest: our clinic, our doctors, our hotels, our staff, patients, medical equipment.

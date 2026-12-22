@@ -20,10 +20,12 @@ function Submit({ label }: { label: string }) {
 /** The short version of /talk: same server action, same checks, only what we need to ring someone back. */
 export function CallForm({ submit }: { submit: string }) {
   const [state, action] = useActionState(requestConversationAction, idleState);
-  useActionRedirect(state);
-  const summary = useRef<HTMLParagraphElement>(null);
+  // /talk has its own thank-you page, in that page's look.
+  useActionRedirect(state.redirectTo ? { ...state, redirectTo: "/thank-you" } : state);
+  const form = useRef<HTMLFormElement>(null);
+  // To the first field that needs fixing; the message itself is announced as an alert.
   useEffect(() => {
-    if (state.status === "error") summary.current?.focus();
+    if (state.status === "error") form.current?.querySelector<HTMLElement>("[aria-invalid], [role=alert]")?.focus();
   }, [state]);
   const v = state.values ?? {};
   const field = (name: string) => ({
@@ -41,9 +43,9 @@ export function CallForm({ submit }: { submit: string }) {
     );
 
   return (
-    <form action={action} noValidate className="hp-form">
+    <form ref={form} action={action} noValidate className="hp-form">
       {state.message && (
-        <p ref={summary} tabIndex={-1} role={state.status === "error" ? "alert" : "status"} className="hp-form-message">
+        <p tabIndex={-1} role={state.status === "error" ? "alert" : "status"} className="hp-form-message">
           {state.message}
         </p>
       )}
@@ -98,9 +100,10 @@ export function CallForm({ submit }: { submit: string }) {
       <div className="hp-consent">
         <input id="call-consent" type="checkbox" name="consent" required defaultChecked={v.consent === "on"} aria-invalid={state.fieldErrors.consent ? true : undefined} aria-describedby={state.fieldErrors.consent ? "call-consent-error" : undefined} />
         <label htmlFor="call-consent">
-          You may contact me about this call. Please don&apos;t send medical details here. <a href="/privacy">Privacy notice</a>
+          You may contact me about this call.
         </label>
         {error("consent")}
+        <p>Please don&apos;t send medical details here. <a href="/privacy">Privacy notice</a></p>
       </div>
       <Submit label={submit} />
     </form>
