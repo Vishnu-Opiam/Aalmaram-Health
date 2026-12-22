@@ -9,7 +9,10 @@ Branch `feat/main-landing`, folder `.claude/worktrees/main-landing`. Resume from
 - [x] robots.ts, sitemap.ts, llms.txt, canonical, social tags, structured data, `lang="en-GB"`
 - [~] Images: modelled and rendered in Blender by `scripts/islands/`, encoded by `scripts/home-images.mjs` into `public/home`
 - [~] Browser checks, tests
-- [ ] Fresh critique and fixes  - [ ] Lighthouse  - [ ] Side by side with the experience
+- [~] Fresh critique: first round (copy, trust, structure) done and fixed; second, visual round waits for the artwork
+- [x] External links: all 9 answer (2026-12-22)
+- [ ] Lighthouse with artwork  - [ ] Structured data validator  - [ ] Side by side with the experience
+- [!] Artwork waits for the GPU: the Codex hotel film still holds the slot on `D:/f1/renders/GPU_BOARD.md`
 
 ## Run it
 `main-landing-dev` in the main checkout's `.claude/launch.json` (port 3040), local database `aalmaram_main_landing`.
@@ -31,3 +34,15 @@ Branch `feat/main-landing`, folder `.claude/worktrees/main-landing`. Resume from
   ultrasound (in the package document but not the brochure).
 - Training-only crawlers are not blocked or named; that is the owner's choice (`research-ai-crawlers.md`, section 4).
 - On phones the header scrolls away and the bottom bar carries the call button, so only one follows you.
+
+## Critique, round 1 (2026-12-22)
+**Fixed:** "If a result needs attention" follows the tests; a safety item and "If you feel unwell"; MediVision is credited with
+the health check only, and other appointments are named as other providers'; labels on the GP letter, scan copies, results by
+day 3, sample collection, the doctor conversation before the tests, full names and a typical total; the form ends on
+`/thank-you` in this page's look and goes to the first field to fix; phones get links to the tests, price and questions.
+
+**Needs an answer:** the brief says arrive day 1, tests day 2, results day 3. `src/domain/health-check/schedule.ts` counts three
+health days *after* arrival, so results fall on trip day 4. The page follows the brief, with a label for MediVision to confirm.
+
+**Not taken:** folding away the wider test list on phones (people should see what they pay for); changing the country list
+(shared with `/talk`; Austria and Slovenia are there from earlier work).

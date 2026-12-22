@@ -25,7 +25,7 @@ export function CallForm({ submit }: { submit: string }) {
   const form = useRef<HTMLFormElement>(null);
   // To the first field that needs fixing; the message itself is announced as an alert.
   useEffect(() => {
-    if (state.status === "error") form.current?.querySelector<HTMLElement>("[aria-invalid], [role=alert]")?.focus();
+    if (state.status === "error") (form.current?.querySelector<HTMLElement>("[aria-invalid]") ?? form.current?.querySelector<HTMLElement>("[role=alert]"))?.focus();
   }, [state]);
   const v = state.values ?? {};
   const field = (name: string) => ({
