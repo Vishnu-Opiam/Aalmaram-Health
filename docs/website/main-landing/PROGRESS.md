@@ -46,3 +46,15 @@ health days *after* arrival, so results fall on trip day 4. The page follows the
 
 **Not taken:** folding away the wider test list on phones (people should see what they pay for); changing the country list
 (shared with `/talk`; Austria and Slovenia are there from earlier work).
+
+## Checks without artwork (2026-12-22)
+- Unit 409 of 409, browser tests 23 of 23. No sideways scroll or console errors at 360, 768, 1024, 1440, 1920; nothing animates with reduced motion.
+- Lighthouse mobile: performance 95 to 97, accessibility, SEO and best practices 100, CLS 0, main paint 2.5 to 2.7 s (target under 2.5 s: measure
+  again with artwork). This laptop sometimes runs at a quarter of its speed: check `benchmarkIndex` in the report, and at about 600
+  use `--throttling.cpuSlowdownMultiplier=1`, or the score reads 65 to 70.
+- Next 15 leaves font preload tags out of Windows builds (its plugin matches a forward-slash path). The figures above add the tag
+  through a proxy. Check the tag is there on the first Linux build.
+- Scripts went from 121 kB to 107 kB: `not-found.tsx` is in every page's payload, so it uses a plain link; the logo and the form
+  redirect have files of their own.
+- Reviews marked "(demo)" are hidden when `SITE_INDEXABLE=true`.
+- Structured data parses and matches the page; not yet run through an outside validator (needs a public address).

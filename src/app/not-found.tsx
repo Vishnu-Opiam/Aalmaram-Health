@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { buttonClasses } from "@/components/ui/primitives";
 
+// A plain link: this page is part of every page's payload, and next/link would add its script to all of them.
 export default function NotFound() {
   return (
     <main className="flex min-h-screen items-center justify-center px-4">
@@ -9,9 +9,9 @@ export default function NotFound() {
         <p className="mt-2 text-sm text-ink-500">
           That page does not exist, or you do not have access to it.
         </p>
-        <Link href="/" className={buttonClasses("secondary", "md", "mt-6")}>
+        <a href="/" className={buttonClasses("secondary", "md", "mt-6")}>
           Go back
-        </Link>
+        </a>
       </div>
     </main>
   );

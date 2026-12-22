@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Band, BookButton, ClosingCta, Faq, frame, PageHero, Points } from "@/components/site/blocks";
-import { BanyanMark, RealFace, TakeHomePack, ThreePlusFourBar, TrustStrip, TwoNumbers } from "@/components/site/cues";
+import { BanyanMark } from "@/components/site/banyan-mark";
+import { RealFace, TakeHomePack, ThreePlusFourBar, TrustStrip, TwoNumbers } from "@/components/site/cues";
 import { loadSiteTrust } from "@/lib/services/standards";
 import { claim } from "@/content/claims";
 import { HEALTH_QUESTIONS, HOW_TESTS_HAPPEN, OPTIONAL_CONSULTATIONS } from "@/content/site/health-check";

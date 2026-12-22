@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useRef } from "react";
 import { useFormStatus } from "react-dom";
 import { requestConversationAction } from "@/app/(site)/talk/actions";
-import { useActionRedirect } from "@/components/ui/form-status";
+import { useActionRedirect } from "@/components/ui/use-action-redirect";
 import { COUNTRIES } from "@/content/site/shared";
 import { CALL_TIMES } from "@/domain/site/talk";
 import { idleState } from "@/lib/validation/form";

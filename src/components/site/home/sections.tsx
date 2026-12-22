@@ -1,4 +1,4 @@
-import { BanyanMark } from "@/components/site/cues";
+import { BanyanMark } from "@/components/site/banyan-mark";
 import { MAIN } from "@/content/site/main";
 import { Art } from "./art";
 import { CallForm } from "./call-form";

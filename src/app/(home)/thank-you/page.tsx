@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { gambarino, generalSansLazy } from "@/app/fonts";
-import { BanyanMark } from "@/components/site/cues";
+import { BanyanMark } from "@/components/site/banyan-mark";
 import { Art } from "@/components/site/home/art";
 import { Copy } from "@/components/site/home/sections";
 import { MAIN } from "@/content/site/main";

@@ -9,7 +9,7 @@ import { gambarino, generalSans } from "../fonts";
 import { claim } from "@/content/claims";
 import { PHOTOS } from "@/content/site/photos";
 import { COMPANY } from "@/content/site/shared";
-import { BanyanMark } from "@/components/site/cues";
+import { BanyanMark } from "@/components/site/banyan-mark";
 import "./site.css";
 
 /**

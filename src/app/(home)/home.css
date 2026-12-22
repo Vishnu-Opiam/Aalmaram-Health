@@ -508,7 +508,7 @@ body:has(.hp) {
     align-items: end;
   }
   .hp-hero-text { align-self: center; padding: 0 0 7vh; }
-  .hp-hero-text h1 { font-size: clamp(3.5rem, 6.1vw, 6.9rem); }
+  .hp-hero-text h1 { font-size: clamp(3.5rem, 6.1vw, 5.5rem); }
   .hp-isle { width: 118%; margin: 0 -9% 1.5vh -9%; }
   .hp-far-isle-b { display: block; }
   .hp-tag-story { display: block; left: 41%; bottom: 23%; rotate: 2deg; }
@@ -788,6 +788,7 @@ body:has(.hp) {
 .hp-travel-grid, .hp-faq-grid { display: grid; gap: 2.5rem; }
 .hp-travel dl { display: grid; gap: 2.25rem 3rem; }
 .hp-travel dt { font-size: 1.25rem; font-weight: 500; }
+.hp-travel dd .hp-link { display: flex; width: fit-content; }
 .hp-travel dd { margin-top: 0.4rem; }
 @media (min-width: 48rem) { .hp-travel dl { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 64rem) { .hp-travel-grid, .hp-faq-grid { grid-template-columns: 4fr 8fr; gap: 4rem; } .hp-faq h2 { position: sticky; top: 7rem; align-self: start; } }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Band, BookButton, ClosingCta, frame, PageHero } from "@/components/site/blocks";
-import { BanyanMark, RealFace } from "@/components/site/cues";
+import { BanyanMark } from "@/components/site/banyan-mark";
+import { RealFace } from "@/components/site/cues";
 import { claim } from "@/content/claims";
 import { ABOUT_PAGE as PAGE } from "@/content/site/pages";
 import { PHOTOS } from "@/content/site/photos";

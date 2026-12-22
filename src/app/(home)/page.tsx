@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { gambarino, generalSansLazy } from "@/app/fonts";
 import { Call, Check, Closer, Copy, Fit, Header, Hero, Jump, OneLine, People, Price, Proof, Questions, StickyCall, Stories, TakeHome, Travel, Week } from "@/components/site/home/sections";
-import { BanyanMark } from "@/components/site/cues";
+import { BanyanMark } from "@/components/site/banyan-mark";
 import { SITE_MENU } from "@/components/site/nav";
 import { MAIN, SOURCES } from "@/content/site/main";
 import { COMPANY } from "@/content/site/shared";
 import { BRAND, PACKAGE_NAME } from "@/lib/brand";
-import { appUrl, contactEmail, contactPhone, whatsappNumber } from "@/lib/env";
+import { appUrl, contactEmail, contactPhone, siteIndexable, whatsappNumber } from "@/lib/env";
 import { loadSiteTestimonials } from "@/lib/services/feedback";
 import { loadSitePackage } from "@/lib/services/site-package";
 import "./home.css";
@@ -52,7 +52,9 @@ function Contact() {
 }
 
 export default async function MainLandingPage() {
-  const [{ prices }, testimonials] = await Promise.all([loadSitePackage(), loadSiteTestimonials()]);
+  const [{ prices }, approved] = await Promise.all([loadSitePackage(), loadSiteTestimonials()]);
+  // Demo data must never read as a real traveller's review on the launched site.
+  const testimonials = siteIndexable() ? approved.filter((t) => !t.quote.includes("(demo)")) : approved;
   return (
     <div className={`hp ${gambarino.variable} ${generalSansLazy.variable}`}>
       <a href="#main" className="hp-skip">Skip to content</a>
