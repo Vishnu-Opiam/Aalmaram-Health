@@ -165,6 +165,7 @@ body:has(.hp) {
 }
 
 /* ---- Pictures ---- */
+.hp picture > source { display: none; }
 .hp picture {
   display: contents;
 }
@@ -329,8 +330,8 @@ body:has(.hp) {
 .hp-line .hp-art {
   display: inline-block;
   width: auto;
-  height: 1.55em;
-  margin: -0.45em 0.12em -0.4em;
+  height: 1.3em;
+  margin: -0.35em 0.12em -0.3em;
   vertical-align: middle;
 }
 .hp-line .hp-art-missing {
@@ -403,7 +404,7 @@ body:has(.hp) {
     /* Phones: the header never leaves the hero, so it stays clear. */
     animation: hp-head linear both;
     animation-timeline: scroll(root);
-    animation-range: 20vh 45vh;
+    animation-range: 0 5rem;
   }
 }
 
@@ -445,7 +446,7 @@ body:has(.hp) {
 .hp-scene .hp-art { width: 100%; }
 .hp-shore { right: -3%; bottom: 32.4%; width: 72%; opacity: 0.8; mask-image: linear-gradient(90deg, transparent 4%, #000 34%); }
 .hp-far-isle { opacity: 0.88; }
-.hp-far-isle-a { left: 39%; bottom: 28%; width: 11vw; }
+.hp-far-isle-a { right: 1.5%; bottom: 27%; width: 11vw; }
 .hp-isle {
   position: relative;
   width: 118%;
@@ -483,10 +484,6 @@ body:has(.hp) {
 }
 .hp-tag-health { left: 22%; bottom: -2%; rotate: -3deg; }
 .hp-tag-story { display: none; }
-.hp-near { position: absolute; z-index: 3; pointer-events: none; }
-.hp-near .hp-art { width: 100%; }
-.hp-near-l { left: -9vw; bottom: -18vh; width: clamp(9rem, 21vw, 26rem); }
-.hp-near-r { right: -9vw; bottom: -14vh; width: clamp(9rem, 20vw, 25rem); }
 
 @media (min-width: 64rem) {
   .hp-hero-grid {
@@ -497,9 +494,10 @@ body:has(.hp) {
   }
   .hp-hero-text { align-self: center; padding: 0 0 7vh; }
   .hp-hero-text h1 { font-size: clamp(3.5rem, 6.1vw, 5.5rem); }
+  .hp-hero-text .hp-lead { max-width: 29rem; }
   .hp-isle { width: 118%; margin: 0 -9% 1.5vh -9%; }
   .hp-tag-health { left: 11%; bottom: 33%; }
-  .hp-tag-story { display: block; right: max(1.5rem, calc(50vw - 43rem)); bottom: 36%; rotate: 2deg; }
+  .hp-tag-story { display: block; right: 2%; bottom: 43%; rotate: 2deg; }
 }
 @media (min-width: 100rem) {
   .hp-isle { width: 140%; margin-right: -31%; }
@@ -514,11 +512,12 @@ body:has(.hp) {
   .hp-hero-text .hp-cue { order: 2; }
   .hp-water { height: 21%; }
   .hp-shore { right: -30%; bottom: 20.5%; width: 170%; mask-image: none; }
-  .hp-far-isle-a { left: 2%; bottom: 17.5%; width: 24vw; }
+  .hp-far-isle { display: none; }
   .hp-cloud-a { top: 1%; }
   .hp-cloud-b { top: 52%; }
   .hp-cloud-c { display: none; }
-  .hp-near-r { display: none; }
+  .hp-tag-health { bottom: 6%; }
+  .hp-story-cloud-a { display: none; }
 }
 
 .hp-one { padding-bottom: clamp(4rem, 7vw, 7rem); }
@@ -724,7 +723,7 @@ body:has(.hp) {
 @media (min-width: 64rem) { .hp-price-head { grid-template-columns: 7fr 5fr; align-items: center; gap: 4rem; } }
 
 /* ---- Five stories: the archipelago ---- */
-.hp-stories { isolation: isolate; overflow: clip; background: linear-gradient(var(--cream), #cde1e0 14%, #bfd9d7 45%, #b2d2cf 80%, #cfe0d9 94%, var(--cream)); }
+.hp-stories { isolation: isolate; overflow: clip; background: linear-gradient(var(--cream), #cde1e0 14%, #bfd9d7 45%, #b2d2cf 80%, #cfe0d9 94%, var(--cloth)); }
 .hp-stories .hp-scene { z-index: -1; }
 .hp-story-cloud-a { top: 3%; right: 3%; width: 32vw; }
 .hp-stories-head { max-width: 40rem; }
@@ -744,6 +743,7 @@ body:has(.hp) {
 }
 
 /* ---- If a result needs attention ---- */
+.hp-closer { padding-bottom: 5rem; }
 .hp-closer-grid { display: grid; gap: 3rem; }
 .hp-closer .hp-lead { margin-top: 1.5rem; max-width: 30rem; }
 .hp-closer ol { counter-reset: s; }
@@ -771,8 +771,7 @@ body:has(.hp) {
 .hp-travel-cloud-a { top: 24%; left: -5%; width: 34vw; }
 .hp-travel-cloud-b { bottom: 40%; left: 6%; width: 24vw; opacity: 0.8; }
 .hp-travel-shore { left: -4%; bottom: calc(var(--water) - 2px); width: 108%; }
-.hp-travel-boat { right: 12%; bottom: calc(var(--water) * 0.22); width: clamp(8rem, 17vw, 18rem); }
-@media (max-width: 63.99rem) { .hp-travel { padding-bottom: calc(var(--water) + 24vw); } .hp-travel-shore { width: 180%; } .hp-travel-cloud-a { top: 1.5%; right: -12%; left: auto; width: 62vw; } .hp-travel-cloud-b { display: none; } }
+@media (max-width: 63.99rem) { .hp-travel { padding-bottom: calc(var(--water) + 24vw); } .hp-travel-shore { width: 180%; } .hp-travel-cloud-a, .hp-travel-cloud-b { display: none; } }
 .hp-travel-grid, .hp-faq-grid { display: grid; gap: 2.5rem; }
 .hp-travel dl { display: grid; gap: 2.25rem 3rem; }
 .hp-travel dt { font-size: 1.25rem; font-weight: 500; }

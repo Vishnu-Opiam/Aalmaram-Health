@@ -87,14 +87,13 @@ export function Hero({ cue }: { cue: React.ReactNode }) {
         </div>
         <div className="hp-isle">
           <div className="hp-isle-float hp-sink" style={css({ "--by": "-5vh" })}>
-            <Art id="hero-island" sizes="(min-width: 64rem) 62vw, 120vw" priority alt="A model of a banyan tree on a small island in the Kerala backwaters, with a stone seat around its trunk and a canoe at the jetty" />
+            {/* Drawn at about 110vw on phones; asking for less keeps dense screens off the heavy file. */}
+            <Art id="hero-island" sizes="(min-width: 100rem) 58rem, (min-width: 64rem) 62vw, 80vw" priority alt="A model of a banyan tree on a small island in the Kerala backwaters, with a stone seat around its trunk and a canoe at the jetty" />
           </div>
           <Tag lines={hero.tags.health} className="hp-tag-health" />
         </div>
       </div>
       <Tag lines={hero.tags.story} className="hp-tag-story" />
-      <div className="hp-near hp-near-l hp-sink" style={css({ "--by": "-18vh" })} aria-hidden="true"><Art id="near-left" sizes="30vw" /></div>
-      <div className="hp-near hp-near-r hp-sink" style={css({ "--by": "-22vh" })} aria-hidden="true"><Art id="near-right" sizes="30vw" /></div>
     </section>
   );
 }
@@ -276,7 +275,7 @@ export function People() {
               <h3 className="hp-serif">{side.name}</h3>
               <ul>
                 {side.items.map((item) => (
-                  <li key={item}>{item}</li>
+                  <li key={item}><Copy text={item} /></li>
                 ))}
               </ul>
             </div>
@@ -374,7 +373,7 @@ export function Price({ amount, children }: { amount?: string; children?: React.
               <h3>{title}</h3>
               <ul>
                 {items.map((item) => (
-                  <li key={item}>{item}</li>
+                  <li key={item}><Copy text={item} /></li>
                 ))}
               </ul>
             </div>
@@ -405,7 +404,7 @@ export function Stories() {
                 <Art id={`isle-${story.id}`} sizes="(min-width: 64rem) 42vw, 88vw" />
               </div>
               <h3 className="hp-serif">{story.name}</h3>
-              <p>{story.text}</p>
+              <p><Copy text={story.text} /></p>
             </li>
           ))}
         </ul>
@@ -480,7 +479,6 @@ export function Travel() {
         <div className="hp-drift hp-travel-cloud-a" style={css({ "--drift": "-8vw", "--drift-time": "90s" })}><Art id="cloud-1" sizes="46vw" /></div>
         <div className="hp-drift hp-travel-cloud-b" style={css({ "--drift": "6vw", "--drift-time": "75s" })}><Art id="cloud-3" sizes="38vw" /></div>
         <div className="hp-travel-shore"><Art id="far-shore" sizes="110vw" /></div>
-        <div className="hp-drift hp-travel-boat" style={css({ "--drift": "-14vw", "--drift-time": "120s" })}><Art id="obj-boat" sizes="18vw" /></div>
       </div>
       <div className="hp-wrap hp-travel-grid">
         <h2 id="travel-title">{travel.title}</h2>

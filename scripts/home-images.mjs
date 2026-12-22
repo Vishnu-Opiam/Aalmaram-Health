@@ -19,7 +19,7 @@ const [dir, ...only] = process.argv.slice(2);
 if (!dir) throw new Error("Usage: node scripts/home-images.mjs <masters folder> [id ...]");
 
 /** Output widths by kind; never above the master. */
-const WIDTHS = { hero: [560, 900, 1400], isle: [420, 760], obj: [240, 480], cloud: [420, 900], leaf: [120, 240], near: [360, 720], far: [900, 1700], under: [828, 1400, 1920], water: [900, 1700] };
+const WIDTHS = { hero: [480, 680, 900, 1400], isle: [420, 760], obj: [240, 480], cloud: [420, 900], leaf: [120, 240], near: [360, 720], far: [900, 1700], under: [828, 1400, 1920], water: [900, 1700] };
 
 const manifest = fs.existsSync(MANIFEST) ? JSON.parse(fs.readFileSync(MANIFEST, "utf8")) : {};
 fs.mkdirSync(OUT, { recursive: true });
@@ -38,7 +38,8 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".png")).sort())
   for (const old of fs.readdirSync(OUT).filter((f) => f.replace(/-\d+\.\w+$/, "") === id)) fs.rmSync(path.join(OUT, old));
   for (const width of widths) {
     const r = sharp(buf.data).resize({ width });
-    await r.clone().avif({ quality: 52, effort: 6 }).toFile(path.join(OUT, `${id}-${width}.avif`));
+    // The hero is what a phone waits for first, so it gives up a little quality for weight.
+    await r.clone().avif({ quality: kind === "hero" ? 44 : 52, effort: 6 }).toFile(path.join(OUT, `${id}-${width}.avif`));
     await r.clone().webp({ quality: 78, alphaQuality: 85 }).toFile(path.join(OUT, `${id}-${width}.webp`));
   }
   manifest[id] = { w, h, widths };

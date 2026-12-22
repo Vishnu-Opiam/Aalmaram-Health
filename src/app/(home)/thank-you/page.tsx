@@ -26,7 +26,7 @@ export default function ThankYouPage() {
           </ol>
           <p className="hp-actions">
             <a href="/" className="hp-link">{thanks.back}</a>
-            <a href="/experience" className="hp-link">{hero.experience}</a>
+            <a href="/experience" className="hp-link">{hero.experienceAfter}</a>
           </p>
         </div>
         <Art id="hero-island" sizes="(min-width: 64rem) 50vw, 100vw" />

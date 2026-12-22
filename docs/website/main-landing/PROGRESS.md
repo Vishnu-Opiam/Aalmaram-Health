@@ -2,17 +2,15 @@
 
 Branch `feat/main-landing`, folder `.claude/worktrees/main-landing`. Resume from this file after a context reset.
 
-## State (2026-12-22)
-- [x] Research: `research-conversion.md`, `research-seo.md` (search intent, supporting-page plan), `research-ai-crawlers.md`, `claim-sources.md`
-- [x] Art direction (`ART-DIRECTION.md`), image style guide (`IMAGE-STYLE-GUIDE.md`)
-- [x] Copy (`src/content/site/main.ts`), page (`src/app/(home)`, `src/components/site/home`)
-- [x] robots.ts, sitemap.ts, llms.txt, canonical, social tags, structured data, `lang="en-GB"`
-- [~] Images: modelled and rendered in Blender by `scripts/islands/`, encoded by `scripts/home-images.mjs` into `public/home`
-- [~] Browser checks, tests
-- [~] Fresh critique: first round (copy, trust, structure) done and fixed; second, visual round waits for the artwork
-- [x] External links: all 9 answer (2026-12-22)
-- [ ] Lighthouse with artwork  - [ ] Structured data validator  - [ ] Side by side with the experience
-- [!] Artwork waits for the GPU: the Codex hotel film still holds the slot on `D:/f1/renders/GPU_BOARD.md`
+## State (2026-12-22, evening): finished apart from the founders' facts
+- [x] Research, art direction, copy, page, crawl files, structured data
+- [x] Artwork: 19 images modelled in Blender (`scripts/islands/`), encoded by `scripts/home-images.mjs`; social preview by `scripts/home-og.mjs`
+- [x] Critique, two rounds, and fixes  - [x] Side by side with the experience: clearly different, same brand
+- [x] Unit 409 of 409, browser tests 23 of 23, external links
+- [x] Lighthouse mobile over HTTP/2: performance 98 to 99, main paint 2.1 to 2.3 s, CLS 0; accessibility, SEO, best practices 100
+- [x] Scrolling: 60 frames a second in a phone-sized browser on the laptop
+- [ ] Outside structured data validator and a real phone: both need a public address
+- [ ] The "To come" labels on the page: `grep "\[\[" src/content/site/main.ts`
 
 ## Run it
 `main-landing-dev` in the main checkout's `.claude/launch.json` (port 3040), local database `aalmaram_main_landing`.
@@ -58,3 +56,13 @@ health days *after* arrival, so results fall on trip day 4. The page follows the
   redirect have files of their own.
 - Reviews marked "(demo)" are hidden when `SITE_INDEXABLE=true`.
 - Structured data parses and matches the page; not yet run through an outside validator (needs a public address).
+
+## Critique, round 2 (2026-12-22)
+**Fixed:** headline showing through the menu, a tag over the MediVision line on tablets, the thank-you page's columns, stray corner
+leaves, the boat on the water, clouds near text on small screens, labels on the GP letter, scan copies and the Refresh list.
+
+**Left for the owner:** `/experience` was not to be changed. It counts the health days differently, says "conversation" and "coordinator"
+for "call" and "case manager", sets headings in Newsreader, and its headline and closing line nearly repeat this page's.
+
+**How speed was measured:** production build behind a local HTTP/2 and brotli proxy that adds the font preload Linux builds emit.
+Plain `next start` over HTTP/1.1 reads about 1 s slower. The hero image is the main paint on phones: keep its 680 px file near 40 KB.
