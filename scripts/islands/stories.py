@@ -126,11 +126,6 @@ def hip(cx, cy, hx, hy, ze, rise, top=0.0, over=0.5):
             p, q = np.array((cx + sg * (top + (a - top) * t0), cy + s, ze + rise + (zb - ze - rise) * t0)), np.array((cx + sg * a, cy + s, zb))
             tube(g, [p - (0, 0, 0.07), q - (0, 0, 0.07)], 0.032, 4, 0.6)
     g.build("hipwood", m_wood(*TEAK))
-    # Brass-free, plain wooden finial.
-    if top < 0.2:
-        g = Geo()
-        lathe(g, [(0.0, -0.1), (0.13, -0.08), (0.14, 0.02), (0.06, 0.08), (0.09, 0.17), (0.05, 0.26), (0.015, 0.4), (0, 0.42)], A, 24)
-        g.build("finial", m_wood(*TEAK))
 
 
 def post(g, x, y, z0, z1, r=0.085, mat=0):
@@ -272,7 +267,7 @@ def fishing_net(px, py, pz):
         b = piv + side * sg * 1.15
         tube(g, [b - (0, 0, 0.8), b + (0, 0, 0.25), b + (0.03, 0, 1.0)], 0.1, 10, u())
         tube(g, resample([b + (0, 0, 0.75), b * 0.5 + apex * 0.5 + (0, 0, 0.75) + side * sg * -0.12, apex + side * sg * 0.12], 24), np.linspace(0.085, 0.05, 24), 10, u())
-        back = piv + np.array((2.5, 1.35, 2.9)) + side * sg * 0.5
+        back = piv + np.array((1.9, 0.75, 2.25)) + side * sg * 0.5
         tube(g, [b + (0, 0, 0.75), back], np.array((0.075, 0.05)), 10, u())
         tube(g, resample([back, (back + apex) / 2 + (0, 0, -0.35), apex], 16), 0.016, 6, 0.9, 1)
     a, b = piv + side * -1.35 + (0, 0, 0.75), piv + side * 1.35 + (0, 0, 0.75)
@@ -281,7 +276,7 @@ def fishing_net(px, py, pz):
         l = [(piv + side * sg * 1.15 + (0, 0, 0.75)) * (1 - t) + apex * t + (0, 0, 0.55 * math.sin(math.pi * t)) for sg in (-1, 1)]
         tube(g, l, 0.035, 8, u())
     for i in range(5):  # counterweights
-        s = piv + np.array((2.5, 1.35, 2.9)) + side * (i - 2) * 0.24
+        s = piv + np.array((1.9, 0.75, 2.25)) + side * (i - 2) * 0.24
         e = s - (0, 0, u(1.0, 1.9))
         tube(g, [s, e], 0.011, 5, 0.9, 1)
         v, f = rblock((0.24, 0.22, 0.3), 0.1, 9, 0.05, 4)
@@ -308,7 +303,7 @@ def fishing_net(px, py, pz):
     p[..., :2] += (mid[:2] - p[..., :2]) * pull[..., None]
     p[..., 2] -= sag + 0.05 * fbm(np.stack([A * 6, B * 6, 0 * A], -1).reshape(-1, 3), 3).reshape(A.shape)
     g = Geo()
-    g.add(p.reshape(-1, 3), grid_faces(n, n), np.stack([A * 30, B * 30, 0 * A], -1).reshape(-1, 3))
+    g.add(p.reshape(-1, 3), grid_faces(n, n), np.stack([A * 52, B * 52, 0 * A], -1).reshape(-1, 3))
     g.build("net", m_net())
     g = Geo()
     for e in (p[0], p[-1], p[:, 0], p[:, -1]):
@@ -317,7 +312,7 @@ def fishing_net(px, py, pz):
 
 
 @once
-def m_net(col="#6f6a45", line=0.12):
+def m_net(col="#6f6a45", line=0.085):
     s = Sh("net")
     q = s.sep(s.attr("uvm", "Vector"))
     f = [s.math("ABSOLUTE", s.math("SUBTRACT", s.math("FRACT", x), 0.5)) for x in (q[0], q[1])]
@@ -395,7 +390,7 @@ def isle_heritage():
     for x in (X0, X1):  # gable ends
         wall(g, (x, ym, fl + T / 2), (th, Y1 - Y0 + th, T))
         for k in range(8):
-            w = (Y1 - Y0) * (1 - (k + 0.55) / 8)
+            w = (Y1 - Y0) * (1 - (k + 0.9) / 8)
             wall(g, (x, ym, fl + T + rise * (k + 0.5) / 8), (th * 0.96, w, rise / 8 + 0.03))
     # Joinery in sea-washed blue-green.
     frame(g, dx, Y0 - 0.06, fl, dw, dh, sill=False)
@@ -411,13 +406,15 @@ def isle_heritage():
     for i, (h, d) in enumerate(((0.22, 0.34), (0.11, 0.68))):
         box(g, (dx, Y0 - 0.12 - d / 2, G + h / 2), (1.5 + 0.2 * i, d, h), mat=4, bev=0.03, n=9, amp=0.02)
     g.build("house", [m_lime(foot=G + 0.5), m_wood("#2f6464", "#6fa39b", 0.35, 0.65), m_stone("laterite", False, 0.5), m_plain("#5a3a2a", 0.8), m_stone("granite", False, 0.3)])
-    gable(X0, X1, Y0, Y1, fl + T, rise, 0.5, moss=0.5)
-    fishing_net(-3.7, -1.3, isl.at(-3.7, -1.3) + 0.1)
+    gable(X0, X1, Y0, Y1, fl + T + 0.17, rise, 0.5, moss=0.5)
+    fishing_net(-4.15, -1.2, isl.at(-4.15, -1.2) + 0.1)
     sack((2.05, -0.85, G), 1.15)
     sack((2.62, -1.12, G), 1.0, "#2a201b", 1.0)
     pot((3.75, -0.95, G - 0.01), 1.75, "#94523a")
     pot((3.3, -1.4, G - 0.01), 0.8, "#a8623f")
     frangipani((5.25, 0.2, isl.at(5.25, 0.2)), k=1.05)
+    palm((0.6, 3.1, isl.at(0.6, 3.1) - 0.1), 6.3, (-1.5, 0.2), 6, 2.0, 24, scale=0.9)
+    palm((2.0, 3.3, isl.at(2.0, 3.3) - 0.1), 5.4, (0.9, 0.2), 15, 1.9, 23, scale=0.9)
     seed(5)
     shrubs([(x, y, isl.at(x, y), r) for x, y, r in ((-1.9, 1.6, 0.5), (-2.6, 2.4, 0.6), (4.9, -1.9, 0.34))], flowers=[flower(5, 0.07, m_petal("#a51c55", "#e24a83", "#ff7aa8")) for _ in range(2)], nflow=16)
     ferns(isl, 22, lambda x, y: bare(x, y) > 0.3)
@@ -425,8 +422,8 @@ def isle_heritage():
     p = p[bare(p[:, 0], p[:, 1]) > 0.5]
     p = p[(p[:, 1] < Y0 - 0.5)]
     fallen(p + (0, 0, 0.02), L=0.2)
-    isl.water(near=4.6, far=0.6, side=2.6, extra=[(-6.6, -2.8, 1.4)])
-    island_view(isl, 19.5, (-0.6, 0, 2.95))
+    isl.water(near=4.6, far=0.6, side=2.6, extra=[(-7.0, -2.7, 1.2)])
+    island_view(isl, 20.6, (-1.05, 0, 3.6))
 
 
 # ---------------------------------------------------------------- nature
@@ -541,15 +538,15 @@ def tea_bush(mat):
 def isle_nature():
     seed(33)
     cx, cy = -0.7, 0.8
-    HH = 4.6
+    HH = 4.1
 
     def hill(x, y, z):
-        r = np.hypot((x - cx) / 5.0, (y - cy) / 3.9)
+        r = np.hypot((x - cx) / 5.1, (y - cy) / 3.8)
         a = np.arctan2(y - cy, x - cx)
         p = np.stack([np.cos(a) * 1.3, np.sin(a) * 1.3, 0 * a + 4], -1).reshape(-1, 3)
-        r = r * (1 + 0.16 * fbm(p, 3).reshape(np.shape(x)))
-        k = np.clip(1 - r, 0, 1)
-        h = HH * (k * k * (3 - 2 * k)) ** 0.88
+        r = r * (1 + 0.34 * fbm(p, 3).reshape(np.shape(x)))
+        k = np.clip(1.16 - 1.16 * r, 0, 1)
+        h = HH * (k * k * (3 - 2 * k)) ** 0.95 * (1 + 0.05 * np.sin(1.7 * x + 0.6))
         # The gorge the water cuts down the front.
         d = np.abs(x - gx(y)) / 0.62
         cut = np.exp(-(d**2)) * smooth(-3.9, -0.6, y) * 0 + np.exp(-(d**2)) * (y < cy + 0.3)
@@ -580,7 +577,7 @@ def isle_nature():
                 S.append((k, k * 0.86, k * u(0.85, 1.05)))
                 K.append(0.12 * math.sin(i * 1.7) + u(-0.07, 0.07))
             a += 0.60 / max(lo, 0.6)
-    tm = m_leaf("#24501c", "#5c9130", "#b9cf4e", veins=0.2, trans=0.45, rough=0.32)
+    tm = m_leaf("#2d6122", "#6da238", "#c6da5c", veins=0.2, trans=0.45, rough=0.32)
     instancer("teas", P, R, S, [tea_bush(tm) for _ in range(5)], tint=K)
     isl.grass(5200, lambda x, y: gorge(x, y, 0.55) | (isl.z(x, y) > 1.6) & ~gorge(x, y, 1.1), 0.85)
     isl.shore(110, (0.09, 0.42))
@@ -614,40 +611,41 @@ def isle_nature():
     g = Geo()
     g.add(np.stack([X, np.repeat(y[:, None], 15, 1), Z], -1).reshape(-1, 3), grid_faces(n, 15), np.stack([np.repeat(arc[:, None], 15, 1), np.repeat(s[None], n, 0), 0 * X], -1).reshape(-1, 3), np.repeat(np.clip(0.25 + steep * 0.42, 0, 1), 15))
     g.build("falls", m_falls())
-    # Silver oak on the crown: tall, narrow, feathery.
-    ox, oy = cx - 0.15, cy + 0.35
-    oz = isl.at(ox, oy) - 0.1
-    tips = []
-    for i in range(95):
-        t = u(0.24, 1.0)
-        a = u(0, TAU)
-        r = (1.05 * math.sin(math.pi * min(1, (1 - t) * 0.85 + 0.12)) ** 0.8) * math.sqrt(u(0.15, 1))
-        tips.append(np.array((ox + math.cos(a) * r, oy + math.sin(a) * r, oz + 5.6 * t + 0.25 * r)))
-    tips.sort(key=lambda p: p[2])
-    spine = [np.array((ox + 0.05 * math.sin(k), oy, oz + k * 0.4)) for k in range(14)]
+    # Silver oaks, the shade trees of a tea hill: a loose stand along the ridge.
     om = m_leaf("#3d5534", "#6f8a58", "#b3bf8c", veins=0.0, trans=0.4, rough=0.5)
-
-    def oak():
-        fr = []
-        for _ in range(4):
-            g = Geo()
-            for j in range(26):
-                v, f, uv = leaf(u(0.16, 0.26), 0.035, 3, 1, 0.1, 0.4)
-                g.add(xf(xf(v, ry=-u(-0.5, 0.9)), (0, 0, u(-0.18, 0.12)), j * 2.399), f, uv, u(0.1, 0.9))
-            fr.append(g.build("oakleaf", om, link=False))
-        P = [t + RNG.normal(size=3) * (0.17, 0.17, 0.13) for t in tips for _ in range(11)]
-        instancer("oak", P, [aim(RNG.normal(size=3) + (0, 0, 1.0)) for _ in P], u(0.7, 1.15, len(P)), fr, tint=u(-0.12, 0.15, len(P)))
-
-    P2, par = grow_side(spine, tips)
-    r = np.minimum(pipe_radii(par, 0.009, 2.0), 0.13)
-    g = Geo()
-    for ch, fk in chains(par, r):
-        rr = r[ch].copy()
-        if fk:
-            rr[0] = rr[1]
-        tube(g, P2[ch], rr, 8)
-    g.build("oakwood", m_bark("#6b6a60", "#aaa695", 0.2))
-    oak()
+    fr = []
+    for _ in range(4):
+        g = Geo()
+        for j in range(26):
+            v, f, uv = leaf(u(0.10, 0.17), 0.026, 3, 1, 0.1, 0.4)
+            g.add(xf(xf(v, ry=-u(-0.5, 0.9)), (0, 0, u(-0.12, 0.08)), j * 2.399), f, uv, u(0.1, 0.9))
+        fr.append(g.build("oakleaf", om, link=False))
+    LP, LK = [], []  # one instancer for every leaf: a name holds a single set
+    for ox, oy, H in ((-1.0, 1.0, 4.1), (-2.2, 1.3, 3.1), (0.35, 1.5, 3.3), (-3.3, 1.1, 2.4), (1.75, 1.6, 2.7), (-0.4, 1.9, 2.9)):
+        oz = isl.at(ox, oy) - 0.1
+        lean = u(-0.05, 0.05)
+        tips = []
+        for i in range(int(48 * H / 2.6)):
+            t = u(0.26, 1.0) ** 0.9
+            a = u(0, TAU)
+            r = 0.27 * H * (1.04 - t) ** 0.62 * math.sqrt(u(0.12, 1)) * (1 + 0.3 * math.sin(3 * a + 9 * t + ox))
+            r = min(r, 0.85 * H * (1.12 - t))  # no loose tuft beside the top
+            tips.append(np.array((ox + lean * H * t + math.cos(a) * r, oy + math.sin(a) * r, oz + H * t + 0.2 * r)))
+        tips.sort(key=lambda p: p[2])
+        spine = [np.array((ox + lean * H * k / 13 + 0.03 * math.sin(k), oy, oz + k * H / 13.5)) for k in range(14)]
+        P2, par = grow_side(spine, tips)
+        r = np.minimum(pipe_radii(par, 0.006, 2.0), 0.026 * H)
+        g = Geo()
+        for ch, fk in chains(par, r):
+            rr = r[ch].copy()
+            if fk:
+                rr[0] = rr[1]
+            tube(g, P2[ch], rr, 8)
+        g.build("oakwood", m_bark("#6b6a60", "#aaa695", 0.2))
+        P = [t + RNG.normal(size=3) * (0.13, 0.13, 0.09) for t in tips for _ in range(10)]
+        LP += P
+        LK += list(u(-0.12, 0.15, len(P)) + u(-0.05, 0.05))
+    instancer("oak", LP, [aim(RNG.normal(size=3) + (0, 0, 1.0)) for _ in LP], u(0.7, 1.15, len(LP)), fr, tint=LK)
     ferns(isl, 26, lambda x, y: gorge(x, y, 0.35), (0.35, 0.75))
     hx, hy = 7.0, -2.2
     houseboat((hx, hy, 0), -0.42, 6.6, 1.75)
@@ -655,7 +653,7 @@ def isle_nature():
     g.build("bollard", m_wood("#4a3a2c", "#857159", 0.5))
     rope((5.35, -1.35, 0.9), (4.75, -1.42, 1.05), 0.08, turns=3)
     isl.water(near=4.8, far=0.6, side=2.6, extra=[(hx - 1.5, hy + 0.65, 1.4), (hx, hy, 1.6), (hx + 1.7, hy - 0.75, 1.3)])
-    island_view(isl, 20.5, (1.0, 0, 3.7))
+    island_view(isl, 20.0, (1.15, 0, 3.3))
 
 
 def grow_side(spine, tips):
@@ -801,7 +799,8 @@ def tea_stall(x, y, z, rz=0.12):
     g = Geo()
     for a in (-1, 1):
         for b in (-1, 1):
-            box(g, (a * W / 2, b * D / 2, HT / 2 + (0.1 if b > 0 else 0)), (0.075, 0.075, HT + (0.2 if b > 0 else 0)), grain=2)
+            h = HT + 0.1 if b > 0 else HT - 0.24  # just under the sloping awning
+            box(g, (a * W / 2, b * D / 2, h / 2), (0.075, 0.075, h), grain=2)
     for i in range(9):  # front boards
         box(g, (-W / 2 + (i + 0.5) * W / 9, -D / 2 - 0.02, HC / 2 + 0.06), (W / 9 - 0.01, 0.03, HC - 0.2), mat=1, grain=2)
     for i in range(5):
@@ -811,8 +810,8 @@ def tea_stall(x, y, z, rz=0.12):
         box(g, (0, -D / 2 - 0.1 + (j + 0.5) * (D + 0.14) / 5, HC), (W + 0.24, (D + 0.14) / 5 - 0.008, 0.05))
     box(g, (0, D / 2 - 0.12, 1.52), (W, 0.24, 0.035))
     for h in (1.98,):
-        box(g, (0, -D / 2, HT - 0.05), (W + 0.1, 0.06, 0.09))
-        box(g, (0, D / 2, HT + 0.12), (W + 0.1, 0.06, 0.09))
+        box(g, (0, -D / 2, HT - 0.27), (W + 0.1, 0.06, 0.09))
+        box(g, (0, D / 2, HT + 0.05), (W + 0.1, 0.06, 0.09))
     box(g, (0, -D / 2 - 0.045, 0.98), (W + 0.26, 0.03, 0.1), mat=2)
     g.build("stall", [m_wood("#5d3f27", "#a87b4e", 0.25, 0.6), m_wood("#2f6460", "#76a79b", 0.35, 0.65), m_wood("#7a5532", "#c1955f", 0.0, 0.45)])
 
@@ -843,8 +842,8 @@ def tea_stall(x, y, z, rz=0.12):
     g.build("kettle", m_plain("#c9c5bb", 0.25, 0.5, 1.0, var=0.2, scale=10))
     g = Geo()
     for i in range(3):
-        lathe(g, [(0.0, 0.004), (0.026, 0.0), (0.037, 0.1), (0.034, 0.1), (0.025, 0.01), (0, 0.01)], (0.86 + 0.09 * (i % 2), -0.36 + 0.09 * i, HC + 0.026), 20)
-    g.build("glasses", m_glass())
+        lathe(g, np.array([(0.0, 0.004), (0.026, 0.0), (0.037, 0.1), (0.042, 0.103), (0.034, 0.1), (0.025, 0.01), (0, 0.01)]) * 1.45, (0.8 + 0.14 * i, -0.32 - 0.05 * (i % 2), HC + 0.026), 24)
+    g.build("tumblers", m_plain("#cfccc5", 0.2, 0.5, 1.0, var=0.1, scale=30, bump=0.02))
     M = Matrix.Translation((x, y, z)) @ Matrix.Rotation(rz, 4, "Z")
     for o in set(bpy.data.objects) - n0:
         if o.users_collection and o.users_collection[0] == bpy.context.scene.collection:
@@ -860,14 +859,15 @@ def isle_fun():
     def shape(x, y, z):
         return z + 0.28 * grassy(x, y) - 0.12 * np.exp(-((x - 0.8) ** 2 / 9 + (y + 2.6) ** 2 / 2))
 
-    isl = Island(6.3, 4.4, 0.42, sd=23, bank=1.75, rough=0.15, mound=0.35, kind="sand", bare=lambda x, y: 1 - grassy(x, y), shape=shape).build()
+    isl = Island(5.5, 3.9, 0.42, sd=23, bank=1.75, rough=0.15, mound=0.35, kind="sand", bare=lambda x, y: 1 - grassy(x, y), shape=shape).build()
     isl.grass(3600, lambda x, y: grassy(x, y) < 0.55, 1.15, h=(0.1, 0.26), cols=("#4a6226", "#87a03f", "#cbc873"))
     isl.shore(16, (0.1, 0.3), gaps=0.12)
-    palm((-2.6, 1.3, isl.at(-2.6, 1.3) - 0.1), 6.7, (-2.3, -0.5), 3, 2.75, 24)
-    palm((-1.7, 1.9, isl.at(-1.7, 1.9) - 0.1), 7.9, (0.9, 0.2), 8, 2.85, 26)
-    palm((3.9, 1.7, isl.at(3.9, 1.7) - 0.1), 6.0, (1.9, -0.4), 13, 2.6, 23)
+    palm((-2.6, 1.3, isl.at(-2.6, 1.3) - 0.1), 4.5, (-1.7, -0.4), 3, 2.35, 24, scale=0.85)
+    palm((-1.7, 1.9, isl.at(-1.7, 1.9) - 0.1), 5.7, (0.6, 0.2), 8, 2.45, 26, scale=0.85)
+    palm((3.35, 1.5, isl.at(3.35, 1.5) - 0.1), 3.9, (1.3, -0.3), 13, 2.2, 23, scale=0.85)
     seed(9)
     tea_stall(1.2, 1.25, isl.at(1.2, 1.1) - 0.02, -0.16)
+    glow((1.0, -0.9, isl.at(1.2, 1.1) + 1.5), (1.2, 1.4, isl.at(1.2, 1.1) + 1.1), 2.0, 0.6, 55)
     parasol((-2.45, -0.75, isl.at(-2.45, -0.75)), 1.3, 2.15)
     stool((-1.95, -1.35, isl.at(-1.95, -1.35)))
     kayak((1.75, -1.75, isl.at(1.75, -1.75) + 0.0), 0.42)
@@ -884,7 +884,84 @@ def isle_fun():
     p = isl.scatter_points(9, 0.6, lambda x, y: grassy(x, y) < 0.7)
     place([herb(12, 0.6, 0.09, arch=0.9)], p, (0.6, 1.1), "beachplants")
     isl.water(near=4.4, far=0.6, side=2.8, deep="#6fb0a2", body="#80c0b6")
-    island_view(isl, 18.6, (-0.1, 0, 3.05))
+    island_view(isl, 17.0, (-0.1, 0, 3.15))
+
+
+# ---------------------------------------------------------------- shared by refresh and ayurveda
+def glow(loc, to, sx, sy, watts):
+    """Soft light bounced in under a deep roof; never seen itself."""
+    l = bpy.data.lights.new("glow", "AREA")
+    l.shape, l.size, l.size_y, l.energy, l.color = "RECTANGLE", sx, sy, watts, (1.0, 0.86, 0.68)
+    o = bpy.data.objects.new("glow", l)
+    o.location = loc
+    o.rotation_euler = (Vector(to) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+    o.visible_camera = o.visible_glossy = False
+    bpy.context.scene.collection.objects.link(o)
+
+
+def bananas(items):
+    """Banana plants (x, y, z, height): sheathed stem, wind-split leaves, a few dry ones hanging."""
+    lm = m_leaf("#24521c", "#558c2e", "#b4cf58", veins=0.4, trans=0.5, rough=0.36)
+    dry = m_leaf("#4d3a22", "#86683d", "#b89a62", veins=0.3, trans=0.2, rough=0.8)
+
+    def blade(L, W, fold, arch):
+        v, f, uv = leaf(L, W, 110, 6, fold, arch, 0.02, 0.5)
+        x, y = uv[:, 0], uv[:, 1]
+        for _ in range(int(u(7, 13))):  # splits run in along the side veins
+            sg, x0, dp = np.sign(u(-1, 1)), u(0.15, 0.95), u(0.25, 0.75)
+            k = np.exp(-(((x - x0 - 0.05 * np.abs(y)) / 0.007) ** 2)) * (y * sg > 0)
+            v[:, 1] *= 1 - dp * k
+            v[:, 2] -= 0.05 * L * (np.abs(y) ** 2) * (y * sg > 0) * np.exp(-(((x - x0) / 0.05) ** 2)) * u(0.2, 1)
+        return v, f, uv
+
+    g, D = Geo(), Geo()
+    for x, y, z, H in items:
+        t = np.linspace(0, 1, 60)
+        ring = 1 + 0.10 * (1 - (t * H * 2.2) % 1)
+        tube(g, np.stack([x + 0.1 * t**2, y + 0.03 * np.sin(4 * t), z - 0.1 + H * t], -1), 0.115 * H**0.5 * (1 - 0.5 * t) * ring, 14, u())
+        top = np.array((x + 0.1, y, z - 0.25 + H))
+        k = 0.6 + 0.25 * H
+        for i in range(9):
+            q = i / 8
+            v, f, uv = blade(2.0 * k * u(0.75, 1.1), 0.5 * k * u(0.85, 1.1), 0.25, 0.95 * u(0.7, 1.3))
+            v = xf(v + (0.3 * k, 0, 0), ry=-(0.35 + 1.05 * q + u(-0.1, 0.1)))
+            a = i * 2.399 + u(-0.3, 0.3)
+            g.add(xf(v, top + (0, 0, 0.12 * q), a), f, uv, u(0.2, 0.75), None, 1)
+            s0 = xf(np.array([(0.0, 0, 0), (0.3 * k, 0, 0)]), ry=-(0.35 + 1.05 * q))
+            tube(g, xf(s0, top + (0, 0, 0.12 * q), a), 0.028, 6, 0.6, 0, False)
+        for i in range(5):
+            v, f, uv = blade(1.1 * k, 0.26 * k, 0.8, 0.25)
+            D.add(xf(xf(v, ry=1.45 + u(-0.12, 0.06)), top + (0, 0, u(-0.35, -0.05)), u(0, TAU)), f, uv, u(0.2, 0.8))
+    g.build("banana", [m_bark("#4c5328", "#8b8f4e", 0.1, 1.0, 0.3), lm])
+    D.build("bananadry", dry)
+
+
+def cloth_line(a, b, zs, cols):
+    """Lengths of new cotton pegged on a rope between two poles, lifting a little in the breeze."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    H = 2.35
+    g = Geo()
+    for q in (a, b):
+        tube(g, [q - (0, 0, 0.2), q + (0.02, 0, H + 0.1)], 0.05, 10, u())
+    g.build("linepole", m_wood("#5d4630", "#a5825a", 0.35))
+    sag = lambda t: a + (b - a) * np.asarray(t)[..., None] + np.stack([0 * t, 0 * t, H - 0.16 * np.sin(np.pi * np.asarray(t))], -1)
+    g = Geo()
+    tube(g, sag(np.linspace(0, 1, 40)), 0.011, 6)
+    g.build("line", m_plain("#cdb98f", 0.9))
+    n = len(cols)
+    d = (b - a) / np.linalg.norm(b - a)
+    nr = np.array((d[1], -d[0], 0))  # towards the viewer
+    for i, (c, st, per) in enumerate(cols):
+        t0, t1 = 0.05 + 0.9 * i / n, 0.05 + 0.9 * (i + 0.93) / n
+        ph, L = u(0, 6), zs * u(0.86, 1.04)
+
+        def f(U, V, t0=t0, t1=t1, ph=ph, L=L):
+            p = sag(t0 + (t1 - t0) * U)
+            blow = V**1.5 * (0.20 + 0.10 * np.sin(5.5 * U + ph)) + 0.045 * np.sin(17 * U + ph + 1.5 * V) * (0.35 + V)
+            q = p + nr * blow[..., None] + d * (0.05 * V**2)[..., None]
+            return q[..., 0], q[..., 1], q[..., 2] - V * L + 0.05 * V**2
+
+        cloth_grid(f, 90, 60, np.linalg.norm(b - a) * (t1 - t0), L, m_cloth(c, stripe=st, period=per, line=0.12, axis=1, trans=0.45), "drying")
 
 
 # ---------------------------------------------------------------- refresh
@@ -1019,7 +1096,7 @@ def isle_refresh():
     for i in range(3):
         box(g, (0.1, Y0 - 0.33 - 0.3 * i, G + (0.44 - 0.145 * i) / 2), (2.0, 0.32, 0.44 - 0.145 * i), bev=0.025, mat=1, n=7)
     g.build("plinth", [m_stone("laterite", False, 0.4), m_plain("#8a3a28", 0.32, 0.5, var=0.25, scale=2.5, bump=0.06, dirt="#5b2418")])
-    ZE = FL + 2.35
+    ZE = FL + 2.6
     g = Geo()
     wall(g, (0, Y1 - 0.05, FL + 1.18), (X1 - X0 - 0.1, 0.2, 2.36))
     g.build("back", m_lime("#f1ead9", foot=FL - 0.4))
@@ -1037,7 +1114,7 @@ def isle_refresh():
     bench(g, -2.35, 1.55, FL + 0.03, 1.7, 0.5, 0.52)
     bench(g, 2.35, 0.95, FL + 0.03, 1.15, 0.5, 0.48)
     g.build("timber", m_wood(*TEAK))
-    gable(X0, X1, Y0, Y1, ZE + 0.1, 1.35, 0.55, moss=0.3)
+    gable(X0, X1, Y0, Y1, ZE + 0.1, 1.05, 0.42, moss=0.3)
     z = FL + 0.03 + 0.545
     folded(-2.9, 1.52, z, 0.42, 0.36, 4, ("#c98b3a", "#f0e4cb", "#4d7a63", "#b8593d"), 0.085)
     folded(-2.4, 1.55, z, 0.4, 0.36, 3, ("#e7d5ad", "#6d8f86", "#efe6d4"), 0.085, 0.06)
@@ -1048,8 +1125,9 @@ def isle_refresh():
         v = np.stack([np.stack([0 * k + x, yy + np.cos(k) * rr, z + zz + np.sin(k) * rr], -1) for x in (-2.08, -1.6)], 1).reshape(-1, 3)
         g.add(v, grid_faces(160, 2), v, 0.5, None, i)
     g.build("bolts", [m_cloth("#b8593d", trans=0), m_cloth("#e9d9b4", trans=0)])
-    dress_form(-0.95, 0.15, FL + 0.03, 1.02, 0.25)
-    mirror(1.05, 0.95, FL + 0.03, -0.38)
+    dress_form(-0.95, -0.35, FL + 0.03, 1.18, 0.25)
+    mirror(1.0, 0.1, FL + 0.03, -0.38)
+    glow((0, -0.7, FL + 2.3), (0, 1.9, FL + 0.7), 6.0, 0.8, 170)
     z2 = FL + 0.03 + 0.505
     folded(2.1, 0.92, z2, 0.42, 0.34, 4, ("#f7f2e7",), 0.085, 0.05)
     pot((2.62, 0.9, z2), 0.62, "#8a4a32", [(0, 0), (0.1, 0), (0.2, 0.09), (0.23, 0.17), (0.215, 0.17), (0.185, 0.1), (0.09, 0.03), (0, 0.03)])
@@ -1061,8 +1139,10 @@ def isle_refresh():
     seed(8)
     shrubs([(x, y, isl.at(x, y), r) for x, y, r in ((-4.7, -0.9, 0.62), (-4.9, 0.8, 0.7), (4.7, 0.6, 0.66), (4.6, -1.5, 0.45), (-3.4, -2.4, 0.36))], flowers=[flower(5, 0.075, m_petal("#e8a92c", "#fff6e3", "#fff0c8")) for _ in range(2)], nflow=14)
     ferns(isl, 24, lambda x, y: bare(x, y) > 0.3)
+    cloth_line((-5.35, -1.75, G - 0.1), (-1.75, -2.75, G - 0.1), 1.75, (("#c8492f", "#f0c35a", 1.6), ("#f4ead6", "#c98a2e", 1.7), ("#e0a02f", "#8f2f3a", 1.65), ("#2f7f78", "#f1e3bd", 1.7)))
+    bananas([(4.35, 1.9, isl.at(4.35, 1.9), 2.3), (3.7, 2.75, isl.at(3.7, 2.75), 3.0), (-4.3, 2.4, isl.at(-4.3, 2.4), 2.6)])
     isl.water(near=4.6, far=0.6, side=2.8)
-    island_view(isl, 18.4, (0, 0, 2.55))
+    island_view(isl, 17.4, (0, 0, 2.7))
 
 
 # ---------------------------------------------------------------- ayurveda
@@ -1119,7 +1199,7 @@ def isle_ayurveda():
         k = 1 - smooth(0, 1.3, np.maximum(np.abs(x) - 3.9, np.abs(y - 0.0) - 2.5))
         return z * (1 - k) + G * k
 
-    isl = Island(6.2, 4.7, 0.62, sd=47, bank=0.42, rough=0.13, bare=bare, shape=flat).build()
+    isl = Island(5.8, 4.5, 0.62, sd=47, bank=0.42, rough=0.13, bare=bare, shape=flat).build()
     isl.grass(5600, lambda x, y: bare(x, y) > 0.4)
     isl.shore(105, (0.09, 0.4))
     g = Geo()
@@ -1149,7 +1229,7 @@ def isle_ayurveda():
                 g.add(xf(v, (bx + sg * w / 2, by + t, G + 0.03), u(-0.1, 0.1)), f, None, u(), None, 2)
         box(g, (bx, by, G + 0.01), (w, d, 0.1), mat=3, bev=0.04, n=13, amp=0.03)
     g.build("base", [m_stone("granite", False, 0.35), m_plain("#7b5233", 0.6, 0.3, var=0.3, scale=3), m_stone("laterite", False, 0.45), m_plain("#4a3122", 0.95, 0.2, var=0.5, scale=14, bump=0.8)])
-    ZE = FL + 2.15
+    ZE = FL + 2.4
     g = Geo()
     for a in (-1, 1):
         for b in (-1, 1):
@@ -1164,9 +1244,10 @@ def isle_ayurveda():
     box(g, (PX, PY + HY - 0.1, FL + 0.83), (2 * HX - 0.2, 0.1, 0.07))
     box(g, (PX, PY + HY - 0.2, FL + 1.12), (2 * HX - 0.4, 0.26, 0.04))
     bench(g, PX - 0.45, PY + 0.35, FL, 1.75, 0.72, 0.52)
-    box(g, (PX + 1.15, PY - 0.35, FL + 0.17), (0.62, 0.62, 0.34), bev=0.03)
+    box(g, (PX + 1.1, PY - 0.75, FL + 0.17), (0.72, 0.72, 0.34), bev=0.03)
     g.build("pavilion", m_wood(*TEAK))
-    hip(PX, PY, HX, HY, ZE + 0.17, 1.9, 0.0, 0.62)
+    hip(PX, PY, HX, HY, ZE + 0.17, 1.55, 0.55, 0.5)
+    glow((PX, PY - 1.5, FL + 2.1), (PX, PY + 1.3, FL + 0.6), 3.4, 0.7, 120)
     for i, x in enumerate(np.linspace(-1.35, 1.35, 13)):
         if i not in (5, 9):
             bottle(PX + x, PY + HY - 0.21 + u(-0.02, 0.02), FL + 1.14, u(1.05, 1.5), ("#c9781a", "#a85a12", "#d99a2e", "#7f8f2e")[i % 4])
@@ -1182,7 +1263,7 @@ def isle_ayurveda():
         return x, y - 0.014 * np.sign(-s) * np.sin(U * 17) * np.minimum(over * 4, 1), z
 
     cloth_grid(runner, 60, 80, 0.85, 1.35, m_cloth("#f7f0e0", stripe="#c4892e", period=0.85, line=0.07, trans=0.1))
-    uruli(PX + 1.15, PY - 0.35, FL + 0.34, 0.8)
+    uruli(PX + 1.1, PY - 0.75, FL + 0.34, 1.15)
     pot((PX - 1.45, PY - 1.2, FL - 0.005), 1.0, "#a35a3a")
     # Rolled mat on the lawn edge.
     k = np.linspace(0, TAU * 5.5, 220)
@@ -1202,19 +1283,23 @@ def isle_ayurveda():
     tulsi = [rosette(12, 0.075, 0.042, m_leaf("#2f4a2a", "#55784a", "#8d8f6a", veins=0.2), 0.1) for _ in range(3)]
     turm = [herb(int(u(9, 13)), 0.75, 0.15, arch=0.7, rise=(0.85, 1.4)) for _ in range(3)]
     lemon = grass_tufts(3, 90, (0.35, 0.75), 0.07, ("#54752c", "#8fae48", "#ccd487"), 0.011)
+    herbs = [[], [], []]
     for i, (bx, by, w, d) in enumerate(beds):
         kind = (0, 1, 2, 2, 0, 1)[i]
         X, Y = np.meshgrid(np.arange(-w / 2 + 0.2, w / 2 - 0.1, 0.29), np.arange(-d / 2 + 0.17, d / 2 - 0.08, 0.28))
         p = np.stack([bx + X.ravel(), by + Y.ravel(), 0 * X.ravel() + G + 0.06], -1)
         p[:, :2] += RNG.normal(size=(len(p), 2)) * 0.025
-        if kind == 1:
-            place(turm, p, (0.75, 1.1), f"turm{i}")
-        elif kind == 2:
-            place(lemon, p, (0.7, 1.05), f"lemon{i}")
+        if kind:
+            herbs[kind].append(p)
         else:
-            q = np.concatenate([c + ellipsoid_points(np.zeros(3), (0.13, 0.13, 0.17), 34, -0.6)[0] + (0, 0, 0.22) for c in p])
-            instancer(f"tulsi{i}", q, [aim(RNG.normal(size=3) * 0.4 + (0, 0, 1)) for _ in q], u(0.7, 1.2, len(q)), tulsi, tint=u(-0.15, 0.15, len(q)))
+            q = np.concatenate([c + ellipsoid_points(np.zeros(3), (0.16, 0.16, 0.24), 60, -0.6)[0] + (0, 0, 0.32) for c in p])
+            herbs[0].append(q)
+    q = np.concatenate(herbs[0])
+    instancer("tulsi", q, [aim(RNG.normal(size=3) * 0.4 + (0, 0, 1)) for _ in q], u(0.7, 1.2, len(q)), tulsi, tint=u(-0.15, 0.15, len(q)))
+    place(turm, np.concatenate(herbs[1]), (1.0, 1.5), "turm")
+    place(lemon, np.concatenate(herbs[2]), (0.95, 1.35), "lemon")
     shrubs([(x, y, isl.at(x, y), r) for x, y, r in ((4.6, 1.7, 0.6), (-4.4, 2.0, 0.62), (4.75, -0.2, 0.42))], flowers=[flower(5, 0.07, m_petal("#f6eecb", "#ffffff", "#fffbe8")) for _ in range(2)], nflow=14)
     ferns(isl, 24, lambda x, y: bare(x, y) > 0.3)
-    isl.water(near=4.6, far=0.6, side=2.8)
-    island_view(isl, 18.2, (-0.1, 0, 2.65))
+    bananas([(2.7, 2.6, isl.at(2.7, 2.6), 2.8), (3.6, 2.1, isl.at(3.6, 2.1), 2.1), (-3.6, 2.5, isl.at(-3.6, 2.5), 2.5)])
+    isl.water(near=4.4, far=0.6, side=2.8)
+    island_view(isl, 16.6, (-0.1, 0, 2.75))

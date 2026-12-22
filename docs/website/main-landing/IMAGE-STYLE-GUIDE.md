@@ -33,7 +33,7 @@ Blender 5.1 (Cycles) from procedural geometry and shaders, with one shared sun, 
 downloaded. The light, palette, checks and "never show" rules in this guide still apply; the prompt wording above does
 not. One rule changed: each island now carries its own pool of real reflecting water that fades to nothing.
 
-Status on 2026-12-22: every scene is scripted; no master is approved yet. An id is done when it appears in
+Status on 2026-12-22: every scene is scripted; hero-island is approved; the others are finished renders waiting for review. An id is done when it appears in
 `src/components/site/home/images.json`.
 
 1. Follow `D:/f1/renders/GPU_BOARD.md`, then `sh scripts/islands/r.sh <id> <samples> <scale>` (scale 1 = full size).
@@ -43,20 +43,20 @@ Status on 2026-12-22: every scene is scripted; no master is approved yet. An id 
 | id | Script | Frame | What is modelled |
 |----|--------|-------|------------------|
 | hero-island | hero.py | 2700x1800 | Banyan with a clumped crown, strand trunk, hanging and rooted aerial roots; round laterite seat with a granite top and steps; brass lantern, clay pots; jetty and stitched canoe; hibiscus, ferns |
-| isle-heritage | stories.py | 1700x1275 | Chinese fishing net; limewashed spice store with blue-green shutters and a tiled roof; two sacks, clay jars; frangipani |
-| isle-nature | stories.py | 1700x1275 | Tea hill in contour rows, silver oak, small waterfall, moored houseboat |
+| isle-heritage | stories.py | 1700x1275 | Chinese fishing net; limewashed spice store with blue-green shutters and a tiled roof; two sacks, clay jars; frangipani, two coconut palms |
+| isle-nature | stories.py | 1700x1275 | Tea hill in contour rows, a stand of silver oaks, small waterfall, moored houseboat |
 | isle-fun | stories.py | 1700x1275 | Sand beach, three coconut palms, ochre kayak and paddle, cream parasol and stool, tea stall |
-| isle-refresh | stories.py | 1700x1275 | Tiled veranda, dress form in pinned linen, folded cloth and bolts, oval mirror, towels and clay bowl, potted plants |
-| isle-ayurveda | stories.py | 1700x1275 | Teak pavilion with a pyramid tiled roof, bench and cream cloth, brass uruli with jasmine, oil bottles, herb beds, rolled mat |
+| isle-refresh | stories.py | 1700x1275 | Dyed cloth drying on a line; tiled veranda, dress form in pinned linen, folded cloth and bolts, oval mirror, towels and clay bowl, potted plants |
+| isle-ayurveda | stories.py | 1700x1275 | Teak pavilion with a hipped tiled roof and no finial, bench and cream cloth, brass uruli with jasmine, oil bottles, herb beds, rolled mat, banana plants |
 | cloud-1, cloud-2, cloud-3 | objects.py | 2000 to 1700 wide | Volumetric clouds: broad, tall, thin wisp |
-| far-shore | objects.py | 3400x420 | Distant palms and broad-leaved trees with two small houses; runs off both sides |
+| far-shore | objects.py | 3400x440 | Distant palms and broad-leaved trees with two small houses; runs off both sides |
 | near-left, near-right | objects.py | 1100x1650 | Out-of-focus banyan leaves and ferns; the right one adds a palm frond |
 | obj-car | objects.py | 1200x1050 | Not a car: a wooden arrivals board with the banyan mark and no words |
 | obj-breakfast | objects.py | 1200x900 | Brass plate, banana leaf, two appams, bowl of stew, steel tumbler of coffee |
 | obj-boat | objects.py | 1500x900 | Houseboat, side three-quarter view |
 | obj-suitcase | objects.py | 1100x1000 | Tan leather suitcase, blank tag on a green cord, cream cloth with a gold border |
-| leaf-1 | objects.py | 1100x800 | One banyan leaf from above with drops of rain. There is no leaf-2: the page does not use it |
-| under-tree | objects.py | 2400x1350 | Opaque plate: two cane chairs, teak table, brass pot and two glasses of tea, lower right; calm water on the left |
+| leaf-1 | objects.py | 1100x800 | One banyan leaf from above. There is no leaf-2: the page does not use it |
+| under-tree | objects.py | 2400x1350 | Opaque plate: two cane chairs, teak table with two steel tumblers of tea, lower right; calm water on the left |
 | water-1 | objects.py | 2700x900 | Rippled water, solid at the foot, fading out at the top |
 
 Never show or suggest: our clinic, our doctors, our hotels, our staff, patients, medical equipment.

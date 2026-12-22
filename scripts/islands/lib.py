@@ -74,7 +74,8 @@ def smooth(a, b, x):
 
 # ---------------------------------------------------------------- meshes
 class Geo:
-    """Collects parts, builds one mesh. Point attributes: uvm (vector), val (float), flow (vector)."""
+    """Collects parts, builds one mesh. Point attributes: uvm (vector), val (float),
+    flow (noise coordinates squeezed along the grain, continuous along every branch)."""
 
     def __init__(self):
         self.v, self.q, self.t, self.uv, self.val, self.flow, self.mq, self.mt = [], [], [], [], [], [], [], []
@@ -90,7 +91,7 @@ class Geo:
         self.v.append(v)
         self.uv.append(np.zeros((k, 3)) if uv is None else np.asarray(uv, float))
         self.val.append(np.full(k, val, float) if np.isscalar(val) else np.asarray(val, float))
-        self.flow.append(np.tile((0, 0, 1.0), (k, 1)) if flow is None else np.asarray(flow, float))
+        self.flow.append(v if flow is None else np.asarray(flow, float))
         self.n += k
         return self
 
@@ -167,7 +168,9 @@ def tube(g, p, r, sides=8, val=0.5, mat=0, cap=True, squash=None):
     v = (p[:, None] + ring * r[:, None, None]).reshape(-1, 3)
     d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
     uv = np.stack([np.repeat(d, sides), np.tile(a / TAU, len(p)), np.zeros(len(v))], -1)
-    g.add(v, grid_faces(len(p), sides, True), uv, val, np.repeat(t, sides, 0), mat)
+    rr = np.repeat(r, sides)
+    grain = np.stack([np.tile(np.cos(a), len(p)) * rr, np.tile(np.sin(a), len(p)) * rr, uv[:, 0] * 0.1], -1) + u(0, 60, 3)
+    g.add(v, grid_faces(len(p), sides, True), uv, val, grain, mat)
     if cap:
         k = np.arange(sides)
         base = (len(p) - 1) * sides
@@ -400,7 +403,7 @@ def once(fn):
 
 
 @once
-def m_leaf(dark="#1f3f20", mid="#44702b", light="#96ac45", veins=0.35, trans=0.5, rough=0.34, scale=1.0, glow=0.55):
+def m_leaf(dark="#1d4022", mid="#41742c", light="#98b344", veins=0.35, trans=0.5, rough=0.42, scale=1.0, glow=0.55):
     """Living leaf: uvm.x along, uvm.y across (-1..1), val = per-leaf tint."""
     s = Sh("leaf")
     uv = s.sep(s.attr("uvm", "Vector"))
@@ -420,7 +423,7 @@ def m_leaf(dark="#1f3f20", mid="#44702b", light="#96ac45", veins=0.35, trans=0.5
     col = s.mix(s.math("MULTIPLY", back, 0.35), col, hexc("#8fa565"))
     nrm = s.bump(s.math("ADD", s.math("MULTIPLY", vein, -0.5), s.math("MULTIPLY", s.noise(s.pos(), 30 * scale, 2), 0.25)), 0.35, 0.01 / scale)
     r = s.math("ADD", rough, s.math("MULTIPLY", s.rng(pat, 0.3, 0.7, 0, 1), 0.18))
-    sh = s.bsdf(col, r, nrm, 0.5)
+    sh = s.bsdf(col, r, nrm, 0.28)
     tr = s.n("BsdfTranslucent", None, Color=s.mix(glow, col, hexc("#c3d040")), Normal=nrm).outputs[0]
     return s.end(s.n("MixShader", None, i0=trans, i1=sh, i2=tr).outputs[0])
 
@@ -428,10 +431,7 @@ def m_leaf(dark="#1f3f20", mid="#44702b", light="#96ac45", veins=0.35, trans=0.5
 @once
 def m_bark(a="#5a4a3a", b="#a8947b", moss=0.5, scale=1.0, mossz=2.0):
     s = Sh("bark")
-    p, fl = s.pos(), s.attr("flow", "Vector")
-    fl = s.vmath("NORMALIZE", fl)
-    # Squash the noise space along the grain so the bark runs with every strand.
-    q = s.vmath("SUBTRACT", p, s.vmath("SCALE", fl, scale=s.math("MULTIPLY", s.vmath("DOT_PRODUCT", p, fl), 0.9)))
+    p, q = s.pos(), s.attr("flow", "Vector")
     n1 = s.noise(q, 7 * scale, 6, 0.6, 0.4)
     n2 = s.noise(q, 28 * scale, 4, 0.6)
     n3 = s.noise(p, 1.3, 4)
@@ -805,12 +805,12 @@ def banyan(H=14.0, a=11.2, b=8.6, base=6.2, trunk_r=1.25, clumps=58, twigs=230, 
     # Leaves.
     tw = [rosette(int(u(9, 13)), 0.235, 0.122, m_leaf()) for _ in range(12)]
     figs = m_plain("#a8321f", 0.4, 0.5, var=0.25, scale=20)
-    for o in tw[:4]:
+    for o in tw[:1]:
         fig(o, figs)
     Q, R, S, K = [], [], [], []
     for c, rd in zip(C, rad):
         # Each clump has its own age: fresh yellow-green, mid, or deep old green. The sunny side runs fresher.
-        ct = RNG.choice([-0.24, -0.1, 0.04, 0.24], p=[0.24, 0.32, 0.28, 0.16]) + u(-0.05, 0.05) - 0.008 * c[0]
+        ct = RNG.choice([-0.24, -0.1, 0.04, 0.24], p=[0.24, 0.32, 0.28, 0.16]) + u(-0.05, 0.05) - 0.017 * c[0]
         q, nn = ellipsoid_points(c, rd, int(twigs * rd[0] * rd[1] / 3.2), -0.42)
         # Break the skin of every clump so no edge reads as a ball.
         q = q + nn * (0.42 * fbm(q * 0.95, 3, off=11))[:, None] * 1.3 - nn * (np.abs(RNG.normal(size=len(q))) * 0.22)[:, None]
@@ -922,21 +922,27 @@ def trunk(limbs, fork, R, ground, strands=38):
     nn = np.zeros(len(me.vertices) * 3, np.float32)
     me.vertices.foreach_get("normal", nn)
     nn = nn.reshape(-1, 3)
+    # Grain: offset from the nearest strand's axis, plus a tenth of the distance along it. It only jumps
+    # between strands, where there is a groove anyway.
     A = np.concatenate(lines)
     T = np.concatenate([frames(l)[0] for l in lines])
+    S = np.concatenate([np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(l, axis=0), axis=1))]) for l in lines])
+    I = np.concatenate([np.full(len(l), i) for i, l in enumerate(lines)])
     kd = KDTree(len(A))
     for i, p in enumerate(A):
         kd.insert(p, i)
     kd.balance()
-    fl = T[[kd.find(p)[1] for p in v]]
-    fl[fl[:, 2] < 0] *= -1
-    q = v - fl * (np.einsum("ij,ij->i", v, fl) * 0.86)[:, None]
-    v += nn * (0.055 * fbm(q * 3.2, 4, 0.55, 3) + 0.02 * fbm(q * 11, 2, off=8))[:, None]
+    k = np.array([kd.find(p)[1] for p in v])
+    along = np.einsum("ij,ij->i", v - A[k], T[k])
+    q = v - A[k] - T[k] * along[:, None]
+    q[:, 2] += (S[k] + along) * 0.1
+    q += (I[k] * 3.71)[:, None]
+    v += nn * (0.05 * fbm(q * 3.2, 4, 0.55, 3) + 0.02 * fbm(q * 11, 2, off=8))[:, None]
     me.vertices.foreach_set("co", v.astype(np.float32).ravel())
     for nm in ("flow", "val", "uvm"):
         if nm in me.attributes:
             me.attributes.remove(me.attributes[nm])
-    me.attributes.new("flow", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", fl.astype(np.float32).ravel())
+    me.attributes.new("flow", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", q.astype(np.float32).ravel())
     me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool))
     if not me.materials:
         me.materials.append(m_bark())
@@ -1161,7 +1167,7 @@ class Island:
     def water(self, near=5.5, far=3.2, side=4.0, deep="#3f7f76", body="#80c0b6", seedoff=0.0, extra=None):
         """Real reflecting water that fades to nothing away from the bank."""
         n = 420
-        W, Hh = self.rx + side + 2.5, self.ry + max(near, far) + 2.5
+        W, Hh = max([self.rx + side + 2.5] + [abs(e[0]) + e[2] + side + 1.5 for e in extra or ()]), self.ry + max(near, far) + 2.5
         x, y = np.linspace(-W, W, n), np.linspace(-Hh, Hh, n)
         X, Y = np.meshgrid(x, y, indexing="ij")
         r, a = np.hypot(X, Y), np.arctan2(Y, X)
@@ -1174,7 +1180,7 @@ class Island:
         reach = np.sqrt((c * side * (1 - 0.7 * np.maximum(s_, 0) ** 0.5)) ** 2 + (s_ * np.where(s_ < 0, near, far)) ** 2)
         p = np.stack([X * 0.35, Y * 0.35, 0 * X + 3 + seedoff], -1).reshape(-1, 3)
         k = d / reach * (1 + 0.22 * fbm(p, 3).reshape(X.shape))
-        m = (1 - smooth(0.0, 1.0, k)) ** 1.25
+        m = (1 - smooth(0.0, 1.0, k)) ** 1.25 * (1 - smooth(-0.5, 3.5, Y))  # nothing above the page's horizon
         uv = np.stack([d / 3.0, d * 0, d * 0], -1).reshape(-1, 3)
         Geo().add(np.stack([X, Y, 0 * X], -1).reshape(-1, 3), grid_faces(n, n), uv, m.ravel()).build("water", m_water(deep, body))
 
@@ -1191,28 +1197,29 @@ def m_water(deep, body):
     col = s.mix(near, hexc(deep), hexc(body))
     col = s.mix(s.rng(s.sep(p)[1], -7.0, 1.0), col, hexc("#bcdcd5"))
     dif = s.n("BsdfDiffuse", None, Color=col, Normal=nrm).outputs[0]
-    em = s.n("Emission", None, Color=col, Strength=0.62).outputs[0]
-    bodysh = s.n("MixShader", None, i0=0.6, i1=dif, i2=em).outputs[0]
-    gl = s.n("BsdfGlossy", None, Color=(0.93, 1, 0.98, 1), Roughness=0.03, Normal=nrm).outputs[0]
-    fr = s.n("Fresnel", None, IOR=1.36, Normal=nrm).outputs[0]
+    em = s.n("Emission", None, Color=col, Strength=0.8).outputs[0]
+    bodysh = s.n("MixShader", None, i0=0.85, i1=dif, i2=em).outputs[0]
+    gl = s.n("BsdfGlossy", None, Color=(0.74, 0.93, 0.90, 1), Roughness=0.03, Normal=nrm).outputs[0]
     aov = s.t.nodes.new("ShaderNodeOutputAOV")
     aov.aov_name = "fade"
     s.t.links.new(s.math("SUBTRACT", 1.0, s.attr("val")), aov.inputs["Value"])
-    return s.end(s.n("MixShader", None, i0=s.math("MULTIPLY", fr, 1.35, True), i1=bodysh, i2=gl).outputs[0])
+    return s.end(s.n("MixShader", None, i0=0.84, i1=bodysh, i2=gl).outputs[0])
 
 
 def fade_pass():
-    """Compositor: alpha x (1 - fade)."""
+    """Compositor: alpha - fade. Exact on partly covered edge pixels, where alpha x (1 - fade) leaves a hairline."""
     sc = bpy.context.scene
     a = sc.view_layers[0].aovs.add()
     a.name, a.type = "fade", "VALUE"
     t = bpy.data.node_groups.new("fade", "CompositorNodeTree")
     t.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
     rl, go = t.nodes.new("CompositorNodeRLayers"), t.nodes.new("NodeGroupOutput")
-    inv, sa = t.nodes.new("ShaderNodeMath"), t.nodes.new("CompositorNodeSetAlpha")
-    inv.operation, inv.use_clamp = "SUBTRACT", True
-    inv.inputs[0].default_value = 1.0
-    t.links.new(rl.outputs["fade"], inv.inputs[1])
+    sub, inv, sa = t.nodes.new("ShaderNodeMath"), t.nodes.new("ShaderNodeMath"), t.nodes.new("CompositorNodeSetAlpha")
+    sub.operation, inv.operation, inv.use_clamp = "SUBTRACT", "DIVIDE", True
+    t.links.new(rl.outputs["Alpha"], sub.inputs[0])
+    t.links.new(rl.outputs["fade"], sub.inputs[1])
+    t.links.new(sub.outputs[0], inv.inputs[0])
+    t.links.new(rl.outputs["Alpha"], inv.inputs[1])
     t.links.new(rl.outputs["Image"], sa.inputs["Image"])
     t.links.new(inv.outputs[0], sa.inputs["Alpha"])
     t.links.new(sa.outputs[0], go.inputs[0])
@@ -1257,7 +1264,7 @@ def reset():
     _cache.clear()
 
 
-def rig(width=30.0, look=(0, 0, 5.0), elev=13.0, lens=85, res=(900, 600), sun=7.4, fill=0.62, sun_el=31, sun_az=(-0.95, -0.31), transparent=True, azim=0.0, exposure=0.0, soft=1.6, dof=None):
+def rig(width=30.0, look=(0, 0, 5.0), elev=13.0, lens=85, res=(900, 600), sun=10.5, fill=0.5, sun_el=28, sun_az=(-0.98, -0.16), transparent=True, azim=0.0, exposure=0.32, soft=1.6, dof=None, mirror=1.35):
     sc = bpy.context.scene
     cam = bpy.data.cameras.new("cam")
     cam.lens, cam.sensor_width = lens, 36
@@ -1274,7 +1281,7 @@ def rig(width=30.0, look=(0, 0, 5.0), elev=13.0, lens=85, res=(900, 600), sun=7.
     if dof:
         cam.dof.use_dof, cam.dof.focus_distance, cam.dof.aperture_fstop = True, dof[0], dof[1]
     l = bpy.data.lights.new("sun", "SUN")
-    l.energy, l.angle, l.color = sun, math.radians(soft), (1.0, 0.83, 0.62)
+    l.energy, l.angle, l.color = sun, math.radians(soft), (1.0, 0.80, 0.55)
     s = bpy.data.objects.new("sun", l)
     sx, sy = np.array(sun_az) / np.hypot(*sun_az)
     s.rotation_euler = Vector((sx, sy, math.tan(math.radians(sun_el)))).to_track_quat("Z", "Y").to_euler()
@@ -1293,7 +1300,11 @@ def rig(width=30.0, look=(0, 0, 5.0), elev=13.0, lens=85, res=(900, 600), sun=7.
     cr.elements[1].position, cr.elements[1].color = 0.75, hexc("#86b4c8")
     m = cr.elements.new(0.25)
     m.color = hexc("#bcd8dc")
-    bg.inputs[1].default_value = fill
+    # Reflections see the bright page sky; the soft fill light stays lower so shade keeps its depth.
+    lp, mr = T.nodes.new("ShaderNodeLightPath"), T.nodes.new("ShaderNodeMapRange")
+    T.links.new(lp.outputs["Is Glossy Ray"], mr.inputs[0])
+    mr.inputs[3].default_value, mr.inputs[4].default_value = fill, mirror
+    T.links.new(mr.outputs[0], bg.inputs[1])
     sc.render.engine = "CYCLES"
     c = sc.cycles
     prefs = bpy.context.preferences.addons["cycles"].preferences

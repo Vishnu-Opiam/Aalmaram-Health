@@ -1,4 +1,8 @@
 """Clouds, far shore, foreground leaves, small objects and the under-tree plate."""
+import hashlib
+
+import lib
+
 from stories import *
 
 
@@ -9,6 +13,20 @@ def bounce(z=0.0, col="#d8cdb4", size=60):
     g.add([(-s, -s, z), (s, -s, z), (s, s, z), (-s, s, z)], [(0, 1, 2, 3)])
     o = g.build("card", m_plain(col, 0.95, 0.0, var=0.0, bump=0.0))
     o.visible_camera = False
+
+
+def contact(z=0.0, size=60):
+    """Soft contact shadow in the cut-out: a shadow catcher that sees the sky but not the sun."""
+    g = Geo()
+    s = size / 2
+    g.add([(-s, -s, z), (s, -s, z), (s, s, z), (-s, s, z)], [(0, 1, 2, 3)])
+    o = g.build("catcher", m_plain("#d8cdb4", 0.95, 0.0, var=0.0, bump=0.0))
+    o.is_shadow_catcher = True
+    col = bpy.data.collections.new("no_sun")
+    col.objects.link(o)
+    sun = bpy.data.objects["sun"]
+    sun.light_linking.receiver_collection = col
+    col.collection_objects[0].light_linking.link_state = "EXCLUDE"
 
 
 def haze(col, amt):
@@ -23,6 +41,7 @@ def haze(col, amt):
         t.links.new(src, mx.inputs[1])
         t.links.new(e.outputs[0], mx.inputs[2])
         t.links.new(mx.outputs[0], out.inputs["Surface"])
+    lib._cache.clear()  # anything nearer gets fresh shaders
 
 
 def top_objects():
@@ -39,39 +58,49 @@ def dup(obs, loc, rz=0.0, k=1.0):
 
 
 # ---------------------------------------------------------------- clouds
-def cloud(sd, W, H, D, puffs, res, look_w, dens=1.6, wisp=0.55, erode=0.0):
+def cloud(sd, W, H, D, puffs, res, look_w, dens=1.6, wisp=0.55, erode=0.0, veil_k=0.09, N=None):
     import openvdb
 
     seed(sd)
-    vx = W / 210
+    N = N or H  # size the billows are scaled to
+    vx = max(W, 2.2 * H) / 270
     nx, ny, nz = int(W * 1.25 / vx), int(D * 1.4 / vx), int(H * 1.5 / vx)
     ax = [(np.arange(n) - n / 2) * vx for n in (nx, ny)] + [(np.arange(nz)) * vx - H * 0.2]
-    out = np.zeros((nx, ny, nz), np.float32)
-    Yg, Zg = np.meshgrid(ax[1], ax[2], indexing="ij")
-    for i in range(nx):  # slice by slice keeps memory small
-        p = np.stack([np.full(Yg.size, ax[0][i]), Yg.ravel(), Zg.ravel()], -1)
-        warp = np.stack([fbm(p * 0.42 / (H / 6), 2, off=o) for o in (3, 40, 80)], -1) * H * 0.10
-        q = p + warp
-        d = np.full(len(p), -9.0)
-        for cx, cy, cz, r, sq in puffs:
-            e = 1 - np.sqrt(((q[:, 0] - cx) / r) ** 2 + ((q[:, 1] - cy) / r) ** 2 + ((q[:, 2] - cz) / (r * sq)) ** 2)
-            m = np.maximum(d, e * r)
-            d = np.where(np.abs(d - e * r) < 0.5, m + 0.12 * (0.5 - np.abs(d - e * r)), m)
-        near = d > -H * 0.22
-        n = np.zeros(len(p))
-        if near.any():
-            b = 1 - 2 * np.abs(fbm(q[near] * 1.05 / (H / 6), 2, off=9))  # billows
-            n[near] = 0.36 * H * 0.16 * b + H * 0.085 * fbm(p[near] * 2.6 / (H / 6), 4, 0.6, off=5)
-        f = d + n - erode
-        base = smooth(-H * 0.06, H * 0.10, p[:, 2] + 0.35 * n)  # flat, soft foot
-        edge = H * 0.035 + wisp * H * 0.06 * smooth(0.2, 1.0, fbm(p * 0.6 / (H / 6), 2, off=70) + 0.4)
-        out[i] = (smooth(0, 1, f / edge) * base * dens).reshape(ny, nz)
-    g = openvdb.FloatGrid()
-    g.copyFromArray(out)
-    g.name = "density"
-    g.transform = openvdb.createLinearTransform(vx)
-    path = f"D:/f1/renders/aalcare-islands/_cache_cloud{sd}.vdb"
-    openvdb.write(path, grids=[g])
+    # The density takes minutes to compute, so it is kept: same inputs, same file.
+    key = hashlib.md5(repr((sd, W, H, D, puffs, dens, wisp, erode, veil_k, N, vx)).encode()).hexdigest()[:8]
+    path = f"D:/f1/renders/aalcare-islands/_cache_cloud{sd}_{key}.vdb"
+    if not os.path.exists(path):
+        out = np.zeros((nx, ny, nz), np.float32)
+        Yg, Zg = np.meshgrid(ax[1], ax[2], indexing="ij")
+        for i in range(nx):  # slice by slice keeps memory small
+            p = np.stack([np.full(Yg.size, ax[0][i]), Yg.ravel(), Zg.ravel()], -1)
+            warp = np.stack([fbm(p * 0.42 / (N / 6), 2, off=o) for o in (3, 40, 80)], -1) * N * 0.10
+            q = p + warp
+            d = np.full(len(p), -9.0)
+            for cx, cy, cz, r, sq in puffs:
+                e = 1 - np.sqrt(((q[:, 0] - cx) / r) ** 2 + ((q[:, 1] - cy) / r) ** 2 + ((q[:, 2] - cz) / (r * sq)) ** 2)
+                m = np.maximum(d, e * r)
+                d = np.where(np.abs(d - e * r) < 0.5, m + 0.12 * (0.5 - np.abs(d - e * r)), m)
+            near = d > -N * 0.34
+            n, w = np.zeros(len(p)), np.full(len(p), -9.0)
+            if near.any():
+                k = 6 / N
+                qn, pn = q[near], p[near]
+                bil = lambda x, o: 1 - 2.6 * np.abs(perlin(x + o))  # rounded heads, sharp creases
+                n[near] = N * (0.085 * bil(qn * 0.75 * k, 9) + 0.045 * bil(qn * 1.7 * k, 31) + 0.02 * bil(qn * 3.6 * k, 57) + 0.034 * fbm(pn * 5.5 * k, 3, 0.6, off=5))
+                # Torn, thin vapour round the body, drawn out along the wind.
+                w[near] = d[near] + N * (0.0 + 0.62 * fbm(pn * (0.42, 0.9, 1.1) * k, 5, 0.62, off=90))
+            f = d + n - erode
+            base = smooth(-N * 0.05, N * 0.13, p[:, 2] + 0.5 * n)  # flat, soft foot
+            edge = N * (0.03 + wisp * 0.10 * smooth(-0.1, 0.45, fbm(p * 0.5 * 6 / N, 2, off=70)))
+            body = smooth(0, 1, f / edge) * dens
+            veil = smooth(0, N * 0.22, w) * dens * veil_k * smooth(-N * 0.16, N * 0.1, p[:, 2])
+            out[i] = np.maximum(body * base, veil).reshape(ny, nz)
+        g = openvdb.FloatGrid()
+        g.copyFromArray(out)
+        g.name = "density"
+        g.transform = openvdb.createLinearTransform(vx)
+        openvdb.write(path, grids=[g])
     v = bpy.data.volumes.new("cloud")
     v.filepath = path
     o = bpy.data.objects.new("cloud", v)
@@ -82,14 +111,18 @@ def cloud(sd, W, H, D, puffs, res, look_w, dens=1.6, wisp=0.55, erode=0.0):
     nd.inputs["Color"].default_value = (0.985, 0.985, 0.985, 1)
     s.t.links.new(nd.outputs[0], s.out.inputs["Volume"])
     v.materials.append(s.m)
-    rig(width=look_w, look=(0, 0, H * 0.42), elev=4, res=res, sun=8.5, fill=1.35, sun_el=40, sun_az=(-0.8, -0.6), exposure=0.35)
+    rig(width=look_w, look=(0, 0, H * 0.42), elev=4, res=res, sun=15.0, fill=0.8, sun_el=42, sun_az=(-0.92, -0.30), exposure=0.0)
+    bpy.context.scene.view_settings.view_transform = "AgX"
+    bpy.context.scene.view_settings.look = "AgX - High Contrast"
+    bpy.context.scene.view_settings.exposure = 0.45
+    next(o for o in bpy.data.lights).color = (1.0, 0.95, 0.88)
     c = bpy.context.scene.cycles
     c.volume_bounces, c.max_bounces = 14, 16
     c.volume_step_rate = 1.0
     c.adaptive_threshold = 0.02
     w = bpy.context.scene.world.node_tree
     rp = next(n for n in w.nodes if n.type == "VALTORGB").color_ramp
-    for e, h in zip(rp.elements, ("#d9e4e4", "#d6e4ea", "#c3dbe6")):
+    for e, h in zip(rp.elements, ("#cfe0e8", "#c6dcea", "#a9cde2")):
         e.color = hexc(h)
 
 
@@ -107,22 +140,27 @@ def puff_row(W, H, n, r0, flat=0.8, peak=0.0, pw=0.35, depth=0.35):
 
 def cloud_1():
     seed(101)
-    cloud(101, 26, 8, 9, puff_row(25, 7.2, 46, 2.6, 0.8, 0.08, 0.26), (2000, 1000), 29, 1.7)
+    cloud(101, 26, 8, 9, puff_row(25, 7.6, 26, 2.3, 0.85, 0.12, 0.15) + puff_row(23, 5.6, 22, 2.0, 0.85, -0.2, 0.13) + puff_row(26, 2.6, 26, 1.5, 0.7, 0.0, 0.6), (2000, 1000), 31, 4.5)
 
 
 def cloud_2():
-    seed(202)
-    cloud(202, 15, 10.5, 8, puff_row(14, 9.8, 42, 2.7, 0.92, -0.06, 0.24), (1700, 1360), 17.5, 1.7)
+    seed(207)
+    P = puff_row(13, 9.6, 30, 1.9, 0.9, 0.04, 0.17) + puff_row(14, 6.4, 20, 1.7, 0.88, -0.22, 0.14) + puff_row(15, 4.6, 14, 1.5, 0.85, 0.3, 0.12) + puff_row(17, 2.4, 18, 1.25, 0.7, 0.0, 0.6)
+    cloud(207, 18, 9.8, 7, P, (1700, 1250), 21, 4.5, 0.7, N=6.4)
 
 
 def cloud_3():
+    """A long drift: a low heaped head to the left, torn pieces thinning out behind it."""
     seed(303)
     P = []
-    for i in range(30):
-        x = u(-0.5, 0.5)
-        r = 1.25 * (1 - (2 * abs(x)) ** 1.8) * u(0.45, 1.0) + 0.35
-        P.append((x * 27, u(-1, 1), 1.6 + 0.8 * math.sin(x * 5) + u(-0.4, 0.4), r, 0.5))
-    cloud(303, 30, 5, 6, P, (2000, 620), 32, 0.55, 1.6, 0.12)
+    # (centre x, foot z, half length, height) of each piece
+    for cx, z, L, h in ((-6.5, 0.9, 5.6, 2.9), (1.6, 1.2, 3.2, 1.7), (7.0, 1.7, 2.4, 1.05), (11.3, 1.95, 1.5, 0.6), (-13.3, 1.2, 1.3, 0.55)):
+        for _ in range(int(9 + 5 * L)):
+            t = u(-1, 1)
+            top = h * (1 - abs(t) ** 1.8) * u(0.45, 1.0)
+            r = max(0.32, 0.55 * top)
+            P.append((cx + t * L, u(-0.7, 0.7), z + 0.55 * top + 0.12 * math.sin(cx + 2 * t), r * u(0.9, 1.25), 0.72))
+    cloud(303, 31, 5, 5, P, (2000, 560), 35, 2.6, 1.3, 0.05, 0.4, N=3.3)
 
 
 # ---------------------------------------------------------------- far shore
@@ -164,13 +202,16 @@ def bush_kit(k=3, sd=90, leafm=None):
 def shoreline(x0, x1, y, n, n_b, seed_=5, land=1.0):
     kits, bs = palms_kit(), bush_kit()
     seed(seed_)
+    # Palms stand in groves with open sky between; a second, smaller row sits further back.
+    grove = lambda x: fbm([(x * 0.05, 3, seed_)], 3)[0]
     for i in range(n):
-        x = x0 + (x1 - x0) * (i + u(0, 1)) / n
-        if fbm([(x * 0.045, 3, seed_)], 2)[0] > -0.42:
-            dup(kits[int(u(0, 5))], (x, y + u(0, 14), 0.4), u(0, TAU), u(0.7, 1.1))
+        x = x0 + (x1 - x0) * (i + u(-0.6, 1.6)) / n
+        if grove(x) > -0.16 or u() < 0.12:
+            dup(kits[int(u(0, 5))], (x, y + u(1, 16), 0.3), u(0, TAU), u(0.62, 1.2) * (1 + 0.35 * max(0, grove(x))))
     for i in range(n_b):
-        x = x0 + (x1 - x0) * (i + u(0, 1)) / n_b
-        dup(bs[int(u(0, 3))], (x, y + u(1, 9), 0.1), u(-0.4, 0.4), u(0.7, 1.45))
+        x = x0 + (x1 - x0) * (i + u(-0.8, 1.8)) / n_b
+        k = u(0.35, 0.95) + (u(0.5, 1.15) if u() < 0.22 else 0)
+        dup(bs[int(u(0, 3))], (x, y + u(1, 10), -0.1), u(-0.5, 0.5), k)
     g = Geo()
     X = np.linspace(x0 - 5, x1 + 5, 500)
     pr = [(0.0, -0.2), (0.0, 0.0), (0.5, 0.35), (2.0, 0.6), (24.0, 0.9)]
@@ -194,8 +235,8 @@ def far_shore():
     seed(3)
     little_house(-46, 1.5)
     little_house(38, 2.0, 7.5, 5)
-    haze("#a9c9c6", 0.46)
-    rig(width=196, look=(0, 0, 7.0), elev=1.6, res=(3400, 420), sun=5.5, fill=0.9)
+    haze("#a4c6c8", 0.26)
+    rig(width=196, look=(0, 0, 8.0), elev=1.6, res=(3400, 440))
 
 
 # ---------------------------------------------------------------- foreground leaves
@@ -243,15 +284,15 @@ def near_right():
     spray(Z((-0.5, 0, 0.75), (-0.1, 0, 1.0), (0.3, -0.08, 1.05), (0.62, -0.1, 0.9)), 7, 0.36, lm)
     spray(Z((-0.5, 0.15, 0.2), (0.0, 0.1, 0.5), (0.45, 0, 0.58), (0.95, -0.05, 0.4)), 8, 0.38, lm)
     spray(Z((-0.3, 0.05, -0.35), (0.2, 0, 0.0), (0.7, -0.05, 0.15), (1.2, -0.05, 0.08)), 9, 0.35, lm)
-    fr = frond(2.1, 1.5, m_leaf("#25491d", "#4d7a2b", "#a3b84a", veins=0, trans=0.45, rough=0.3), 54)
+    fr = frond(1.3, 1.25, m_leaf("#25491d", "#4d7a2b", "#a3b84a", veins=0, trans=0.45, rough=0.3), 54)
     m = Matrix((Vector((-0.86, -0.1, 0.5)).normalized(), Vector((0.1, -1, 0)), Vector((0.5, 0.1, 0.86)).normalized())).transposed()
-    instancer("nearfrond", [(2.0, 0.15, 1.75)], [tuple(m.to_euler())], [1.0], [fr])
+    instancer("nearfrond", [(1.92, 0.12, 1.5)], [tuple(m.to_euler())], [1.0], [fr])
     place([fern(13, 0.85)], [(1.5, -0.1, -0.15), (1.0, 0.1, -0.3)], (1.0, 1.2), "nf")
     near_rig()
 
 
 def leaf_1():
-    """One banyan leaf from above with a drop of rain. Built ten times life size."""
+    """One banyan leaf from above Built ten times life size."""
     seed(5)
     v, f, uv = leaf(2.4, 1.35, 90, 26, 0.10, 0.28, 0.010, 0.5, 0.05)
     x, y = uv[:, 0], uv[:, 1]
@@ -261,22 +302,14 @@ def leaf_1():
     v[:, 2] += 0.022 * np.sqrt(d) * (1 - np.abs(y) ** 4) - 0.035 * np.exp(-((y / 0.045) ** 2))
     v[:, 2] += 0.05 * fbm(v * 0.9, 3, off=4)
     g = Geo()
-    g.add(v, f, uv, 0.5 + 0.1 * fbm(v * 1.2, 2))
-    st = resample([(-0.62, 0.05, 0.12), (-0.3, 0.02, 0.03), (0.02, 0, -0.01), (0.6, 0, -0.015)], 24)
-    tube(g, st, np.linspace(0.05, 0.022, 24), 12, 0.9, 1)
+    g.add(v, f, uv, 0.34 + 0.16 * fbm(v * 1.2, 2))
+    st = resample([(-0.62, 0.05, 0.12), (-0.3, 0.02, 0.03), (0.0, 0, 0.0), (0.22, 0, -0.03)], 24)
+    tube(g, st, np.linspace(0.045, 0.012, 24), 12, 0.9, 1)
     b = np.interp(np.linspace(0, 1, 40), x[uv[:, 1] == 0], v[uv[:, 1] == 0][:, 2])
     tube(g, np.stack([np.interp(np.linspace(0, 1, 40), x[uv[:, 1] == 0], v[uv[:, 1] == 0][:, 0]), 0 * b, b - 0.004], -1), np.linspace(0.024, 0.003, 40), 10, 0.9, 1)
-    g.build("leaf", [m_leaf("#1c4020", "#3f7230", "#8fae48", veins=0.62, trans=0.25, rough=0.24, scale=0.9), m_plain("#b9bf6d", 0.45, 0.4, var=0.2)])
-    s = Sh("drop")
-    dm = s.end(s.n("MixShader", None, i0=s.n("LightPath").outputs["Is Shadow Ray"], i1=s.bsdf((1, 1, 1, 1), 0.0, None, 0.5, Transmission_Weight=1.0, IOR=1.33), i2=s.n("BsdfTransparent").outputs[0]).outputs[0])
-    for lx, ly, r in ((1.55, 0.27, 0.10), (1.27, 0.36, 0.045), (0.85, -0.33, 0.062), (1.85, -0.12, 0.035)):
-        i = int(np.argmin((v[:, 0] - lx) ** 2 + (v[:, 1] - ly) ** 2))
-        g = Geo()
-        t = np.linspace(0, math.pi / 2, 16)
-        lathe(g, np.stack([np.cos(t) * r, np.sin(t) * r * 0.62], -1), v[i] + (0, 0, 0.004), 32, squash=0.92)
-        g.build("drop", dm)
+    g.build("leaf", [m_leaf("#143417", "#2f6426", "#78a03a", veins=0.45, trans=0.10, rough=0.30, scale=0.9), m_plain("#b9bf6d", 0.45, 0.4, var=0.2)])
     bounce(-0.5)
-    rig(width=3.35, look=(0.92, 0, -0.05), elev=66, azim=0, res=(1100, 800), sun=5.2, fill=0.9, sun_el=46)
+    rig(width=3.35, look=(0.92, 0, -0.05), elev=66, azim=0, res=(1100, 800), sun=6.0, fill=0.6, sun_el=36)
 
 
 # ---------------------------------------------------------------- objects
@@ -284,7 +317,8 @@ def obj_boat():
     seed(12)
     houseboat((0, 0, 0), 0.0, 14.0, 3.5)
     bounce(-0.55)
-    rig(width=15.6, look=(0.0, 0, 1.05), elev=9, azim=-24, res=(1500, 900))
+    rig(width=16.6, look=(0.0, 0, 1.0), elev=9, azim=-24, res=(1500, 900))
+    contact(-0.21)
 
 
 @once
@@ -295,10 +329,10 @@ def m_leather(a="#6e3f1f", b="#b57a45"):
     c = s.ramp(s.math("ADD", s.math("MULTIPLY", n, 0.65), s.math("MULTIPLY", m, 0.35)), [(0.32, hexc(a)), (0.6, hexc(b)), (0.8, hexc("#cfa06b"))])
     pt = s.n("NewGeometry").outputs["Pointiness"]
     c = s.mix(s.rng(pt, 0.505, 0.56, 0, 0.55), c, hexc("#dcb381"))
-    v = s.n("TexVoronoi", None, Vector=p, Scale=42.0).outputs["Distance"]
+    v = s.n("TexVoronoi", None, Vector=p, Scale=90.0).outputs["Distance"]
     scr = s.noise(s.n("Mapping", None, Vector=p, Scale=(2, 2, 26), Rotation=(0.3, 0.2, 0)).outputs[0], 2.0, 4)
     h = s.math("ADD", s.math("MULTIPLY", v, 0.6), s.math("MULTIPLY", scr, 0.7))
-    return s.end(s.bsdf(c, s.math("ADD", 0.38, s.math("MULTIPLY", m, 0.25)), s.bump(h, 0.22, 0.02), 0.45))
+    return s.end(s.bsdf(c, s.math("ADD", 0.38, s.math("MULTIPLY", m, 0.25)), s.bump(h, 0.12, 0.012), 0.45))
 
 
 def obj_suitcase():
@@ -393,7 +427,8 @@ def obj_suitcase():
     tube(g, np.stack([t[0] + np.cos(k) * 0.03, 0 * k + t[1] - 0.0, t[2] + np.sin(k) * 0.03], -1), 0.010, 8, cap=False)
     g.build("cord", m_plain("#1f5a41", 0.8, 0.3, var=0.2, scale=30, bump=0.5))
     bounce(0.03)
-    rig(width=3.5, look=(0, 0, 1.02), elev=13, azim=-24, res=(1100, 1000), sun=5.4, fill=0.85)
+    rig(width=3.5, look=(0, 0, 1.02), elev=13, azim=-24, res=(1100, 1000), fill=0.8)
+    contact(0.045)
 
 
 @once
@@ -516,7 +551,8 @@ def obj_breakfast():
     c = s.mix(s.rng(vo, 0.0, 0.25, 0.3, 0), c, hexc("#8a5a30"))
     g.build("foam", s.end(s.bsdf(c, 0.4, s.bump(vo, -0.4, 0.02), 0.4)))
     bounce(-0.01, "#e6dcc4")
-    rig(width=4.7, look=(0.42, 0, 0.2), elev=37, res=(1200, 900), sun=5.0, fill=0.95, sun_el=42)
+    rig(width=5.1, look=(0.42, 0, 0.2), elev=37, res=(1200, 900), fill=0.8, sun_el=38)
+    contact(0.0)
 
 
 def obj_car():
@@ -553,17 +589,17 @@ def obj_car():
     for o in set(bpy.data.objects) - n0:
         o.matrix_world = M
     bounce(-2.6)
-    rig(width=4.2, look=(0.0, 0, -0.55), elev=6, azim=-22, res=(1200, 1050), sun=5.0, fill=0.95)
+    rig(width=4.2, look=(0.0, 0, -0.55), elev=6, azim=-22, res=(1200, 1050), fill=0.8)
 
 
 # ---------------------------------------------------------------- water strip
 def water_1():
     n = 700
-    X, Y = np.meshgrid(np.linspace(-45, 45, n), np.linspace(-22, 60, n), indexing="ij")
+    X, Y = np.meshgrid(np.linspace(-26, 26, n), np.linspace(-24, 40, n), indexing="ij")
     g = Geo()
     g.add(np.stack([X, Y, 0 * X], -1).reshape(-1, 3), grid_faces(n, n))
-    g.build("lake", m_lake())
-    rig(width=44, look=(0, 0, 0), elev=11, res=(2700, 900), transparent=False)
+    g.build("lake", m_lake(y0=-20, y1=20))
+    rig(width=24, look=(0, 0, 0), elev=11, res=(2700, 900), transparent=False)
 
 
 @once
@@ -640,19 +676,12 @@ def tea_table(x, y, z):
         tube(g, resample([np.array((x, y, z + 0.17)), np.array((x, y, z + 0.15)) + d * 0.1, np.array((x, y, z + 0.05)) + d * 0.2, np.array((x, y, z + 0.02)) + d * 0.27], 14), np.linspace(0.03, 0.02, 14), 10)
     g.build("table", m_wood("#3b2012", "#80502c", 0.0, 0.3, 1.2))
     t = z + 0.546
-    g = Geo()  # brass teapot
-    px, py = x + 0.03, y + 0.1
-    lathe(g, resample([(0, 0, 0), (0.05, 0, 0), (0.055, 0.01, 0), (0.088, 0.055, 0), (0.09, 0.09, 0), (0.06, 0.14, 0), (0.04, 0.155, 0), (0.042, 0.163, 0), (0.02, 0.18, 0), (0.008, 0.188, 0), (0.014, 0.203, 0), (0, 0.213, 0)], 60)[:, :2], (px, py, t), 48)
-    tube(g, resample([(px - 0.08, py, t + 0.06), (px - 0.125, py, t + 0.085), (px - 0.145, py, t + 0.13), (px - 0.165, py, t + 0.15)], 16), np.linspace(0.02, 0.008, 16), 12)
-    a = np.linspace(-1.25, 1.25, 20)
-    tube(g, np.stack([px + 0.075 + np.cos(a) * 0.055, 0 * a + py, t + 0.088 + np.sin(a) * 0.05], -1), 0.007, 8)
-    g.build("teapot", m_plain("#b98a3c", 0.22, 0.5, 1.0, var=0.25, scale=20, dirt="#6b4a1e"))
-    for gx, gy in ((-0.13, -0.09), (0.12, -0.13)):
+    for gx, gy in ((-0.10, 0.02), (0.10, -0.06)):
         g = Geo()
-        lathe(g, [(0, 0), (0.026, 0), (0.028, 0.004), (0.035, 0.105), (0.0325, 0.105), (0.026, 0.008), (0, 0.008)], (x + gx, y + gy, t), 32)
-        g.build("glass", m_glass())
+        lathe(g, resample([(0, 0, 0), (0.028, 0, 0), (0.030, 0.004, 0), (0.037, 0.098, 0), (0.044, 0.104, 0), (0.044, 0.107, 0), (0.036, 0.100, 0), (0.029, 0.01, 0), (0, 0.008, 0)], 50)[:, :2] * 1.2, (x + gx, y + gy, t), 40)
+        g.build("tumbler", m_plain("#cfccc5", 0.18, 0.5, 1.0, var=0.1, scale=30, bump=0.02))
         g = Geo()
-        lathe(g, [(0, 0.0085), (0.0255, 0.0085), (0.0312, 0.083), (0.0, 0.083)], (x + gx, y + gy, t), 32)
+        lathe(g, [(0.0426, 0.108), (0.0, 0.108)], (x + gx, y + gy, t), 32)
         g.build("tea", m_plain("#b06a35", 0.12, 0.5, var=0.05, scale=30, bump=0.0))
 
 
@@ -670,7 +699,7 @@ def under_tree():
     X, Y = np.meshgrid(np.linspace(-9, 9, n), np.linspace(0.8, 10.4, m), indexing="ij")
     sh = 8.3 + 0.5 * fbm(np.stack([X * 0.35, 0 * X, 0 * X], -1).reshape(-1, 3), 3).reshape(X.shape) - 0.35 * np.maximum(0, -X - 0.5) ** 1.15
     Z = 0.05 * fbm(np.stack([X, Y, 0 * X], -1).reshape(-1, 3) * 0.8, 4).reshape(X.shape) - 1.3 * smooth(-0.35, 0.6, Y - sh)
-    bare = np.clip(1 - np.hypot((X - 2.45) / 2.2, (Y - 5.4) / 1.6) * 0.8 + 0.25 * fbm(np.stack([X, Y, 0 * X], -1).reshape(-1, 3), 3).reshape(X.shape), 0, 1)
+    bare = np.clip(1 - np.hypot((X - 1.9) / 2.2, (Y - 5.4) / 1.6) * 0.8 + 0.25 * fbm(np.stack([X, Y, 0 * X], -1).reshape(-1, 3), 3).reshape(X.shape), 0, 1)
     g = Geo()
     g.add(np.stack([X, Y, Z], -1).reshape(-1, 3), grid_faces(n, m), None, bare.ravel())
     g.build("bank", m_ground("earth"))
@@ -685,9 +714,9 @@ def under_tree():
     g = Geo()
     g.add([(-400, 6, -0.95), (400, 6, -0.95), (400, 900, -0.95), (-400, 900, -0.95)], [(0, 1, 2, 3)])
     g.build("lake", m_lake("#8dc0b8", "#cfe4df", 12, 120, 0.22, 0.55))
-    cane_chair(1.72, 5.35, 0.0, -0.62)
-    cane_chair(3.12, 5.5, 0.0, 0.72)
-    tea_table(2.42, 5.12, 0.0)
+    cane_chair(1.12, 5.45, 0.0, -0.62)
+    cane_chair(2.55, 5.6, 0.0, 0.72)
+    tea_table(1.84, 5.2, 0.0)
     # The canopy over us: dark leaves along the top, roots hanging, light coming through.
     lm = m_leaf("#1c3a1c", "#3a6529", "#9bb446", veins=0.4, trans=0.5, rough=0.3, scale=2.0)
     tw = [rosette(int(u(9, 12)), 0.23, 0.125, lm, 0.15, detail=(8, 3)) for _ in range(6)]
@@ -728,8 +757,8 @@ def under_tree():
     instancer("crown", P, [aim((u(-1, 1), u(-1, 1), 1)) for _ in P], u(1.1, 1.7, len(P)), [rosette(10, 0.25, 0.135, lm) for _ in range(2)])
     q = np.stack([u(0.6, 4.4, 60), u(4.2, 7.0, 60), np.full(60, 0.03)], -1)
     fallen(q, L=0.13)
-    rig(width=6.6, look=(0, 5.5, 1.72), elev=-0.5, lens=30, res=(2400, 1350), sun=6.5, fill=1.0, sun_el=38, sun_az=(-0.78, 0.45), transparent=False)
+    rig(width=6.6, look=(0, 5.5, 1.60), elev=-0.5, lens=30, res=(2400, 1350), sun=8.0, fill=1.25, sun_el=38, sun_az=(-0.78, 0.45), transparent=False)
     w = bpy.context.scene.world.node_tree
     rp = next(n for n in w.nodes if n.type == "VALTORGB").color_ramp
-    for e, h in zip(rp.elements, ("#f3f3e6", "#d3e6e6", "#8fbccd")):
+    for e, h in zip(rp.elements, ("#ffe9c4", "#bfe2ea", "#6bb0cf")):
         e.color = hexc(h)

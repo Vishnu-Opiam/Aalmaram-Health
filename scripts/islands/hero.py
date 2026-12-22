@@ -14,7 +14,7 @@ def masonry_ring(ri, ro, z0, z1, courses=2, cope=0.13):
             w = min(u(0.55, 0.9) / rm, end - a)
             if end - a - w < 0.25 / rm:
                 w = end - a
-            v, f = rblock((w * ro - u(0.02, 0.05), dp, hc - u(0.015, 0.04)), 0.05, 13, 0.05, 5)
+            v, f = rblock((w * ro - u(0.02, 0.05), dp, hc - u(0.015, 0.04)), 0.06, 17, 0.085, 4.5)
             v = v.copy()
             m = a + w / 2
             r_ = rm + u(-0.035, 0.035) - v[:, 1]  # bend the block round the curve
@@ -35,7 +35,7 @@ def masonry_ring(ri, ro, z0, z1, courses=2, cope=0.13):
         a += w
     # Mortar core so no light leaks between blocks.
     lathe(g, [(ro - 0.05, z0 - 0.4), (ro - 0.05, z1 - cope * 0.6), (ri + 0.05, z1 - cope * 0.6)], sides=96, val=0.1, mat=2)
-    return g.build("seat", [m_stone("laterite", False, 0.55), m_stone("granite", False, 0.42), m_plain("#4a3626", 0.95)])
+    return g.build("seat", [m_stone("laterite", False, 0.8), m_stone("granite", False, 0.5), m_plain("#4a3626", 0.95)])
 
 
 def soil_disc(r, z, bump=0.1, val=0.62, kind="earth"):
@@ -102,7 +102,7 @@ def steps(a, ro, z0, z1, w=1.25, n=2):
             v, f = rblock((0.34, w / 2 - 0.02, h), 0.045, 13, 0.03, 4)
             v = v + (r, j * w / 4 + u(-0.02, 0.02), z0 + h / 2 + u(-0.01, 0.01))
             g.add(xf(v, rz=a), f, None, u(), None, 0)
-    g.build("steps", [m_stone("granite", False, 0.35)])
+    g.build("steps", [m_stone("laterite", False, 0.6)])
 
 
 def shrubs(items, leaf_mat=None, L=0.13, flowers=None, nflow=9, dens=95, name="shrub"):
@@ -236,7 +236,7 @@ def hero_island(quality=1.0):
     SA = -0.95
     steps(SA, 3.9, GZ - 0.05, top)
     seatp = lambda a, r=3.5: (math.cos(a) * r, math.sin(a) * r, top + 0.005)
-    lantern(seatp(-1.45), 1.15)
+    lantern(seatp(-1.75), 1.6)
     x, y, _ = seatp(-0.45, 4.5)
     pot((x, y, GZ - 0.02), 1.35)
     pot((x + 0.42, y - 0.34, GZ - 0.02), 0.85, "#8a4a32")
@@ -268,5 +268,5 @@ def hero_island(quality=1.0):
     a, r = u(0, TAU, 46), u(3.15, 3.85, 46)
     f2 = np.stack([np.cos(a) * r, np.sin(a) * r, 0 * a + top + 0.012], -1)
     fallen(np.concatenate([f1, f2]))
-    isl.water(near=6.5, far=0.7, side=3.6, extra=[(at(4.4, 0, 0)[0], at(4.4, 0, 0)[1], 0.9), (cx, cy, 2.0), (bow[0], bow[1], 0.5)])
-    rig(width=32, look=(0.4, 0, 5.6), res=(2700, 1800))
+    isl.water(near=6.5, far=0.45, side=2.6, extra=[(at(4.4, 0, 0)[0], at(4.4, 0, 0)[1], 0.9), (cx, cy, 2.0), (bow[0], bow[1], 0.5)])
+    rig(width=33, look=(0.9, 0, 5.6), res=(2700, 1800))

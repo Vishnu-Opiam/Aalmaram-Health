@@ -70,7 +70,6 @@ export function Hero({ cue }: { cue: React.ReactNode }) {
         <div className="hp-water"><Art id="water-1" sizes="100vw" /></div>
         <div className="hp-shore hp-sink" style={css({ "--by": "3vh" })}><Art id="far-shore" sizes="110vw" /></div>
         <div className="hp-far-isle hp-far-isle-a hp-sink" style={css({ "--by": "1vh" })}><Art id="isle-heritage" sizes="16vw" /></div>
-        <div className="hp-far-isle hp-far-isle-b hp-sink" style={css({ "--by": "0vh" })}><Art id="isle-nature" sizes="14vw" /></div>
       </div>
       <div className="hp-wrap hp-hero-grid">
         <div className="hp-hero-text">
@@ -393,7 +392,6 @@ export function Stories() {
     <section className="hp-section hp-stories" id="stories" aria-labelledby="stories-title">
       <div className="hp-scene" aria-hidden="true">
         <div className="hp-drift hp-story-cloud-a" style={css({ "--drift": "8vw", "--drift-time": "85s" })}><Art id="cloud-2" sizes="36vw" /></div>
-        <div className="hp-drift hp-story-cloud-b" style={css({ "--drift": "-7vw", "--drift-time": "100s" })}><Art id="cloud-1" sizes="44vw" /></div>
       </div>
       <div className="hp-wrap">
         <div className="hp-stories-head">

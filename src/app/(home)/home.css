@@ -439,14 +439,13 @@ body:has(.hp) {
   margin-top: 0.75rem;
   font-size: 1rem;
 }
-.hp-cloud-a { top: 6%; left: 34%; width: clamp(20rem, 44vw, 52rem); }
+.hp-cloud-a { top: 7%; left: 43%; width: clamp(20rem, 44vw, 52rem); }
 .hp-cloud-b { top: 24%; right: -6%; width: clamp(14rem, 27vw, 34rem); }
 .hp-cloud-c { top: 40%; left: -10%; width: clamp(18rem, 36vw, 44rem); opacity: 0.85; }
 .hp-scene .hp-art { width: 100%; }
-.hp-shore { left: -5%; bottom: 32.4%; width: 110%; opacity: 0.8; }
+.hp-shore { right: -3%; bottom: 32.4%; width: 72%; opacity: 0.8; mask-image: linear-gradient(90deg, transparent 4%, #000 34%); }
 .hp-far-isle { opacity: 0.88; }
 .hp-far-isle-a { left: 39%; bottom: 28%; width: 11vw; }
-.hp-far-isle-b { left: 4%; bottom: 26.5%; width: 13vw; display: none; }
 .hp-isle {
   position: relative;
   width: 118%;
@@ -499,7 +498,6 @@ body:has(.hp) {
   .hp-hero-text { align-self: center; padding: 0 0 7vh; }
   .hp-hero-text h1 { font-size: clamp(3.5rem, 6.1vw, 5.5rem); }
   .hp-isle { width: 118%; margin: 0 -9% 1.5vh -9%; }
-  .hp-far-isle-b { display: block; }
   .hp-tag-health { left: 11%; bottom: 33%; }
   .hp-tag-story { display: block; right: max(1.5rem, calc(50vw - 43rem)); bottom: 36%; rotate: 2deg; }
 }
@@ -515,7 +513,7 @@ body:has(.hp) {
   .hp-isle { order: 1; }
   .hp-hero-text .hp-cue { order: 2; }
   .hp-water { height: 21%; }
-  .hp-shore { bottom: 20.5%; width: 170%; left: -30%; }
+  .hp-shore { right: -30%; bottom: 20.5%; width: 170%; mask-image: none; }
   .hp-far-isle-a { left: 2%; bottom: 17.5%; width: 24vw; }
   .hp-cloud-a { top: 1%; }
   .hp-cloud-b { top: 52%; }
@@ -588,7 +586,7 @@ body:has(.hp) {
 .hp-week-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem 3rem; margin-top: 2.5rem; }
 .hp-week-foot p { max-width: 32rem; }
 @media (min-width: 64rem) {
-  .hp-days-frame { margin-top: clamp(5rem, 9vw, 8.5rem); }
+  .hp-days-frame { margin-top: clamp(9rem, 13vw, 13rem); }
   .hp-bands, .hp-days { display: grid; grid-template-columns: 1.05fr 1.75fr 1.5fr 1.35fr 0.95fr; }
   .hp-days { margin-top: 0; }
   .hp-bands { font-weight: 500; }
@@ -600,7 +598,7 @@ body:has(.hp) {
   .hp-days > li:first-child { border-left: 0; padding-left: 0; }
   .hp-bands span:first-child { padding-left: 1.4rem; }
   .hp-days > li > .hp-day-n { font-size: clamp(5.5rem, 8.6vw, 9rem); margin-bottom: 1.6rem; }
-  .hp-day-art { position: absolute; left: 34%; bottom: calc(100% - 0.5rem); width: 72%; max-width: 13rem; margin: 0; z-index: 2; }
+  .hp-day-art { position: absolute; left: 28%; bottom: calc(100% + 2.7rem); width: 62%; max-width: 10rem; margin: 0; z-index: 2; }
   [data-day="2"] .hp-day-art { left: 58%; width: 44%; }
   [data-day="4–6"] .hp-day-art { left: 22%; width: 88%; max-width: 16rem; }
   [data-day="7"] .hp-day-art { left: 30%; width: 62%; }
@@ -726,17 +724,14 @@ body:has(.hp) {
 @media (min-width: 64rem) { .hp-price-head { grid-template-columns: 7fr 5fr; align-items: center; gap: 4rem; } }
 
 /* ---- Five stories: the archipelago ---- */
-.hp-stories { isolation: isolate; overflow: clip; background: linear-gradient(var(--cream), #cde1e0 14%, #b4d2cf 45%, #9cc3bf 80%, #c3dad2 94%, var(--cream)); }
+.hp-stories { isolation: isolate; overflow: clip; background: linear-gradient(var(--cream), #cde1e0 14%, #bfd9d7 45%, #b2d2cf 80%, #cfe0d9 94%, var(--cream)); }
 .hp-stories .hp-scene { z-index: -1; }
 .hp-story-cloud-a { top: 3%; right: 3%; width: 32vw; }
-.hp-story-cloud-b { top: 34%; left: -12%; width: 40vw; opacity: 0.7; }
 .hp-stories-head { max-width: 40rem; }
 .hp-stories-head .hp-lead { margin-top: 1.25rem; }
 .hp-archipelago { display: grid; gap: 4rem; margin-top: 3rem; }
 .hp-story-art { position: relative; }
 .hp-story-art .hp-art { width: 100%; }
-/* Each island sits in its own ring of still water. */
-.hp-story-art::after { content: ""; position: absolute; z-index: -1; inset: auto -6% -7%; height: 26%; border-radius: 50%; background: radial-gradient(closest-side, rgb(24 74 68 / 0.55), rgb(24 74 68 / 0.22) 62%, transparent); }
 .hp-archipelago h3 { margin-top: 2.1rem; font-size: clamp(2.2rem, 1.6rem + 2vw, 3.5rem); font-weight: 400; line-height: 1; }
 .hp-archipelago p { margin-top: 0.6rem; max-width: 27rem; }
 @media (min-width: 48rem) {
@@ -771,13 +766,13 @@ body:has(.hp) {
 
 /* ---- Getting here, questions ---- */
 /* Down through the clouds: sky at the top, the far shore along the bottom. */
-.hp-travel { isolation: isolate; overflow: clip; padding-bottom: clamp(13rem, 24vw, 24rem); background: linear-gradient(var(--cloth), #dfe9e2 18%, #bcd8dc 62%, #cfe3e0 84%, #9cc3bf 84.2%, #b9d6d2); }
+.hp-travel { --water: clamp(7rem, 12vw, 12rem); isolation: isolate; overflow: clip; padding-bottom: calc(var(--water) + 16vw); background: linear-gradient(#a9ccc8, #bfdad8) bottom / 100% var(--water) no-repeat, linear-gradient(var(--cloth), #dfe9e2 18%, #bcd8dc 62%, #d6e6e2); }
 .hp-travel .hp-scene { z-index: -1; }
-.hp-travel-cloud-a { top: -2%; right: -6%; width: 46vw; }
-.hp-travel-cloud-b { bottom: 14%; left: -8%; width: 38vw; opacity: 0.8; }
-.hp-travel-shore { left: -4%; bottom: 15.6%; width: 108%; }
-.hp-travel-boat { right: 12%; bottom: 5%; width: clamp(8rem, 17vw, 18rem); }
-@media (max-width: 63.99rem) { .hp-travel-shore { width: 180%; } .hp-travel-cloud-a { width: 80vw; } .hp-travel-cloud-b { width: 70vw; } }
+.hp-travel-cloud-a { top: 24%; left: -5%; width: 34vw; }
+.hp-travel-cloud-b { bottom: 40%; left: 6%; width: 24vw; opacity: 0.8; }
+.hp-travel-shore { left: -4%; bottom: calc(var(--water) - 2px); width: 108%; }
+.hp-travel-boat { right: 12%; bottom: calc(var(--water) * 0.22); width: clamp(8rem, 17vw, 18rem); }
+@media (max-width: 63.99rem) { .hp-travel { padding-bottom: calc(var(--water) + 24vw); } .hp-travel-shore { width: 180%; } .hp-travel-cloud-a { top: 1.5%; right: -12%; left: auto; width: 62vw; } .hp-travel-cloud-b { display: none; } }
 .hp-travel-grid, .hp-faq-grid { display: grid; gap: 2.5rem; }
 .hp-travel dl { display: grid; gap: 2.25rem 3rem; }
 .hp-travel dt { font-size: 1.25rem; font-weight: 500; }
@@ -795,7 +790,7 @@ body:has(.hp) {
 .hp-faq details p { max-width: 44rem; padding-bottom: 1.6rem; }
 
 /* ---- The call ---- */
-.hp-call { position: relative; isolation: isolate; overflow: clip; background: #bdd6d1; padding-block: clamp(16rem, 60vw, 26rem) 0; }
+.hp-call { position: relative; isolation: isolate; overflow: clip; background: #bdd6d1; padding-block: clamp(18.5rem, 73vw, 32.5rem) 0; }
 .hp-call-plate { position: absolute; inset: 0 0 auto; z-index: -1; height: clamp(20rem, 75vw, 34rem); }
 .hp-call-plate .hp-art { width: 100%; height: 100%; object-fit: cover; object-position: 78% 50%; }
 .hp-call > .hp-wrap { padding-inline: 0; }
@@ -803,10 +798,10 @@ body:has(.hp) {
 .hp-call-card h2 { font-size: clamp(2.2rem, 1.6rem + 1.9vw, 3.4rem); }
 .hp-call-card > p { margin-top: 1rem; }
 @media (min-width: 64rem) {
-  .hp-call { padding-block: 7rem; }
-  .hp-call-plate { height: 100%; }
+  .hp-call { padding-block: 0; }
+  .hp-call-plate { position: sticky; top: 0; height: 100svh; margin-bottom: -100svh; }
   .hp-call-plate .hp-art { object-position: 100% 60%; }
-  .hp-call > .hp-wrap { padding-inline: var(--pad); }
+  .hp-call > .hp-wrap { padding: 7rem var(--pad); }
   .hp-call-card { width: min(38rem, 48vw); padding: 3.25rem; border-radius: 1.5rem; box-shadow: 0 2.5rem 5rem rgb(14 39 31 / 0.25); }
 }
 .hp-form { display: grid; gap: 1.25rem; margin-top: 1.75rem; }

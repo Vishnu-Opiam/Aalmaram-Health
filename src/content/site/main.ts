@@ -28,7 +28,7 @@ export const MAIN = {
   },
 
   /** One sentence with objects set into it. {car} and friends are pictures. */
-  line: "Your driver {car} meets you at the airport. A nurse comes to your hotel before breakfast {breakfast}. A doctor talks you through the results. Then Kerala {boat} is yours, until you head home {suitcase} with it all in writing.",
+  line: "Your driver {car} meets you at the airport. A nurse comes to your hotel before {breakfast} breakfast. A doctor talks you through the results. Then Kerala {boat} is yours, until you head home {suitcase} with it all in writing.",
 
   proof: {
     title: "What you can check, and what we don’t have yet",
