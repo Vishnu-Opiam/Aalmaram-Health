@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { gambarino, generalSans } from "@/app/fonts";
+import { gambarino, generalSansLazy } from "@/app/fonts";
 import { Call, Check, Closer, Copy, Fit, Header, Hero, OneLine, People, Price, Proof, Questions, StickyCall, Stories, TakeHome, Travel, Week } from "@/components/site/home/sections";
 import { BanyanMark } from "@/components/site/cues";
 import { SITE_MENU } from "@/components/site/nav";
@@ -54,7 +54,7 @@ function Contact() {
 export default async function MainLandingPage() {
   const [{ prices }, testimonials] = await Promise.all([loadSitePackage(), loadSiteTestimonials()]);
   return (
-    <div className={`hp ${gambarino.variable} ${generalSans.variable}`}>
+    <div className={`hp ${gambarino.variable} ${generalSansLazy.variable}`}>
       <a href="#main" className="hp-skip">Skip to content</a>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData()).replace(/</g, "\\u003c") }} />
       <Header />
