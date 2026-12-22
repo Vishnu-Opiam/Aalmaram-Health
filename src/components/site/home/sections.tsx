@@ -90,7 +90,6 @@ export function Hero({ cue }: { cue: React.ReactNode }) {
           <div className="hp-isle-float hp-sink" style={css({ "--by": "-5vh" })}>
             <Art id="hero-island" sizes="(min-width: 64rem) 62vw, 120vw" priority alt="A model of a banyan tree on a small island in the Kerala backwaters, with a stone seat around its trunk and a canoe at the jetty" />
           </div>
-          <div className="hp-reflection" aria-hidden="true"><Art id="hero-island" sizes="(min-width: 64rem) 62vw, 120vw" /></div>
           <Tag lines={hero.tags.health} className="hp-tag-health" />
         </div>
       </div>
