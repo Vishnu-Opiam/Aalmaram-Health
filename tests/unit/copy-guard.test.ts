@@ -17,6 +17,7 @@ const BASELINE_FILE = path.join(__dirname, "copy-guard.baseline.json");
 /** Where words reach a visitor, an agency or a traveller. */
 const SCAN = [
   "src/app/(site)",
+  "src/app/(home)",
   "src/app/trip",
   "src/app/agency",
   "src/components/site",

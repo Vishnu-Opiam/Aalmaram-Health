@@ -24,7 +24,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     // The homepage marks <html> before paint (lite mode, data-js); those attributes are expected to differ.
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en-GB" suppressHydrationWarning>
       <body className="min-h-screen bg-sand-50 text-ink-800 antialiased">
         {children}
       </body>

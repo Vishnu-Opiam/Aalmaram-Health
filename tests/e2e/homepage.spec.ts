@@ -1,35 +1,63 @@
 import { expect, test } from "@playwright/test";
 
 /** Visitors land on the public homepage, not the staff sign-in. */
-test("homepage says what we offer and why to trust it, and keeps the price hidden until approved", async ({ page }) => {
+test("homepage says what we offer, who does the medicine and what we still owe, and invents no price", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Kerala");
-  await expect(page.getByText("We are a concierge, not a clinic.")).toBeVisible();
-  await expect(page.locator("[data-cue=trust-strip]").first()).toContainText("NABL");
+  await expect(page.getByText("Aal Care gives no medical advice, diagnosis or treatment.").first()).toBeVisible();
+  await expect(page.getByText("No health check can rule out every condition").first()).toBeVisible();
+  await expect(page.locator("main")).toContainText("certificate MC-8072");
   for (const name of [
-    "What's tested",
-    "Your week",
-    "We arrange. MediVision's doctors decide.",
+    "Three things you can check before you trust us",
+    "Seven days, three of them for your health",
+    "What the health check includes",
+    "We arrange the week. MediVision’s doctors do the medicine.",
     "What you take home",
-    "Is this right for you?",
-    "Kerala's history and culture",
-    "For travel agencies",
+    "What it costs",
+    "Then choose your story",
+    "If a result needs attention",
+    "Is it right for you?",
+    "Getting here",
     "Questions people ask",
   ]) {
     await expect(page.getByRole("heading", { level: 2, name, exact: true })).toBeAttached();
   }
-  await expect(page.locator("[data-cue=three-plus-four]")).toContainText("3 days · Health");
 
-  // The health check price stays off the site until it is approved in the claim registry.
-  await expect(page.getByRole("heading", { name: "What it costs" })).toHaveCount(0);
-  await expect(page.locator("[data-cue=two-numbers]")).toHaveCount(0);
-  await expect(page.locator("body")).not.toContainText("€");
+  // No price until one is confirmed in the admin; the gap is labelled, never filled.
+  await expect(page.locator("#price")).toContainText("To come: Price to be confirmed");
+  await expect(page.locator("#price")).not.toContainText("£");
 
-  await page.getByText("Is the first conversation really free?").click();
-  await expect(page.getByText("about 20 minutes with a person on our team")).toBeVisible();
-  await page.getByRole("link", { name: "Staff sign-in" }).click();
-  await expect(page).toHaveURL(/\/login$/);
+  await page.getByText("When do I get my results?").click();
+  await expect(page.getByText("On day 3, from a doctor, in person.")).toBeVisible();
+  await page.getByRole("link", { name: "Follow one traveller’s week" }).first().click();
+  await expect(page).toHaveURL(/\/experience$/);
+});
+
+test("homepage puts its words and structured data in the first response, with scripts off", async ({ browser, request }) => {
+  const html = await (await request.get("/")).text();
+  const data = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1]);
+  expect(data["@graph"].map((n: { "@type": string }) => n["@type"])).toEqual(["Organization", "WebSite", "WebPage", "Service"]);
+
+  const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
+  await page.goto("/");
+  for (const text of ["A doctor explains every result", "Heritage", "British citizens need a visa for India"]) await expect(page.getByText(text).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ask for my free call" })).toBeVisible();
+});
+
+test("every homepage link goes somewhere real", async ({ page, request }) => {
+  await page.goto("/");
+  const links = await page.locator("a[href]").evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute("href")!))]);
+  for (const href of links.filter((h) => h.startsWith("#"))) await expect(page.locator(href), href).toHaveCount(1);
+  for (const href of links.filter((h) => h.startsWith("/"))) expect((await request.get(href)).status(), href).toBe(200);
+});
+
+test("homepage fits its screen at every width", async ({ page }) => {
+  for (const width of [360, 768, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), String(width)).toBeLessThanOrEqual(width);
+  }
 });
 
 test("each section offers at most one primary action", async ({ page }) => {
@@ -42,23 +70,23 @@ test("each section offers at most one primary action", async ({ page }) => {
   }
 });
 
-test("a visitor asks for a free conversation in one click from the header", async ({ page }) => {
+test("a visitor asks for a free call from the homepage", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("banner").getByRole("link", { name: /free conversation/i }).click();
-  await expect(page).toHaveURL(/\/talk$/);
-  await expect(page.getByRole("link", { name: "privacy notice" })).toHaveAttribute("href", "/privacy");
+  await page.getByRole("banner").getByRole("link", { name: /free/i }).click();
+  await expect(page).toHaveURL(/#call$/);
+  const form = page.locator("#call");
+  await expect(form.getByRole("link", { name: "Privacy notice" })).toHaveAttribute("href", "/privacy");
 
-  await page.getByRole("button", { name: "Ask for my free conversation" }).click();
+  await form.getByRole("button", { name: "Ask for my free call" }).click();
   await expect(page.getByText("Please correct the highlighted fields.")).toBeFocused();
   await expect(page.getByText("Choose where you live.")).toBeVisible();
 
-  await page.getByLabel("Your name").fill("E2E Visitor (demo)");
-  await page.getByLabel("Email").fill(`e2e-${Date.now()}@example.com`);
-  await page.getByLabel("Where you live").selectOption("United Kingdom");
-  await page.getByLabel("Best time to talk").selectOption("Weekday mornings");
-  await page.getByLabel("Wellness & Ayurveda").check();
-  await page.getByLabel(/You may contact me/).check();
-  await page.getByRole("button", { name: "Ask for my free conversation" }).click();
+  await form.getByLabel("Your name").fill("E2E Visitor (demo)");
+  await form.getByLabel("Email").fill(`e2e-${Date.now()}@example.com`);
+  await form.getByLabel("Where you live").selectOption("United Kingdom");
+  await form.getByLabel("Best time to talk").selectOption("Weekday mornings");
+  await form.getByLabel(/You may contact me/).check();
+  await form.getByRole("button", { name: "Ask for my free call" }).click();
 
   await expect(page).toHaveURL(/\/talk\/thanks$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("we will be in touch");
@@ -76,7 +104,7 @@ test("every page is one click from the menu", async ({ page }) => {
     ["About", "/about", "About Aal Care", "Our clinical partner"],
     ["For travel agencies", "/for-travel-agencies", "For travel agencies", "Become a partner"],
   ]) {
-    await page.goto("/");
+    await page.goto("/talk");
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: link, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(h1);
@@ -87,7 +115,7 @@ test("every page is one click from the menu", async ({ page }) => {
 
 test("on a phone, the Menu button opens every page", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/");
+  await page.goto("/talk");
   await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("navigation", { name: "Menu" }).getByRole("link", { name: "For travel agencies" }).click();
   await expect(page).toHaveURL(/\/for-travel-agencies$/);
@@ -96,7 +124,7 @@ test("on a phone, the Menu button opens every page", async ({ page }) => {
 test("a visitor browsing the public site gets no cookies and no analytics (ACX.7)", async ({ page, context }) => {
   const hosts = new Set<string>();
   page.on("request", (r) => hosts.add(new URL(r.url()).host));
-  for (const path of ["/", "/health-check", "/about", "/talk"]) {
+  for (const path of ["/", "/experience", "/health-check", "/about", "/talk"]) {
     await page.goto(path);
     await expect(page.locator("main")).toBeVisible();
   }

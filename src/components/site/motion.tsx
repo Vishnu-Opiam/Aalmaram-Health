@@ -5,14 +5,14 @@ import { usePathname } from "next/navigation";
 
 /**
  * The site's GSAP motion (see motion-scenes.ts), loaded only when a page needs it.
- * The homepage animates with CSS scroll timelines instead, so it never downloads
+ * The animated experience moves with CSS scroll timelines instead, so it never downloads
  * GSAP, ScrollTrigger, SplitText or Lenis (docs/website/landing/05 §1).
  */
 export function SiteMotion() {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (pathname === "/") return;
+    if (pathname === "/experience") return;
     let stop: (() => void) | undefined;
     let cancelled = false;
     import("./motion-scenes").then(({ startSiteMotion }) => {

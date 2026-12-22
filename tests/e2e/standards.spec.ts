@@ -23,7 +23,7 @@ test("vetting turns on the trust line, standards publish, and complaints reach t
   await expect(page).toHaveURL(/\/admin$/);
 
   await test.step("one unchecked provider keeps the trust line off", async () => {
-    await page.goto("/");
+    await page.goto("/health-check");
     await expect(page.locator("[data-cue=trust-strip]").first()).toContainText("NABL");
     await expect(page.locator("[data-cue=trust-strip]").first()).not.toContainText(CHECKED);
   });
@@ -48,7 +48,7 @@ test("vetting turns on the trust line, standards publish, and complaints reach t
 
     await page.goto("/admin/standards");
     await expect(content(page)).toContainText("bookable providers are checked in person");
-    await page.goto("/");
+    await page.goto("/health-check");
     await expect(page.locator("[data-cue=trust-strip]").first()).toContainText(CHECKED);
   });
 

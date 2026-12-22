@@ -69,3 +69,6 @@ export const contactEmail = () => z.string().email().optional().catch(undefined)
 
 /** Public phone number for the site header and footer; hidden until set. Read alone for the same reason. */
 export const contactPhone = () => z.string().trim().min(6).max(40).optional().catch(undefined).parse(process.env.CONTACT_PHONE || undefined);
+
+/** WhatsApp number in international form, digits only (447700900123); the link is hidden until set. */
+export const whatsappNumber = () => z.string().regex(/^\d{8,15}$/).optional().catch(undefined).parse(process.env.CONTACT_WHATSAPP || undefined);
