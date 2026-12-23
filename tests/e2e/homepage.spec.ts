@@ -45,6 +45,23 @@ test("homepage puts its words and structured data in the first response, with sc
   await expect(page.getByRole("button", { name: "Ask for my free call" })).toBeVisible();
 });
 
+test("the hero island is always there: less motion shows the picture at once, a missing film only delays it", async ({ page }) => {
+  const picture = page.locator(".hp-isle .hp-living img");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(picture).toHaveCSS("opacity", "1", { timeout: 1000 });
+  await expect(page.locator("[data-living]")).toHaveCount(0);
+
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.route("**/hero-island-build-*", (route) => route.abort());
+  await page.goto("/");
+  // Either the page's own picture, or the canvas once the water has started drawing it.
+  await expect(async () => {
+    const drawn = await page.locator(".hp-isle .hp-living[data-living]").count();
+    expect(drawn || Number(await picture.evaluate((el) => getComputedStyle(el).opacity))).toBe(1);
+  }).toPass({ timeout: 6000 });
+});
+
 test("every homepage link goes somewhere real", async ({ page, request }) => {
   await page.goto("/");
   const links = await page.locator("a[href]").evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute("href")!))]);

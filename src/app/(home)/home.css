@@ -175,6 +175,12 @@ body:has(.hp) {
   height: auto;
   user-select: none;
 }
+/* The canvas takes over from the picture under it once it has drawn (living.ts). */
+.hp-living { position: relative; height: 100%; }
+.hp-living canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hp-living[data-living] .hp-art { opacity: 0; }
+@keyframes hp-arrive { from { opacity: 0; } }
+[data-arrive] .hp-isle .hp-living:not([data-living]) .hp-art { animation: hp-arrive 0.7s 2.6s both; }
 .hp-art-missing {
   aspect-ratio: 4 / 3;
   border: 2px dashed #b98a3f;

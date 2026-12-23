@@ -943,6 +943,7 @@ def trunk(limbs, fork, R, ground, strands=38):
         if nm in me.attributes:
             me.attributes.remove(me.attributes[nm])
     me.attributes.new("flow", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", q.astype(np.float32).ravel())
+    me.attributes.new("core", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", A[k].astype(np.float32).ravel())  # for build.py
     me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool))
     if not me.materials:
         me.materials.append(m_bark())

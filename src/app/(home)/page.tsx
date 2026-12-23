@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { gambarino, generalSansLazy } from "@/app/fonts";
 import { Call, Check, Closer, Copy, Fit, Header, Hero, Jump, OneLine, People, Price, Proof, Questions, StickyCall, Stories, TakeHome, Travel, Week } from "@/components/site/home/sections";
+import { LivingStart } from "@/components/site/home/living-start";
 import { BanyanMark } from "@/components/site/banyan-mark";
 import { SITE_MENU } from "@/components/site/nav";
 import { MAIN, SOURCES } from "@/content/site/main";
@@ -10,6 +11,7 @@ import { appUrl, contactEmail, contactPhone, siteIndexable, whatsappNumber } fro
 import { loadSiteTestimonials } from "@/lib/services/feedback";
 import { loadSitePackage } from "@/lib/services/site-package";
 import "./home.css";
+import images from "@/components/site/home/images.json";
 
 // Static, refreshed in the background so a confirmed price or an approved review appears by itself.
 export const revalidate = 300;
@@ -23,6 +25,10 @@ export const metadata: Metadata = {
   openGraph: { type: "website", url: "/", siteName: BRAND, locale: "en_GB", title: MAIN.title, description: MAIN.description, images: [OG_IMAGE] },
   twitter: { card: "summary_large_image", title: MAIN.title, description: MAIN.description, images: [OG_IMAGE] },
 };
+
+/** Runs before the first paint: hides the hero's finished island only where its building can be shown.
+ *  home.css brings the picture back after a moment whatever else happens. */
+const ARRIVE = `(function(){var c=navigator.connection||{};if(matchMedia("(prefers-reduced-motion: no-preference)").matches&&!c.saveData&&!/2g|3g/.test(c.effectiveType||""))document.documentElement.dataset.arrive=""})()`;
 
 /** Only what the page itself says. Price, address, people and ratings join when they are real and visible. */
 function structuredData() {
@@ -59,6 +65,8 @@ export default async function MainLandingPage() {
     <div className={`hp ${gambarino.variable} ${generalSansLazy.variable}`}>
       <a href="#main" className="hp-skip">Skip to content</a>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData()).replace(/</g, "\\u003c") }} />
+      {"build" in images["hero-island"] && <script dangerouslySetInnerHTML={{ __html: ARRIVE }} />}
+      <LivingStart />
       <Header />
       <main id="main">
         <Hero cue={<p className="hp-cue"><BanyanMark />{MAIN.hero.cue}</p>} />

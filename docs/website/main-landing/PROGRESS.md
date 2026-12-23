@@ -16,9 +16,9 @@ Branch `feat/main-landing`, folder `.claude/worktrees/main-landing`. Resume from
 `main-landing-dev` in the main checkout's `.claude/launch.json` (port 3040), local database `aalmaram_main_landing`.
 
 ## Decisions
-- The animated experience ("Next year") lives in the `landing-v2` folder with uncommitted edits. That folder is not
-  touched. On this branch its page moves from `/` to `/experience` with its files unchanged; its newest edits
-  arrive when `feat/landing-v2` is committed and merged.
+- The animated experience ("Next year") at `/experience` is the redesign of 22 Dec (desk film, one plan on the iPad, plane
+  window), copied on 23 Dec from uncommitted work in the `landing-v2` folder, which is unchanged. The 19 Dec version and its pictures
+  are gone from this branch. The three.js scene and scripts that baked the desk film stay in `landing-v2`: the page does not load them.
 - Brand on the page is **Aal Care**, as in the experience, the brief and the code. Aalmaram is explained once as
   the banyan behind the name. One constant (`src/lib/brand.ts`) if this changes.
 - The brief of 10 Dec said no founder names yet. The newer request asks for a founders section, so it is in. To confirm.
@@ -61,8 +61,18 @@ health days *after* arrival, so results fall on trip day 4. The page follows the
 **Fixed:** headline showing through the menu, a tag over the MediVision line on tablets, the thank-you page's columns, stray corner
 leaves, the boat on the water, clouds near text on small screens, labels on the GP letter, scan copies and the Refresh list.
 
-**Left for the owner:** `/experience` was not to be changed. It counts the health days differently, says "conversation" and "coordinator"
+**Left for the owner:** the wording of `/experience`. It counts the health days differently, says "conversation" and "coordinator"
 for "call" and "case manager", sets headings in Newsreader, and its headline and closing line nearly repeat this page's.
 
 **How speed was measured:** production build behind a local HTTP/2 and brotli proxy that adds the font preload Linux builds emit.
 Plain `next start` over HTTP/1.1 reads about 1 s slower. The hero image is the main paint on phones: keep its 680 px file near 40 KB.
+
+## Living islands (2026-12-23)
+- **Water:** `living.ts` bends the picture's own reflections with six waves in one shared WebGL canvas, about 30 times a second, repeating
+  every 12 s. No video. It goes still if the device drops frames, and is off for reduced motion or without a graphics chip.
+- **Building:** the five story islands build with the scroll, from the ground coming into view until the island nears the top, and take
+  themselves apart on the way back. Films load only when an island is within a screen of view, and never on Save-Data, 2G or 3G.
+- **The hero** is on screen before anyone scrolls, so it builds itself once on arrival. On a slow connection the finished picture shows.
+- **Weight:** phones take the small films (0.4 to 0.5 MB an island, 0.75 MB for the hero), wider screens the large ones (1 to 1.8 MB).
+- **Checked 2026-12-23:** 420 unit and integration tests, 24 browser tests. Lighthouse mobile performance 97, LCP 2.1 to 2.4 s, CLS 0. Phone-size
+  scrolling past the islands with the processor slowed 6 times: median 60 fps, 3 of 237 frames over 50 ms. Not checked: a real phone, Safari, Firefox.

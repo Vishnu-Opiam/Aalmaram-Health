@@ -33,12 +33,16 @@ Blender 5.1 (Cycles) from procedural geometry and shaders, with one shared sun, 
 downloaded. The light, palette, checks and "never show" rules in this guide still apply; the prompt wording above does
 not. One rule changed: each island now carries its own pool of real reflecting water that fades to nothing.
 
-Status on 2026-12-22: every scene is scripted; hero-island is approved; the others are finished renders waiting for review. An id is done when it appears in
-`src/components/site/home/images.json`.
+An id is done when it appears in `src/components/site/home/images.json`.
 
 1. Follow `D:/f1/renders/GPU_BOARD.md`, then `sh scripts/islands/r.sh <id> <samples> <scale>` (scale 1 = full size).
 2. Check the render, then `python scripts/islands/finish.py <id>` writes `masters/<id>.png`.
 3. `node scripts/home-images.mjs "D:/f1/renders/aalcare-islands/masters" <id>` writes the web files.
+
+**Building films** (2026-12-23): `scripts/islands/build.py` takes the finished scene apart into its own tiles, stones, branches and
+blades and gives each a start time (`PLAN` and `TIMES`), so the last frame is the picture above. `sh scripts/islands/tests.sh <id>`
+renders seven small frames to judge the order; `sh scripts/islands/films.sh <id>` renders all 60, resumes if stopped, and packs them with
+`scripts/home-builds.mjs`. Change an island's model and its film must be rendered again, or the two will not meet.
 
 | id | Script | Frame | What is modelled |
 |----|--------|-------|------------------|

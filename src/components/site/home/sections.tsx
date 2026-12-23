@@ -1,6 +1,6 @@
 import { BanyanMark } from "@/components/site/banyan-mark";
 import { MAIN } from "@/content/site/main";
-import { Art } from "./art";
+import { Art, Living } from "./art";
 import { CallForm } from "./call-form";
 
 type Css = React.CSSProperties & Record<`--${string}`, string>;
@@ -67,7 +67,7 @@ export function Hero({ cue }: { cue: React.ReactNode }) {
         <div className="hp-drift hp-cloud-a" style={css({ "--drift": "7vw", "--drift-time": "80s" })}><Art id="cloud-1" sizes="50vw" /></div>
         <div className="hp-drift hp-cloud-b" style={css({ "--drift": "-6vw", "--drift-time": "95s" })}><Art id="cloud-2" sizes="34vw" /></div>
         <div className="hp-drift hp-cloud-c" style={css({ "--drift": "9vw", "--drift-time": "110s" })}><Art id="cloud-3" sizes="40vw" /></div>
-        <div className="hp-water"><Art id="water-1" sizes="100vw" /></div>
+        <div className="hp-water"><Living id="water-1" sizes="100vw" metres={26} open /></div>
         <div className="hp-shore hp-sink" style={css({ "--by": "3vh" })}><Art id="far-shore" sizes="110vw" /></div>
         <div className="hp-far-isle hp-far-isle-a hp-sink" style={css({ "--by": "1vh" })}><Art id="isle-heritage" sizes="16vw" /></div>
       </div>
@@ -88,7 +88,7 @@ export function Hero({ cue }: { cue: React.ReactNode }) {
         <div className="hp-isle">
           <div className="hp-isle-float hp-sink" style={css({ "--by": "-5vh" })}>
             {/* Drawn at about 110vw on phones; asking for less keeps dense screens off the heavy file. */}
-            <Art id="hero-island" sizes="(min-width: 100rem) 58rem, (min-width: 64rem) 62vw, 80vw" priority alt="A model of a banyan tree on a small island in the Kerala backwaters, with a stone seat around its trunk and a canoe at the jetty" />
+            <Living id="hero-island" metres={30} build="arrive" sizes="(min-width: 100rem) 58rem, (min-width: 64rem) 62vw, 80vw" priority alt="A model of a banyan tree on a small island in the Kerala backwaters, with a stone seat around its trunk and a canoe at the jetty" />
           </div>
           <Tag lines={hero.tags.health} className="hp-tag-health" />
         </div>
@@ -401,7 +401,7 @@ export function Stories() {
           {stories.items.map((story, i) => (
             <li key={story.id} data-story={story.id}>
               <div className="hp-story-art hp-depth" style={css({ "--by": `${[26, 58, 34, 64, 30][i]}px` })} aria-hidden="true">
-                <Art id={`isle-${story.id}`} sizes="(min-width: 64rem) 42vw, 88vw" />
+                <Living id={`isle-${story.id}`} metres={20} build sizes="(min-width: 64rem) 42vw, 88vw" />
               </div>
               <h3 className="hp-serif">{story.name}</h3>
               <p><Copy text={story.text} /></p>
