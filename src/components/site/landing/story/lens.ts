@@ -2,7 +2,7 @@
 export const STORY_LEN = {
   s1: 300,
   s2: 320,
-  s3: 300,
+  s3: 430,
   s4: 400,
   s5: 420,
   s6: 320,

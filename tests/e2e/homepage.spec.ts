@@ -124,7 +124,7 @@ test("on a phone, the Menu button opens every page", async ({ page }) => {
 
 test("a visitor browsing the public site gets no cookies and no analytics (ACX.7)", async ({ page, context }) => {
   const hosts = new Set<string>();
-  page.on("request", (r) => hosts.add(new URL(r.url()).host));
+  page.on("request", (r) => hosts.add(new URL(r.url().replace(/^blob:/, "")).host));
   for (const path of ["/", "/experience", "/health-check", "/about", "/talk"]) {
     await page.goto(path);
     await expect(page.locator("main")).toBeVisible();

@@ -19,10 +19,19 @@
 
 export type Track = ([number, number] | [number, number, "l"])[];
 export type Spec = Record<string, Track>;
-export type StageSpec = { len: number; layers: Record<string, Spec>; hook?: (p: number, ctx: HookCtx) => void };
+/** lead: how many screens before its start the stage is first painted (default TR, its entrance).
+ *  speed: how fast the story may play through this stage, in screens of scroll per second (default SPEED). */
+export type StageSpec = { len: number; layers: Record<string, Spec>; anchorProgress?: number; speed?: number; lead?: number; hook?: (p: number, ctx: HookCtx) => void };
 export type HookCtx = { stage: HTMLElement; inT: number; outT: number; q: (k: string) => HTMLElement | null };
 
 const TR = 0.7;
+/**
+ * The story does not jump with the scrollbar: its position follows the scroll, easing in
+ * (EASE seconds) and no faster than the stage's speed, so a wheel notch or a fling plays the
+ * animation at a watchable pace instead of skipping it. A big gap (dragging the scrollbar)
+ * is still closed within CATCH seconds, and a very big one (a link) is jumped.
+ */
+const SPEED = 1.2, EASE = 0.16, CATCH = 1.1, JUMP = 6;
 const ease = (u: number) => u * u * (3 - 2 * u);
 const clamp = (v: number, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 
@@ -66,6 +75,8 @@ export function startStory(root: HTMLElement, SPECS: Record<string, StageSpec>) 
   const stages = [...root.querySelectorAll<HTMLElement>(".st")];
   const coarse = matchMedia("(pointer: coarse)").matches;
   let vw = innerWidth, vh = innerHeight, fw = 0, fh = 0, starts: number[] = [], lens: number[] = [], top = 0, raf = 0;
+  // The story's own position (px into the story) and when it last moved.
+  let ys = NaN, then = 0;
 
   const items = stages.map((stage) => {
     const id = stage.dataset.st!;
@@ -99,7 +110,8 @@ export function startStory(root: HTMLElement, SPECS: Record<string, StageSpec>) 
     root.style.setProperty("--story-h", `${acc + vh}px`);
     top = root.getBoundingClientRect().top + scrollY;
     for (const it of items) for (const e of it.els) e.last = "";
-    frame();
+    ys = NaN; // re-measured: start where the scroll is
+    frame(performance.now());
   }
 
   function apply(e: El, p: number, inT: number, outT: number) {
@@ -122,24 +134,44 @@ export function startStory(root: HTMLElement, SPECS: Record<string, StageSpec>) 
       if (r !== undefined) css += `rotate:${r.toFixed(2)}deg;`;
     }
     if (o !== undefined) css += `opacity:${clamp(o).toFixed(3)};visibility:${o <= 0.002 ? "hidden" : "visible"};`;
-    if (b !== undefined) css += `filter:${b > 0.05 ? `blur(${b.toFixed(2)}px)` : "none"};`;
+    // Blur in quarter pixels: every new radius re-filters a whole painting, so change it less often.
+    if (b !== undefined) css += `filter:${b > 0.12 ? `blur(${(Math.round(b * 4) / 4).toFixed(2)}px)` : "none"};`;
     if (css !== e.last) {
       e.last = css;
       e.el.style.cssText = (e.el.dataset.base ? `${e.el.dataset.base};` : "") + css;
     }
   }
 
-  function frame() {
+  /** Moves the story's position towards the scroll; true while it still has a way to go. */
+  function follow(now: number) {
+    const y = scrollY - top, dt = Math.min(0.1, (now - then) / 1000);
+    then = now;
+    const gap = y - ys;
+    if (!Number.isFinite(ys) || Math.abs(gap) > JUMP * vh || Math.abs(gap) < 0.5) {
+      ys = y;
+      return false;
+    }
+    const i = Math.max(0, starts.findLastIndex((s) => s <= ys));
+    const vmax = Math.max((items[i]?.spec?.speed ?? SPEED) * vh, Math.abs(gap) / CATCH);
+    ys += Math.sign(gap) * Math.min(Math.abs(gap) * (1 - Math.exp(-dt / EASE)), vmax * dt);
+    return true;
+  }
+
+  function frame(now: number) {
     raf = 0;
-    const y = scrollY - top;
+    const moving = follow(now);
+    const y = ys;
     items.forEach((it, i) => {
       const s0 = starts[i], len = lens[i];
-      const live = y >= s0 - TR * vh && y < s0 + len;
+      const live = y >= s0 - (it.spec?.lead ?? TR) * vh && y < s0 + len;
       // Stages one ahead load their pictures early; the rest stay out of the page.
-      const near = y >= s0 - 2.5 * vh && y < s0 + len + vh;
+      // Five screens ahead is about three seconds at full speed: time to fetch and decode.
+      const near = y >= s0 - 5 * vh && y < s0 + len + vh;
       if (near !== it.near) {
         it.near = near;
         it.stage.classList.toggle("st-near", near);
+        // Decode now, off the main thread, rather than on the frame the picture first shows.
+        if (near) for (const img of it.stage.querySelectorAll("img")) img.decode?.().catch(() => {});
       }
       if (live !== it.shown) {
         it.shown = live;
@@ -159,10 +191,13 @@ export function startStory(root: HTMLElement, SPECS: Record<string, StageSpec>) 
       for (const e of it.els) apply(e, p, inT, outT);
       it.spec?.hook?.(p, { stage: it.stage, inT, outT, q: it.q });
     });
+    if (moving && !raf) raf = requestAnimationFrame(frame);
   }
 
   const onScroll = () => {
-    if (!raf) raf = requestAnimationFrame(frame);
+    if (raf) return;
+    if (!Number.isFinite(ys) || then < performance.now() - 200) then = performance.now();
+    raf = requestAnimationFrame(frame);
   };
   const ro = new ResizeObserver(() => layout());
   ro.observe(document.documentElement);
@@ -170,6 +205,12 @@ export function startStory(root: HTMLElement, SPECS: Record<string, StageSpec>) 
   root.classList.add("story-on");
   world.dataset.ready = "";
   layout();
+  // A pinned stage has no native anchor offset.
+  const i = items.findIndex(item => item.spec?.anchorProgress !== undefined && location.hash === "#" + item.stage.id);
+  if (i >= 0) {
+    const position = starts[i] + (lens[i] - TR * vh) * (items[i].spec.anchorProgress ?? 0);
+    window.scrollTo({ top: top + position, behavior: "instant" });
+  }
   return () => {
     removeEventListener("scroll", onScroll);
     ro.disconnect();

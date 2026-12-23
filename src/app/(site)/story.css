@@ -95,21 +95,41 @@
   font-style: italic;
   text-align: center;
 }
-/* The sticky note that keeps moving. */
+/* The sticky note that keeps moving: a square of paper glued along its top edge. */
 .s-note {
-  display: grid;
   aspect-ratio: 1;
-  place-content: center;
-  gap: 0.15em;
-  padding: 0.3em;
-  background: linear-gradient(160deg, #f6dc7d, #ecc85a);
-  box-shadow: 0 3px 8px rgb(40 30 10 / 0.35);
+  perspective: 48cqw;
+  perspective-origin: 5% 20%;
   color: #3b2f1e;
   font-family: var(--font-newsreader), Georgia, serif;
   font-size: calc(var(--fw, 100vw) * 0.0072);
   font-style: italic;
   line-height: 1.1;
   text-align: center;
+}
+.s-note-body { position:absolute; inset:0; transform-style:preserve-3d; transform-origin:50% 0 }
+.s-note-sheet {
+  display: grid;
+  place-content: center;
+  gap: 0.15em;
+  padding: 0.3em;
+  background:
+    linear-gradient(#fff6c21c, #fff6c21c 16%, #0000 17%),
+    linear-gradient(170deg, #0000 55%, #6b4a0a14),
+    /* the slight lift a used note keeps along its bottom edge */
+    linear-gradient(#0000 78%, #fff3c414 88%, #5a3d0826),
+    url(/landing/paper-grain.png),
+    linear-gradient(160deg, #f6dc7d, #ecc85a);
+}
+/* Lifted, it casts a softer, wider shadow further from itself (set by the engine). */
+.s-note-shadow {
+  position: absolute;
+  inset: 3% 1% 1% 3%;
+  background: #2a1a08;
+  border-radius: 3%;
+  filter: blur(var(--nb, 3px));
+  opacity: var(--no, 0.42);
+  translate: var(--nx, 1px) var(--ny, 3px);
 }
 .s-note-b {
   display: none;
@@ -129,15 +149,6 @@
   color: #2f5a3a;
 }
 
-/* The postcard: the painted card on the sill, and the dream it opens into. */
-.s-dream {
-  outline: calc(var(--fw, 100vw) * 0.012) solid #f4eee2;
-  box-shadow: 0 30px 70px rgb(0 0 0 / 0.45);
-}
-.s-dream-rest {
-  outline-width: calc(var(--fw, 100vw) * 0.0036);
-  box-shadow: 0 10px 24px rgb(0 0 0 / 0.4);
-}
 /* The table's near half, cut along its back edge (measured on the plates). */
 .s-front-1 {
   clip-path: inset(72.3% 0 0 0);
@@ -149,26 +160,18 @@
 .s-feather {
   mask-image: radial-gradient(closest-side, #000 62%, transparent);
 }
-.s-scrap {
-  filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.35));
-}
 
 /* The gold root: the one line that runs through the week. */
-.s-root path,
 .s-roots path {
   fill: none;
   stroke: var(--gold);
   /* In the 0..100 box, stretched to the frame. The engine draws it on (dash); still, it shows whole. */
-  stroke-width: 0.8;
+  stroke-width: 0.55;
   stroke-linecap: round;
 }
 /* The glow goes on the svg: on the path it would blur in the stretched 0..100 units. */
-.s-root,
 .s-roots {
   filter: drop-shadow(0 0 5px rgb(255 205 110 / 0.75));
-}
-.s-roots path {
-  stroke-width: 0.55;
 }
 
 /* Her name on the blank card in the arrivals photograph: marker on card, in focus like the card. */
@@ -184,174 +187,6 @@
   text-wrap: balance;
   opacity: 0.86;
   mix-blend-mode: multiply;
-}
-
-/* The screens behind the keyed laptop and phone: pages sized by their own width (cqw), so they
-   scale with the painting. Behind the picture (z-index -1), the hole edges hide any mismatch. */
-.s-screen {
-  position: absolute;
-  z-index: -1;
-  overflow: hidden;
-  container-type: inline-size;
-  background: #f4f1ea;
-  color: #23272e;
-  font-family: system-ui, sans-serif;
-  /* Sit the light screen into the oil painting's warm light. */
-  filter: sepia(0.18) saturate(0.9) contrast(0.94);
-}
-.s-screen::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(125deg, rgb(255 255 255 / 0.22), transparent 38%, rgb(40 25 10 / 0.12));
-}
-.s-screen-laptop {
-  left: 2.4%;
-  top: 3.5%;
-  width: 95.2%;
-  height: 32%;
-}
-/* The lid lies far back, so its page is foreshortened: drawn tall, then squashed to the hole. */
-.s-tilt {
-  height: 190%;
-  transform: scaleY(0.53);
-  transform-origin: top;
-}
-.s-web-bar {
-  display: flex;
-  align-items: center;
-  gap: 1.2cqw;
-  height: 9cqw;
-  padding: 0 2.5cqw;
-  background: #1f3550;
-}
-.s-web-bar i {
-  width: 1.6cqw;
-  height: 1.6cqw;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 0.4);
-}
-.s-web-bar span {
-  flex: 1;
-  margin-left: 2cqw;
-  padding: 1cqw 2.5cqw;
-  border-radius: 1cqw;
-  background: #fff;
-  font-size: 2.6cqw;
-  font-weight: 600;
-}
-.s-web-list {
-  padding: 1.6cqw 2.5cqw;
-}
-.s-hotel {
-  display: grid;
-  grid-template-columns: 17cqw 1fr auto;
-  gap: 2cqw;
-  align-items: start;
-  margin-bottom: 1.6cqw;
-  padding: 1.4cqw;
-  border: 1px solid #d9d3c6;
-  border-radius: 1.2cqw;
-  background: #fff;
-}
-.s-hotel img {
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: 0.8cqw;
-}
-.s-hotel b {
-  display: block;
-  color: #1f4f8a;
-  font-size: 2.7cqw;
-}
-.s-hotel span,
-.s-hotel em {
-  display: block;
-  margin-top: 0.6cqw;
-  font-size: 1.9cqw;
-}
-.s-hotel em {
-  color: #b3261e;
-  font-style: normal;
-  font-weight: 600;
-}
-.s-hotel-r {
-  text-align: right;
-}
-.s-hotel-r b {
-  margin-top: 4cqw;
-  color: #23272e;
-  font-size: 3cqw;
-}
-.s-score {
-  display: inline-block;
-  padding: 0.5cqw 1cqw;
-  border-radius: 0.8cqw 0.8cqw 0.8cqw 0;
-  background: #1f3550;
-  color: #fff;
-  font-size: 2.2cqw;
-  font-weight: 700;
-}
-
-.s-screen-phone {
-  left: 6%;
-  top: 2.2%;
-  width: 88.5%;
-  height: 95.3%;
-  border-radius: 12% / 6%;
-}
-.s-phone-in {
-  padding: 16cqw 6cqw 0;
-}
-.s-q {
-  min-height: 15cqw;
-  padding: 3.5cqw 5cqw;
-  border-radius: 8cqw;
-  background: #fff;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
-  font-size: 6.4cqw;
-  line-height: 1.25;
-}
-/* The engine types the query in (story-engine.tsx s2 hook); still, it shows whole. */
-.s-q span::after {
-  content: "";
-  display: inline-block;
-  width: 2px;
-  height: 1.1em;
-  margin-left: 1px;
-  vertical-align: text-bottom;
-  background: #1a4fa0;
-}
-.s-screen-phone ul {
-  margin-top: 6cqw;
-}
-.s-screen-phone li {
-  margin-bottom: 7cqw;
-}
-.s-screen-phone li i {
-  display: block;
-  width: 40%;
-  height: 3cqw;
-  margin-bottom: 2cqw;
-  border-radius: 2cqw;
-  background: #b9c2b4;
-}
-.s-screen-phone li b {
-  display: block;
-  color: #1a4fa0;
-  font-size: 6.6cqw;
-  font-weight: 500;
-  line-height: 1.2;
-}
-.s-screen-phone li span {
-  display: block;
-  height: 2.6cqw;
-  margin-top: 2.2cqw;
-  border-radius: 2cqw;
-  background: #d5d2ca;
-}
-.s-screen-phone li span + span {
-  width: 70%;
 }
 
 .s-medal img {
@@ -412,6 +247,81 @@
 }
 .s-scrim-b {
   background: linear-gradient(transparent 45%, rgb(14 11 8 / 0.7));
+}
+.s-desk {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.s-desk {
+  visibility: hidden;
+}
+html[data-story] .st[data-rendered] .s-desk {
+  visibility: inherit;
+}
+.s-desk-still {
+  background: center / cover no-repeat url("/landing/desk/still.webp");
+}
+html[data-story] #too-many-pieces:not([data-rendered]) {
+  background: center / cover no-repeat url("/landing/desk/still.webp");
+}
+html[data-story] #too-many-pieces .s-desk-still {
+  display: none;
+}
+html[data-story] #too-many-pieces .s-scrim-b {
+  background:
+    linear-gradient(17deg, rgb(13 8 4 / 0.91), transparent 46%),
+    radial-gradient(ellipse at 49% 38%, transparent 36%, rgb(19 10 1 / 0.34) 85%);
+}
+html[data-story] :is(#too-many-pieces, .pad-view) .s-say {
+  top: auto;
+  bottom: 9svh;
+  width: min(46rem, 77vw);
+}
+html[data-story] #too-many-pieces .s-ask {
+  display: grid;
+  bottom: 9svh;
+  gap: clamp(0.6rem, 1.7svh, 1.5rem);
+  width: min(90vw, 60rem);
+  text-shadow: 0 2px 16px rgb(20 12 4 / 0.55);
+}
+html[data-story] #too-many-pieces .s-ask-n {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font: 500 clamp(12px, 0.84vw, 16px) var(--font-site-sans), sans-serif;
+  color: #ffd78d;
+  letter-spacing: 0.16em;
+}
+html[data-story] #too-many-pieces .s-ask-n::after {
+  content: "";
+  width: 3.5rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.75;
+}
+html[data-story] #too-many-pieces .s-ask q {
+  font: 380 clamp(2rem, 3.15vw, 4.5rem)/1.04 var(--serif);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  color: #fff9ec;
+}
+@media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 3/2) {
+  html[data-story] #too-many-pieces .s-ask {
+    max-width: 47vw;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  html[data-story] #too-many-pieces .s-scrim-b {
+    background: linear-gradient(transparent 55%, rgb(15 8 3 / 0.92));
+  }
+  html[data-story] :is(#too-many-pieces, .pad-view) :is(.s-ask, .s-say) {
+    width: auto;
+    right: var(--m);
+  }
 }
 .s-say,
 .s-hero {
@@ -497,28 +407,6 @@
   color: #6b5d4b;
   font-size: 12.5px;
 }
-.s-steps {
-  display: grid;
-  gap: 0.6rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.s-step {
-  display: flex;
-  gap: 0.7rem;
-  opacity: 0.4;
-  transition: opacity 0.3s;
-}
-.s-step b {
-  display: block;
-  font-size: 14px;
-}
-.s-step span {
-  color: #5f5243;
-  font-size: 13px;
-}
-.s-step i,
 .s-today li i {
   display: grid;
   flex: none;
@@ -531,14 +419,6 @@
   transition:
     background 0.3s,
     color 0.3s;
-}
-.s-step[data-on="1"] {
-  opacity: 1;
-}
-.s-step[data-on="1"] i {
-  border-color: #b4532a;
-  background: #b4532a;
-  color: #fff;
 }
 .s-confirm {
   margin: 0.9rem 0 0;
@@ -648,17 +528,12 @@
 .s-scrim,
 .s-card,
 .s-tr,
-.story:not(.story-on) [data-k="gather"],
-.story:not(.story-on) [data-k^="g"]:is(.L),
 .s-tint {
   display: none;
 }
 .st .cp {
   position: relative;
   margin: 2rem var(--m, 24px) 0;
-}
-.story:not(.story-on) .s-step {
-  opacity: 1;
 }
 .story:not(.story-on) .s-today .s-day {
   display: block;
@@ -690,6 +565,10 @@ html[data-story] .story:not(.story-on) .st:first-child {
 }
 html[data-story] .story-on .st:not(.st-live) {
   visibility: hidden;
+}
+/* Inline visibility on a previously visited layer can override a hidden ancestor. */
+html[data-story] .story-on .st:not(.st-live) [data-k] {
+  visibility: hidden !important;
 }
 html[data-story] .st .fr {
   position: absolute;
@@ -801,4 +680,448 @@ html[data-story] .s-close {
   .s-ui {
     font-size: 13px;
   }
+}
+
+/* Opening shot. All passes share the 36 mm camera's 3:2 gate. */
+.monsoon, .monsoon > :is(.courtyard,.tea-table,.joinery) {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-size: 100% 100%;
+}
+/* One layer for the zoom, or every step of it repaints the whole room. */
+html[data-story] .st-near .fr:has(> .monsoon) { will-change:transform }
+.monsoon { container-type: inline-size; background: #594831 }
+.courtyard {
+  /* garden.webp with its blur and muted colour baked in (scripts/soften-garden.mjs): a live filter re-ran on every frame. */
+  background-image: url(/landing/monsoon/garden-soft.webp);
+}
+.joinery { background-image: url(/landing/monsoon/room.webp) }
+.tea-table { background-image: url(/landing/monsoon/tea.webp) }
+.wet-glass {
+  position: absolute;
+  inset: 6% 17% 41% 34%;
+  overflow: hidden;
+  background: url(/landing/monsoon/beads.webp) center / cover, linear-gradient(#a3cee66b, #28435859 59%, #7fadc138);
+}
+.wet-glass i {
+  position:absolute;
+  top:0;
+  width:.115cqw;
+  height:1.6cqw;
+  border-radius:50%;
+  background:linear-gradient(transparent,#c7e4f54a 85%,#f6fbffb0);
+}
+html[data-story] .wet-glass i { animation: rivulet linear infinite }
+@keyframes rivulet {
+  /* Transform in % of the drop (the pane is 22 drops tall), so it runs off the main thread. */
+  from { transform:translateY(-177%) }
+  38% { transform:translate(-122%,861%) }
+  49% { transform:translate(-148%,905%) }
+  to { transform:translate(-252%,2318%) }
+}
+/* Wall calendar: printed paper on a wire-o binding, hung from a nail. Light comes from the
+   window on the right, so the shadow falls left and down and the left edge is a touch darker. */
+.almanac {
+  position:absolute;
+  left:14.3%; top:21%; width:13.2%; height:23%;
+  /* The 36 mm camera, seen through the close-up: about 48 frame-widths' hundredths away, aimed at the calendar. */
+  perspective:48cqw;
+  perspective-origin:51% 48%;
+}
+/* Pages behind the current one: their edges show as a thin stack at the bottom. */
+.almanac::before {
+  content:""; position:absolute; inset:2% 0 0;
+  background:#dcc7a4;
+  box-shadow: 0 .05cqw 0 #d8ccb4, 0 .1cqw 0 #cbbda3, 0 .15cqw 0 #bfb096, 0 .2cqw .08cqw #5d4a3577,
+    -.04cqw .06cqw .05cqw #1a0c05aa, -.28cqw .42cqw .45cqw #1a0c0599;
+}
+/* Wire-o loops: each loop is a short rod lit from the right. */
+.almanac::after {
+  content:""; position:absolute; z-index:5; left:4%; right:4%; top:-1.1%; height:4.6%;
+  background: linear-gradient(90deg, #2a2622 0, #c9c4bc .07cqw, #f2efe9 .09cqw, #6b655d .14cqw, #2a2622 .2cqw, transparent 0) 0 0 / .62cqw 100% repeat-x;
+}
+.almanac .leaf { position:absolute; inset:2% 0 0; z-index:var(--z); transform-style:preserve-3d }
+/* The turning page's shadow on this one: darkest under the roll, fading down the page. */
+.almanac .leaf-shade {
+  position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(transparent calc(var(--sy, 100%) - .5%), rgb(28 14 5 / var(--sa, 0)) var(--sy, 100%), transparent calc(var(--sy, 100%) + var(--sl, 24%)));
+}
+
+/* Bendable paper (Paper in story.tsx). Strips hang from each other's bottom edge; the
+   engine sets each one's rotateX and its light (--lf front, --lb back). */
+.pp-strip { position:absolute; left:0; right:0; top:100%; height:100%; transform-origin:50% 0; transform-style:preserve-3d }
+:is(.leaf, .s-note-body) > .pp-strip { top:0; height:calc(100% / var(--n)) }
+.pp-face, .pp-back { position:absolute; inset:-1.5px 0; backface-visibility:hidden }
+/* Flat (the usual state, and the only one without the story engine): one whole sheet, no seams. */
+:is(.leaf, .s-note-body):not(.pp-bent) > .pp-strip > .pp-face { overflow:visible; inset:0 }
+:is(.leaf, .s-note-body):not(.pp-bent) > .pp-strip .pp-strip { display:none }
+.pp-face { overflow:hidden }
+.pp-back { transform:rotateX(180deg);
+  background:url(/landing/paper-grain.png), linear-gradient(#cdb994, #dccaa8);
+}
+/* Light falling on each strip, graded from its top edge's angle to its bottom edge's, so a roll
+   shades smoothly. The back is turned over, so its gradient runs the other way. */
+/* Strips overlap by 1.5px each way so their soft edges land on a neighbour, not on a gap. */
+.pp-face > i, .pp-back > i { position:absolute; inset:0; pointer-events:none; z-index:1 }
+.pp-face > i { background:linear-gradient(rgb(22 11 3 / var(--d0, 0)), rgb(22 11 3 / var(--d1, 0))) }
+.pp-back > i { background:linear-gradient(rgb(22 11 3 / var(--b1, .16)), rgb(22 11 3 / var(--b0, .16))) }
+/* The face is its strip plus 1.5px each way (100% = strip + 3px), so place the sheet in strip units. */
+.pp-sheet { position:absolute; left:0; right:0; top:calc(1.5px - var(--k) * (100% - 3px)); height:calc(var(--n) * (100% - 3px)) }
+:is(.leaf, .s-note-body):not(.pp-bent) > .pp-strip > .pp-face > .pp-sheet { top:0; height:calc(var(--n) * 100%) }
+
+/* Tear-off pad: each page is cut along its own tear line (--page), and the strip above it, with
+   the punched holes, stays on the wire as a ragged stub (--stub) once the page is torn away. */
+.almanac .leaf > .pp-strip > .pp-face { clip-path:var(--page) }
+.almanac .stub { position:absolute; inset:0 0 auto; height:.8cqw; z-index:1; filter:drop-shadow(0 .03cqw .03cqw #2a170966) }
+.almanac .stub i {
+  position:absolute; inset:0; clip-path:var(--stub);
+  background:
+    radial-gradient(ellipse .11cqw .13cqw at 50% .2cqw, #3a2a1f 60%, transparent 75%) -.3cqw 0 / .62cqw .5cqw repeat-x,
+    linear-gradient(100deg, #2a14062e, #0000 45%, #ffc78a24 90%),
+    url(/landing/paper-grain.png),
+    #e9d6b6;
+}
+.almanac .pp-sheet {
+  padding:1.45cqw .8cqw .6cqw;
+  color:#2e241d;
+  background:
+    /* the perforation, just below the stub */
+    radial-gradient(circle .025cqw, #6d5d4799 60%, transparent 90%) 0 .5cqw / .16cqw .1cqw repeat-x,
+    /* window light from the right, slightly darker towards the bottom-left */
+    linear-gradient(100deg, #2a14062e, #0000 45%, #ffc78a24 90%),
+    linear-gradient(#5a35140d, #0000 25%, #0000 72%, #3b251224),
+    /* paper fibre */
+    url(/landing/paper-grain.png),
+    #e9d6b6;
+  font: .62cqw/1 var(--font-site-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align:center;
+  box-shadow: inset 0 0 0 .03cqw #c9b99c;
+}
+.almanac .pp-sheet strong {
+  display:flex; justify-content:space-between; align-items:baseline;
+  font:400 1.5cqw/1 var(--font-site-serif), Georgia, serif;
+  letter-spacing:-.01em;
+  padding:0 .1cqw .45cqw;
+  margin-bottom:.4cqw;
+  border-bottom:.04cqw solid #2e241d;
+}
+.almanac .pp-sheet strong::after { content:"2026"; font:500 .55cqw/1 var(--font-site-sans), system-ui, sans-serif; letter-spacing:.12em; color:#8b7b6a }
+.almanac .pp-sheet > div { display:grid; grid-template-columns:repeat(7,1fr); grid-auto-rows:1.18cqw; align-items:center }
+.almanac .pp-sheet b { font-weight:600; font-size:.48cqw; letter-spacing:.08em; color:#8b7b6a }
+.almanac .pp-sheet span { border-top:.02cqw solid #d6c8ae; height:100%; display:grid; place-items:center }
+.almanac .pp-sheet b:nth-child(7), .almanac .pp-sheet span:nth-child(7n) { color:#a8402c }
+html:has(#next-year) [data-header]:not([data-open]):not([data-solid]) {
+  color:#fff5e6;
+  background:linear-gradient(#160e09ba,transparent);
+  text-shadow:0 1px 5px #160e09;
+}
+#next-year .s-scrim-l {
+  background:linear-gradient(90deg,#100b08de,#160d08a8 32%,transparent 64%);
+}
+@media(min-width:768px) {
+  html[data-story] #next-year .s-hero { top:max(84px,14svh); width:44vw }
+  #next-year .l-display-l { font-size:min(4.1vw,8svh,76px); margin:.2em 0 }
+  #next-year .l-lead { font-size:clamp(16px,2.55svh,22px); max-width:47ch; margin-top:1em }
+  #next-year .s-facts { font-size:14px }
+}
+@media(max-width:767px) {
+  #next-year .s-scrim-l { background:linear-gradient(#100b08df,#120c08a8 56%,#0c070322) }
+  #next-year .l-display-l { font-size:min(10vw,6.2svh); margin:.3em 0 }
+  #next-year .l-lead { font-size:clamp(16px,2.25svh,19px) }
+}
+@media(max-height:680px) {
+  html[data-story] #next-year :is(.s-facts,.s-trust) { display:none }
+  html[data-story] #next-year .s-act { margin-top:12px }
+}
+.backwater-print { aspect-ratio:1.6; overflow:hidden; filter:sepia(.16) }
+.story .backwater-print :is(picture,img) { height:100%; object-fit:cover }
+@media(max-width:767px) {
+  html[data-story] #next-year .s-say-r { bottom:5svh; font-size:min(8vw,4.2svh) }
+  #next-year .s-scrim-r { background:linear-gradient(transparent 47%,#140c06ed 85%) }
+}
+@media(min-width:768px) and (min-aspect-ratio: 4/3) {
+  html[data-story] #next-year .s-say-r { width:32vw; bottom:17svh }
+  #next-year .s-say-r .l-display-l { font-size:min(3.8vw,7.5svh) }
+}
+@media(min-width:768px) and (max-aspect-ratio: 4/3) {
+  html[data-story] #next-year .s-say-r { bottom:4svh; width:85vw }
+  #next-year .s-scrim-r { background:linear-gradient(transparent 50%,#140c06ef) }
+}
+
+
+/* ---------- 3 · the iPad (pad.ts) ---------- */
+
+.pad-table,
+.pad-shot {
+  display: none;
+}
+/* Still: the plan as a screen in its bezel, every line in place. */
+.pad {
+  container-type: inline-size;
+  max-width: 44rem;
+  margin: 2rem var(--m, 24px) 0;
+  border: 14px solid #0b0a0b;
+  border-radius: 28px;
+  overflow: hidden;
+  color: #2a241d;
+  background: #fbf7ef;
+}
+.pad-plan {
+  display: grid;
+  gap: 2.6cqw;
+  box-sizing: border-box;
+  padding: 3cqw 3.2cqw;
+  font-size: max(11px, 2.05cqw);
+  line-height: 1.3;
+}
+.pad-head {
+  display: flex;
+  align-items: center;
+  gap: 2.6cqw;
+}
+.pad-cover {
+  flex: none;
+  height: 15cqw;
+  aspect-ratio: 16 / 9;
+  border-radius: 1.4cqw;
+  overflow: hidden;
+}
+.pad-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pad-head h3 {
+  margin: 0.15em 0 0.1em;
+  font: 400 4.4cqw/1.05 var(--serif, Georgia, serif);
+  letter-spacing: -0.02em;
+}
+.pad-head p {
+  margin: 0;
+  color: #6b5d4b;
+}
+.pad .s-sample {
+  font-size: max(9px, 1.5cqw);
+}
+.pad-rows {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.6cqw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pad-rows li {
+  display: grid;
+  grid-template-columns: 9.5cqw 1fr auto;
+  align-items: center;
+  gap: 1.6cqw;
+  padding: 1.2cqw 1.6cqw 1.2cqw 1.2cqw;
+  border-radius: 1.8cqw;
+  background: #f1e9db;
+}
+.pad-slot {
+  display: grid;
+  place-items: center;
+  height: 10cqw;
+}
+.pad-slot img {
+  max-width: 9.5cqw;
+  max-height: 10cqw;
+}
+.pad-rows b {
+  display: block;
+  font-weight: 600;
+}
+.pad-rows div span {
+  color: #6b5d4b;
+}
+.pad-rows i {
+  display: grid;
+  place-items: center;
+  width: 3.2cqw;
+  height: 3.2cqw;
+  border: 1.5px solid #c9b89c;
+  border-radius: 50%;
+  color: transparent;
+}
+.pad-rows i svg {
+  width: 64%;
+  height: 64%;
+}
+.pad .s-confirm {
+  margin: 0;
+  padding: 1.7cqw;
+}
+@container (max-width: 520px) {
+  .pad-plan {
+    gap: 3cqw;
+    padding: 4cqw;
+    font-size: max(11px, 3.4cqw);
+  }
+  .pad-cover {
+    height: 21cqw;
+  }
+  .pad-head h3 {
+    font-size: 7cqw;
+  }
+  .pad .s-sample {
+    font-size: max(9px, 2.4cqw);
+  }
+  .pad-rows {
+    grid-template-columns: 1fr;
+  }
+  .pad-rows li {
+    grid-template-columns: 11cqw 1fr auto;
+    gap: 3cqw;
+    padding: 0.8cqw 3cqw 0.8cqw 1.6cqw;
+    border-radius: 3cqw;
+  }
+  .pad-slot {
+    height: 11.4cqw;
+  }
+  .pad-slot img {
+    max-width: 11cqw;
+    max-height: 11.4cqw;
+  }
+  .pad-rows i {
+    width: 5.4cqw;
+    height: 5.4cqw;
+  }
+  .pad .s-confirm {
+    padding: 2.6cqw;
+  }
+}
+
+#one-person {
+  background: #2b140b;
+}
+html[data-story] :is(.pad-table, .pad-shot) {
+  display: block;
+  position: absolute;
+}
+html[data-story] .pad {
+  position: absolute;
+  max-width: none;
+  margin: 0;
+  border: 0;
+}
+html[data-story] .st-near :is(.pad, .pad-table, .pad-shot, .pad-slot img) {
+  will-change: transform;
+}
+.pad-table img,
+.pad-desk img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* The desk's own scrim, continued past the edges of the window it was drawn for (--W, --H): its
+   gradients are measured from the middle, so they line up exactly and leave no seam. */
+html[data-story] .pad-view .s-scrim-b {
+  inset: calc((var(--H) - var(--SH)) / 2) calc((var(--W) - var(--SW)) / 2);
+  --g: calc(0.2924 * var(--W) + 0.9563 * var(--H));
+  --half: calc((0.2924 * var(--SW) + 0.9563 * var(--SH)) / 2);
+  background:
+    linear-gradient(17deg, rgb(13 8 4 / 0.91) calc(var(--half) - 0.5 * var(--g)), transparent calc(var(--half) - 0.04 * var(--g))),
+    radial-gradient(calc(0.7212 * var(--W)) calc(0.8768 * var(--H)) at calc(50% - 0.01 * var(--W)) calc(50% - 0.12 * var(--H)), transparent 36%, rgb(19 10 1 / 0.34) 85%);
+}
+@media (max-aspect-ratio: 1/1) {
+  html[data-story] .pad-view .s-scrim-b {
+    background: linear-gradient(transparent calc(50% + 0.05 * var(--H)), rgb(15 8 3 / 0.92) calc(50% + 0.5 * var(--H)));
+  }
+}
+.pad-shot {
+  overflow: hidden;
+  background: #120a05;
+}
+.pad-desk,
+.pad-view,
+.pad-view > * {
+  position: absolute;
+}
+html[data-story] .pad-plan {
+  height: 100%;
+  grid-template-rows: auto 1fr auto;
+}
+/* Laid out at the size it has on the desk, centred on its slot; pad.ts moves it. */
+html[data-story] .pad-slot img {
+  position: absolute;
+  z-index: 1;
+  max-width: none;
+  max-height: none;
+}
+html[data-story] .story-on .pad:not([data-sorted="1"]) :is(.pad-head, .s-confirm),
+html[data-story] .story-on .pad-rows li:not([data-on="1"]) > :is(div, i) {
+  opacity: 0;
+}
+html[data-story] .pad :is(.pad-head, .s-confirm, .pad-rows div, .pad-rows i) {
+  transition:
+    opacity 0.35s,
+    scale 0.2s,
+    background 0.3s,
+    color 0.3s,
+    border-color 0.3s;
+}
+.pad-rows li[data-ok="1"] i {
+  border-color: #2f5a3a;
+  background: #2f5a3a;
+  color: #fff;
+}
+/* The one tap: the button gives, and a ring spreads from the finger. */
+.pad .s-confirm {
+  position: relative;
+}
+.pad .s-confirm[data-press="1"] {
+  scale: 0.965;
+  background: #96401d;
+}
+.pad .s-confirm::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9cqw;
+  height: 9cqw;
+  margin: -4.5cqw;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+.pad .s-confirm[data-press="1"]::after {
+  animation: pad-tap 0.6s ease-out;
+}
+@keyframes pad-tap {
+  from {
+    opacity: 0.55;
+    scale: 0.2;
+  }
+  to {
+    opacity: 0;
+    scale: 1.5;
+  }
+}
+@media (max-width: 767px) and (max-height: 779px) {
+  html[data-story] #one-person .l-lead {
+    display: none;
+  }
+}
+
+/* The flight ends inside a cloud: all white, then the arrivals hall. */
+.s-white {
+  display: none;
+}
+html[data-story] .s-white {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  background: #fff;
+}
+/* Drawn once, then only stretched: redrawing clouds this large on every frame stalls the scroll. */
+html[data-story] .st-near :is([data-k="cl1"], [data-k="cl2"], [data-k="cl3"]) {
+  will-change: transform, scale, translate;
 }

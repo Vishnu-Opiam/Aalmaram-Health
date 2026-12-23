@@ -2,7 +2,6 @@ import { Check } from "lucide-react";
 import { claim } from "@/content/claims";
 import { HOME } from "@/content/site/home";
 import { LANDING } from "@/content/site/landing";
-import { STEPS } from "@/content/site/shared";
 import { cn } from "@/lib/utils";
 import { type ImageId, Pic } from "../img";
 import { BookButton, ClaimText, Lines, RealFace, TrustStrip } from "../parts";
@@ -42,6 +41,61 @@ function Layer({ k, id, at, className, children, priority }: { k?: string; id: I
 /** A whole painting: the frame's own plate. */
 const Plate = ({ id, k, priority }: { id: ImageId; k?: string; priority?: boolean }) => <Layer k={k} id={id} at={{ x: 0, y: 0, w: 100 }} priority={priority} />;
 
+/**
+ * A sheet of paper that can bend: n hinged strips, each nested in the one above, so the
+ * story engine can curl it by rotating each strip a little about its top edge. Every strip
+ * shows its slice of the same sheet, and a blank back once it turns past edge-on.
+ */
+function Paper({ n, className, children, k = 0 }: { n: number; className?: string; children: React.ReactNode; k?: number }) {
+  return (
+    <div className="pp-strip" style={{ "--k": k, "--n": n } as React.CSSProperties}>
+      <div className="pp-face"><div className={cn("pp-sheet", className)}>{children}</div><i /></div>
+      <div className="pp-back"><i /></div>
+      {k < n - 1 && <Paper n={n} className={className} k={k + 1}>{children}</Paper>}
+    </div>
+  );
+}
+
+/**
+ * Where a page tore along its perforation: mostly along the holes, with small fibrous teeth
+ * and the odd place it tore a little off the line. Each page tears its own way (seeded).
+ * Returns the stub's outline (above the tear) and the page's (below it), which meet exactly.
+ */
+function tearLine(seed: number) {
+  let r = seed * 9301 + 49297;
+  const rand = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+  const pts: string[] = [];
+  for (let x = 0; x <= 100; x += 1.25) {
+    const off = rand() < 0.08 ? (rand() - 0.3) * 0.22 : 0;
+    pts.push(`${x}% ${(0.55 + (rand() - 0.5) * 0.07 + off).toFixed(3)}cqw`);
+  }
+  return {
+    stub: `polygon(0 0, 100% 0, ${[...pts].reverse().join(", ")})`,
+    page: `polygon(${pts.join(", ")}, 100% 999cqw, 0 999cqw)`,
+  };
+}
+
+/** The sticky note: a short sheet held by a glue strip along its top, with its own shadow. */
+const Note = ({ n, children }: { n: number; children: React.ReactNode }) => (
+  <>
+    <i className="s-note-shadow" />
+    <div className="s-note-body"><Paper n={n} className="s-note-sheet">{children}</Paper></div>
+  </>
+);
+
+/** A picture baked once per desk clip (scripts/bake-ipad.mjs); the same choice of clip as desk-video.ts. */
+const DeskPicture = ({ name }: { name: string }) => {
+  const src = (clip: string) => `/landing/desk/${clip}-${name}.webp`;
+  return (
+    <picture>
+      <source media="(max-aspect-ratio: 3/4)" srcSet={src("tall")} />
+      <source media="(max-aspect-ratio: 13/10)" srcSet={src("square")} />
+      {/* eslint-disable-next-line @next/next/no-img-element -- pre-encoded, like Pic */}
+      <img src={src("wide")} alt="" loading="lazy" decoding="async" />
+    </picture>
+  );
+};
+
 /** The chapter mark: a small gold label over each stage's words. */
 const Mark = ({ en }: { en: string }) => <p className="s-mark">{en}</p>;
 
@@ -55,19 +109,42 @@ export function Story({ providersChecked }: { providersChecked: boolean }) {
         {/* 1 · നാളെ: the check-up that keeps moving to next year */}
         <div className="st" data-st="s1" id="next-year">
           <div className="fr" data-k="room">
-            <Plate id="n1-room" priority />
-            <div className="L s-rain" style={{ "--l": "34%", "--t": "0%", "--w": "48%", "--h": "56%" } as React.CSSProperties} aria-hidden="true" />
-            <div className="L s-cal" data-k="cal" style={{ "--l": "9.6%", "--t": "11.2%", "--w": "14.2%" } as React.CSSProperties} aria-hidden="true">
-              <span className="s-cal-m">{S.nextYear.months[0]}</span>
+            <div className="monsoon" aria-hidden="true">
+              <div className="courtyard" data-k="garden" />
+              <div className="wet-glass">
+                {Array.from({ length: 26 }, (_, i) => (
+                  <i key={i} style={{ left: (i * 37.31) % 100 + "%", animationDelay: -i * 1.31 + "s", animationDuration: 3 + (i % 7) + "s" }} />
+                ))}
+              </div>
+              <div className="joinery" />
+              <Layer k="card" id="n1-card" at={{ x: 69.3, y: 50, w: 10.7 }} className="backwater-print" />
+              <div className="almanac" data-k="cal">
+                {S.nextYear.months.map((month, i) => {
+                  const offset = (new Date(Date.UTC(2026, i * 3 + 2, 1)).getUTCDay() + 6) % 7;
+                  const days = new Date(Date.UTC(2026, i * 3 + 3, 0)).getUTCDate();
+                  return (
+                    <div className="leaf" key={month} style={{ "--z": 4 - i, "--stub": tearLine(i + 1).stub, "--page": tearLine(i + 1).page } as React.CSSProperties}>
+                      <span className="stub"><i /></span>
+                      <Paper n={i < S.nextYear.months.length - 1 ? 16 : 1}>
+                        <strong>{month}</strong>
+                        <div>{Array.from("MTWTFSS", (day, j) => <b key={j}>{day}</b>)}
+                          {Array.from({ length: days + offset }, (_, j) => <span key={j}>{j >= offset ? j - offset + 1 : ""}</span>)}
+                        </div>
+                      </Paper>
+                      <i className="leaf-shade" />
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="L s-note" data-k="note" style={{ "--l": "20.7%", "--t": "30%", "--w": "6.4%", rotate: "-5deg" } as React.CSSProperties}>
+                <Note n={10}>
+                  <span className="s-note-a">{S.nextYear.note}</span>
+                  <span className="s-note-b">{S.nextYear.later}</span>
+                </Note>
+              </div>
+              <Layer k="her" id="n1-her" at={{ x: 42, y: 43, w: 28, px: 42, py: 49, pw: 26 }} priority />
+              <div className="tea-table" data-k="table" />
             </div>
-            <div className="L s-note" data-k="note" style={{ "--l": "15.4%", "--t": "21.5%", "--w": "6.4%", rotate: "-5deg" } as React.CSSProperties} aria-hidden="true">
-              <span className="s-note-a">{S.nextYear.note}</span>
-              <span className="s-note-b">{S.nextYear.later}</span>
-            </div>
-            <Layer k="card" id="n1-card" at={{ x: 69.6, y: 49.4, w: 10.4, r: 4 }} className="s-card" />
-            <Layer k="her" id="n1-her" at={{ x: 21, y: 45, w: 29, px: 30, pw: 30 }} priority />
-            {/* The near half of the table again, over her: she sits behind it, not on it. */}
-            <Layer id="n1-room" at={{ x: 0, y: 0, w: 100 }} className="s-front s-front-1" />
           </div>
           <div className="s-scrim s-scrim-l" data-k="scrim" aria-hidden="true" />
           <div className="cp s-hero" data-k="hero">
@@ -97,16 +174,8 @@ export function Story({ providersChecked }: { providersChecked: boolean }) {
 
         {/* 2 · പലത്: planning it alone */}
         <div className="st" data-st="s2" id="too-many-pieces">
-          <div className="fr" data-k="table">
-            <Plate id="n2-table" />
-            <Clutter />
-            <Scraps />
-          </div>
-          <div className="fr" data-k="dream">
-            <div className="L s-dream" data-k="dreamcard" style={{ "--l": "0%", "--t": "0%", "--w": "100%" } as React.CSSProperties}>
-              <Pic id="n1-card" sizes={`calc(${FRAME})`} />
-            </div>
-          </div>
+          <div className="fr s-desk-still" aria-hidden="true" />
+          <video className="s-desk" muted playsInline disablePictureInPicture tabIndex={-1} aria-hidden="true" />
           <div className="s-scrim s-scrim-b" data-k="scrim" aria-hidden="true" />
           <div className="cp s-say s-say-l" data-k="h">
             <Mark en="Too many pieces" />
@@ -115,7 +184,7 @@ export function Story({ providersChecked }: { providersChecked: boolean }) {
           {S.pieces.questions.map((q, i) => (
             <div key={q} className="cp s-ask" data-k={`q${i}`}>
               <span className="s-ask-n">
-                {i + 1}/{S.pieces.questions.length}
+                {String(i + 1).padStart(2,"0")} / {String(S.pieces.questions.length).padStart(2,"0")}
               </span>
               <q>{q}</q>
             </div>
@@ -125,48 +194,68 @@ export function Story({ providersChecked }: { providersChecked: boolean }) {
           </div>
         </div>
 
-        {/* 3 · ഒരാൾ: one person gathers it all */}
+        {/* 3 · ഒരാൾ: the whole desk was a picture on her iPad; its six items become one plan */}
         <div className="st" data-st="s3" id="one-person">
-          <div className="fr" data-k="table">
-            <Plate id="n2-table" />
-            <Clutter prefix="gc" />
-            <Scraps prefix="g" />
-            <svg className="L s-root" data-k="root" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style={{ "--l": "0%", "--t": "0%", "--w": "100%", "--h": "100%" } as React.CSSProperties}>
-              <path d="M50,-4 C47,12 54,26 49,40 C46,48 50,54 50,58" />
-            </svg>
-            <Layer k="gather" id="n3-gather" at={{ x: 0, y: 0, w: 100 }} />
-            <Layer k="folder" id="n3-folder" at={{ x: 0, y: 0, w: 100 }} />
+          {/* Everything here is placed and moved by pad.ts. */}
+          <div className="pad-table" aria-hidden="true">
+            <picture>
+              <source media="(max-aspect-ratio: 1/1)" srcSet="/landing/ipad/port.webp" />
+              {/* eslint-disable-next-line @next/next/no-img-element -- pre-encoded, like Pic */}
+              <img src="/landing/ipad/land.webp" alt="" loading="lazy" decoding="async" />
+            </picture>
           </div>
           <div className="s-scrim s-scrim-l" data-k="scrim" aria-hidden="true" />
           <div className="cp s-say s-say-l" data-k="h">
-            <Mark en="One person" />
+            <Mark en="One plan" />
             <Lines lines={S.onePerson.title} className="l-display-l" />
             <p className="l-lead">{S.onePerson.lead}</p>
           </div>
-          <div className="cp s-ui s-ui-r" data-k="phone" aria-label="A sample of the private trip page">
-            <div className="s-ui-bar">
-              <span>{S.onePerson.card}</span>
-              <SampleTag />
+          <div className="pad" role="group" aria-label="A sample of the private trip page">
+            <div className="pad-plan">
+              <div className="pad-head">
+                <span className="pad-cover" aria-hidden="true">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- pre-encoded, like Pic */}
+                  <img src="/landing/ipad/cover.webp" alt="" loading="lazy" decoding="async" />
+                </span>
+                <div>
+                  <SampleTag />
+                  <h3>{S.onePerson.card}</h3>
+                  <p>{S.onePerson.cardNote}</p>
+                </div>
+              </div>
+              <ol className="pad-rows">
+                {S.onePerson.plan.map(({ item, title, text }) => (
+                  <li key={item} data-item={item}>
+                    <span className="pad-slot" aria-hidden="true">
+                      <DeskPicture name={item} />
+                    </span>
+                    <div>
+                      <b>{title}</b>
+                      <span>{text}</span>
+                    </div>
+                    <i aria-hidden="true">
+                      <Check />
+                    </i>
+                  </li>
+                ))}
+              </ol>
+              <p className="s-confirm">
+                <span className="s-confirm-a">{S.onePerson.confirm}</span>
+                <span className="s-confirm-b">{S.onePerson.confirmed}</span>
+              </p>
             </div>
-            <ol className="s-steps">
-              {STEPS.map((step, i) => (
-                <li key={step.verb} data-k={`row${i}`} className="s-step">
-                  <i aria-hidden="true">
-                    <Check className="h-3.5 w-3.5" />
-                  </i>
-                  <div>
-                    <b>
-                      {step.verb} · {step.title}
-                    </b>
-                    <span>{step.text}</span>
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <p className="s-confirm" data-k="confirm">
-              <span className="s-confirm-a">{S.onePerson.confirm}</span>
-              <span className="s-confirm-b">{S.onePerson.confirmed}</span>
-            </p>
+          </div>
+          {/* The desk's last frame, words and all, shrinking onto the screen. */}
+          <div className="pad-shot" aria-hidden="true">
+            <div className="pad-desk">
+              <DeskPicture name="end" />
+            </div>
+            <div className="pad-view">
+              <div className="s-scrim s-scrim-b" />
+              <div className="s-say s-say-l">
+                <Lines as="p" lines={S.pieces.end} className="l-display-l" />
+              </div>
+            </div>
           </div>
         </div>
 
@@ -193,9 +282,10 @@ export function Story({ providersChecked }: { providersChecked: boolean }) {
             </Layer>
             <Layer k="her" id="n4-her" at={{ x: 0, y: 0, w: 100 }} />
           </div>
+          <div className="s-white" data-k="white" aria-hidden="true" />
           <div className="s-scrim s-scrim-l" data-k="scrim" aria-hidden="true" />
           <div className="cp s-say s-say-l" data-k="h1">
-            <Mark en="Dawn" />
+            <Mark en="On your way" />
             <Lines lines={S.arrival.title} className="l-display-l" />
           </div>
           <div className="cp s-say s-say-l" data-k="h2">
@@ -312,8 +402,10 @@ export function Story({ providersChecked }: { providersChecked: boolean }) {
               <span className="s-cal-m">{S.nextYear.months[3]}</span>
             </div>
             <div className="L s-note s-note-done" style={{ "--l": "15.4%", "--t": "21.5%", "--w": "6.4%", rotate: "-5deg" } as React.CSSProperties} aria-hidden="true">
-              <span className="s-note-a">{S.nextYear.note}</span>
-              <span className="s-note-b">{S.home.done}</span>
+              <Note n={1}>
+                <span className="s-note-a">{S.nextYear.note}</span>
+                <span className="s-note-b">{S.home.done}</span>
+              </Note>
             </div>
             <Layer k="her" id="n7-her" at={{ x: 5, y: 29, w: 13, px: 36, pw: 12 }} />
             <Layer id="n7-room" at={{ x: 0, y: 0, w: 100 }} className="s-front s-front-7" />
@@ -332,114 +424,5 @@ export function Story({ providersChecked }: { providersChecked: boolean }) {
       </div>
       <StoryEngine />
     </section>
-  );
-}
-
-/** The six pieces of a trip planned alone, as they land around the postcard (S2) and are gathered (S3). */
-const SCRAPS: { id: ImageId; at: Place }[] = [
-  { id: "n2-s1", at: { x: 5, y: 8, w: 26, r: -10, px: 30, py: 6, pw: 20 } },
-  { id: "n2-s2", at: { x: 72, y: 0, w: 15, r: 8, px: 52, py: 4, pw: 14 } },
-  { id: "n2-s5", at: { x: 38, y: 5, w: 22, r: 3, px: 38, py: 22, pw: 18 } },
-  { id: "n2-phone", at: { x: 88, y: 40, w: 9, r: 10, px: 57, py: 34, pw: 8 } },
-  { id: "n2-s4", at: { x: 66, y: 64, w: 22, r: -7, px: 46, py: 66, pw: 18 } },
-  { id: "n2-s3", at: { x: 10, y: 62, w: 15, r: 6, px: 33, py: 70, pw: 12 } },
-];
-export const SCRAP_REST = SCRAPS.map((s) => s.at);
-
-function Scraps({ prefix = "s" }: { prefix?: string }) {
-  return (
-    <>
-      <div className="L s-dream s-dream-rest" data-k={`${prefix}card`} style={{ "--l": "35%", "--t": "35%", "--w": "30%", rotate: "-6deg", "--pl": "35%", "--pt": "35%", "--pw": "30%" } as React.CSSProperties}>
-        <Pic id="n1-card" sizes={`calc(${FRAME} * 0.3)`} />
-      </div>
-      {SCRAPS.map((s, i) => (
-        <Layer key={s.id} k={`${prefix}${i}`} id={s.id} at={s.at} className="s-scrap">
-          {s.id === "n2-phone" && <PhoneScreen k={`${prefix}search`} />}
-        </Layer>
-      ))}
-    </>
-  );
-}
-
-/** The rest of the table: what planning a trip alone leaves lying about (S2, still under S3). */
-const CLUTTER: { id: ImageId; at: Place }[] = [
-  { id: "n2-map", at: { x: 19, y: 54, w: 23, r: -8 } },
-  { id: "n2-ticket", at: { x: 41, y: 77, w: 19, r: 6 } },
-  { id: "n2-bill", at: { x: 87, y: 71, w: 12, r: 10 } },
-  { id: "n2-pen", at: { x: 58, y: 92, w: 17, r: -20 } },
-  { id: "n2-sticky2", at: { x: 3, y: 42, w: 7, r: -10 } },
-  { id: "n2-passport", at: { x: 25, y: 33, w: 9, r: -14 } },
-  { id: "n2-sticky1", at: { x: 29, y: 1, w: 8.5, r: -6 } },
-  { id: "n2-receipt", at: { x: 61, y: 1, w: 8, r: 14 } },
-  { id: "n2-laptop", at: { x: 61, y: 25, w: 31, r: -4, px: 40, py: 62, pw: 26 } },
-];
-
-function Clutter({ prefix = "c" }: { prefix?: string }) {
-  return (
-    <>
-      {CLUTTER.map((c, i) => (
-        <Layer key={c.id} k={`${prefix}${i}`} id={c.id} at={c.at} className="s-scrap">
-          {c.id === "n2-laptop" && <LaptopScreen k={`${prefix}results`} />}
-        </Layer>
-      ))}
-    </>
-  );
-}
-
-/** The hotel search on the laptop, behind its keyed-out screen. Invented and unbranded on purpose. */
-function LaptopScreen({ k }: { k: string }) {
-  const L = S.pieces.laptop;
-  const photos: ImageId[] = ["n6-r1", "n5-room", "32-desk"];
-  return (
-    <div className="s-screen s-screen-laptop" aria-hidden="true">
-      <div className="s-tilt">
-        <div className="s-web-bar">
-          <i />
-          <i />
-          <i />
-          <span>{L.search}</span>
-        </div>
-        <div className="s-web-list" data-k={k}>
-          {[...L.results, ...L.results].map((r, i) => (
-            <div key={i} className="s-hotel">
-              <Pic id={photos[i % 3]} sizes="120px" />
-              <div>
-                <b>{r.name}</b>
-                <span>{r.area}</span>
-                <em>{r.note}</em>
-              </div>
-              <div className="s-hotel-r">
-                <span className="s-score">{r.score}</span>
-                <b>{r.price}</b>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** A web search on the phone: the question she types, and pages of other people's answers. */
-function PhoneScreen({ k }: { k: string }) {
-  const P = S.pieces.phone;
-  return (
-    <div className="s-screen s-screen-phone" aria-hidden="true">
-      <div className="s-phone-in">
-        <p className="s-q" data-k={k} data-q={P.search}>
-          <span>{P.search}</span>
-        </p>
-        <ul>
-          {P.results.map((r) => (
-            <li key={r}>
-              <i />
-              <b>{r}</b>
-              <span />
-              <span />
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
   );
 }

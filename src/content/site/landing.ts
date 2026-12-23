@@ -148,14 +148,24 @@ export const LANDING = {
       },
     },
     onePerson: {
-      title: ["One person", "carries all of it."],
-      lead: "Your coordinator gathers every piece into one plan on your private trip page, and stays your one call from the first conversation to the flight home.",
-      card: "Your trip",
+      title: ["Say yes once.", "We book all of it."],
+      lead: "Your coordinator turns every piece into one plan and stays your one call, from the first conversation to the flight home. Nothing is booked until you confirm.",
+      card: "Your week in Kerala",
+      cardNote: "Seven days, three of them for your health",
+      // One line for each item on the desk, in the order of its questions. `item` names its cut-out (scripts/bake-ipad.mjs).
+      plan: [
+        { item: "clinic", title: "Your health check", text: "At MediVision, Kochi" },
+        { item: "hotel", title: "Your hotel", text: "Six nights, chosen with you" },
+        { item: "pickup", title: "Your airport pick-up", text: "Your driver, waiting at arrivals" },
+        { item: "days", title: "Your health days", text: "Planned around your flights" },
+        { item: "results", title: "Your results", text: "Explained by a MediVision doctor" },
+        { item: "call", title: "Your coordinator", text: "One person to call" },
+      ],
       confirm: "Confirm my week",
       confirmed: "Confirmed. We book everything now.",
     },
     arrival: {
-      title: ["Kochi,", "just after dawn."],
+      title: ["Sit back.", "It's all arranged."],
       waiting: ["Someone is waiting", "when you land."],
       board: "Mrs A. Parker",
       notice: { title: "Ravi (demo) is at arrivals", text: "Holding your name at the exit. Your coordinator knows you have landed." },

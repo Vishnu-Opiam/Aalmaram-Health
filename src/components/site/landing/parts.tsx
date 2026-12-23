@@ -39,7 +39,7 @@ export function Chapter({
 }
 
 /** A headline whose lines rise out of their own masks (M-TXT-1). Lines are authored, never measured. */
-export function Lines({ lines, as: Tag = "h2", id, className }: { lines: readonly string[]; as?: "h1" | "h2" | "h3"; id?: string; className?: string }) {
+export function Lines({ lines, as: Tag = "h2", id, className }: { lines: readonly string[]; as?: "h1" | "h2" | "h3" | "p"; id?: string; className?: string }) {
   return (
     <Tag id={id} className={cn("l-lines", className)}>
       {lines.map((line, i) => (
