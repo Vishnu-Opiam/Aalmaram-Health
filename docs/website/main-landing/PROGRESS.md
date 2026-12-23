@@ -18,7 +18,8 @@ Branch `feat/main-landing`, folder `.claude/worktrees/main-landing`. Resume from
 ## Decisions
 - The animated experience ("Next year") at `/experience` is the redesign of 22 Dec (desk film, one plan on the iPad, plane
   window), copied on 23 Dec from uncommitted work in the `landing-v2` folder, which is unchanged. The 19 Dec version and its pictures
-  are gone from this branch. The three.js scene and scripts that baked the desk film stay in `landing-v2`: the page does not load them.
+  are gone from this branch. That evening Codex's four films (car at arrivals, mornings, home, invitation) were copied over too.
+  `landing-v2` is still being edited there, so changes reach `/experience` only when copied across. The three.js scene and scripts that baked the desk film stay in `landing-v2`: the page does not load them.
 - Brand on the page is **Aal Care**, as in the experience, the brief and the code. Aalmaram is explained once as
   the banyan behind the name. One constant (`src/lib/brand.ts`) if this changes.
 - The brief of 10 Dec said no founder names yet. The newer request asks for a founders section, so it is in. To confirm.

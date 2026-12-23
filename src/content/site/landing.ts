@@ -166,9 +166,9 @@ export const LANDING = {
     },
     arrival: {
       title: ["Sit back.", "It's all arranged."],
-      waiting: ["Someone is waiting", "when you land."],
+      waiting: ["Your car is waiting", "at the exit."],
       board: "Mrs A. Parker",
-      notice: { title: "Ravi (demo) is at arrivals", text: "Holding your name at the exit. Your coordinator knows you have landed." },
+      notice: { title: "Ravi (demo) is outside arrivals", text: "Look for the white car by the exit. Your coordinator knows you’ve landed." },
     },
     mornings: {
       title: ["Three mornings.", "Then the day is yours."],

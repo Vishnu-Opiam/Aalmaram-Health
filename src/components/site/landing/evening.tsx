@@ -1,6 +1,7 @@
+import { Journey } from "./story/journey";
 import { LANDING } from "@/content/site/landing";
 import { Pic, ratio } from "./img";
-import { Depth, Scene, Sprite } from "./scene";
+import { Depth, Scene } from "./scene";
 import { BookButton, Chapter, Lines, MoreLink, RealFace } from "./parts";
 
 /**
@@ -116,19 +117,7 @@ export function Lamplight() {
   const c = LANDING.lamplight;
   return (
     <Chapter id="lamplight" className="k11" tone="night" enter="under" labelledBy="lamplight-title">
-      <Scene className="k11-scene" focusX={0.85}>
-        <Depth id="22-L0" d={0.05} />
-        {/* The lamp stands on the platform, so it keeps the platform's depth; it is its own layer only to flicker. */}
-        <Depth id="22-L2" d={0.05} className="k11-lamp" />
-        <Depth id="22-L1" d={0.3} />
-        {/* The guide comes down onto the platform beside the lamp: same depth as the platform. */}
-        <Depth d={0.05}>
-          <div className="k11-bird" data-guide>
-            <Sprite id="04-land" />
-          </div>
-        </Depth>
-      </Scene>
-      <div className="layer k11-glow" aria-hidden="true" />
+      <Journey clip="invitation" />
       <div className="layer k11-scrim" aria-hidden="true" />
       <div className="k11-text l-copy l-on-dark" data-reveal>
         <Lines id="lamplight-title" lines={c.title} className="l-display-xl" />

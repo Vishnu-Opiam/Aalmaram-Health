@@ -1,0 +1,59 @@
+.journey {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  pointer-events: none;
+}
+html[data-story] .st .journey, .k11 .journey {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.journey-arrivals { object-position: 94% center; }
+.journey-home, .journey-invitation { object-position: 92% center; }
+.journey-mornings { object-position: var(--focus-x, 69%) center; }
+html[data-story] #three-mornings .s-today[data-day="2"] { top: auto; bottom: 12svh; }
+html[data-story] #arrival [data-k="h2"] { width: 31vw; }
+html[data-story] #arrival .s-notice { max-width: 29vw; }
+html[data-story] #arrival [data-k="h2"] .l-display-l { font-size: min(4.55vw, 8svh); }
+html:not([data-story]) #arrival .fr { display: none; }
+#lamplight .k11-scrim {
+  background: linear-gradient(90deg, #0f0b09e6, #100c0a9c 29%, transparent 60%);
+}
+#lamplight .k11-text { width: min(44rem, 47vw); }
+#lamplight .l-display-xl { font-size: min(4.55vw, 9svh); }
+
+@media (max-aspect-ratio: 1/1) {
+  html[data-story] .st .journey, #lamplight .journey {
+    height: min(54svh, 77vw);
+    mask-image: linear-gradient(black 86%, transparent);
+  }
+  html[data-story] #three-mornings .journey { height: 54svh; }
+  html[data-story] #arrival .s-scrim { background: linear-gradient(transparent 24%, #100d0a 54%); }
+  html[data-story] #arrival [data-k="h2"], html[data-story] #home .s-close,
+  html[data-story] #three-mornings .cp, #lamplight .k11-text {
+    top: min(54svh, 79vw);
+    bottom: auto;
+    left: var(--m);
+    right: var(--m);
+    width: auto;
+  }
+  html[data-story] #three-mornings .cp,
+  html[data-story] #three-mornings .s-today[data-day="2"] { top: 54svh; bottom: auto; }
+  html[data-story] #arrival .s-notice {
+    max-width: none;
+    top: min(71svh, calc(79vw + 17svh));
+    bottom: auto;
+    width: auto;
+    right: var(--m);
+  }
+  html[data-story] #arrival [data-k="h2"] .l-display-l,
+  html[data-story] :is(#home, #three-mornings) .l-display-l,
+  #lamplight .l-display-xl { font-size: min(7.5vw, 4.7svh); }
+  html[data-story] #home .l-lead, #lamplight .l-lead { font-size: min(4.3vw, 2.1svh); }
+  html[data-story] #three-mornings .s-ui { font-size: min(3.5vw, 1.67svh); }
+  #lamplight .k11-scrim, html[data-story] :is(#home, #three-mornings) .s-scrim { background: none; }
+  html[data-story] :is(#home, #three-mornings), #lamplight .ch-stage { background: #100d0a; }
+}
+

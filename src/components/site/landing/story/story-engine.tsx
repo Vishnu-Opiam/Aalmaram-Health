@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { createDeskVideo } from "./desk-video";
 import { type Spec, type StageSpec, type Track, startStory } from "./engine";
+import { scrubJourney } from "./journey";
 import { STORY_LEN } from "./lens";
 import { createPad } from "./pad";
 import { prepareScene } from "./prepare";
@@ -23,7 +24,15 @@ export function StoryEngine() {
       ...SPECS,
       s2: { ...s2, anchorProgress: 0.465, hook: desk.draw },
       s3: { ...s3, anchorProgress: 0.6, hook: (p, { inT, outT }) => pad.draw(p, inT, outT, STORY_LEN.s3 / 100) },
-      s4: { ...s4, lead: 1.2, anchorProgress: 0.24, hook: (_, { stage, inT }) => pad.enter(stage, inT) },
+      s4: {
+        ...s4,
+        lead: 1.2,
+        anchorProgress: 0.86,
+        hook: (p, { stage, inT }) => {
+          pad.enter(stage, inT);
+          scrubJourney(stage, (p - 0.55) / 0.45);
+        },
+      },
     });
     return () => {
       stop();
@@ -342,20 +351,7 @@ const s4: StageSpec = {
     cl3: cloud([4, 6], -6, 0.18, 0.48, 9),
     wing: { y: [[0, 0], [0.12, -1], [0.24, 0.6], [0.3, 0]], x: [[0.28, 0], [0.45, -30]], b: [[0.3, 0], [0.45, 6]], o: [[0.38, 1], [0.46, 0]] },
     cabin: { s: [[0, 1], [0.22, 1.06], [0.44, 5]], cx: [[0, 0.498]], cy: [[0, 0.462]], b: [[0.3, 0], [0.44, 8]], o: [[0.38, 1], [0.45, 0]] },
-    // Focus starts on her, then pulls to the man holding her name; the camera walks up to it
-    // and she passes out of frame, nearer the lens, faster.
-    hall: {
-      o: [[0.5, 0], [0.51, 1]],
-      s: [[0.5, 1.08], [0.64, 1], [0.76, 1], [0.95, 1.7]],
-      // Off-centre toward him: the cover clamp ignores it on wide screens, a phone sees him whole.
-      cx: [[0.76, 0.58], [0.95, 0.6]],
-      cy: [[0.76, 0.5], [0.95, 0.34]],
-    },
-    hallbg: { b: [[0.64, 1], [0.7, 2.5]] },
-    man: { b: [[0.64, 4], [0.7, 0]], s: [[0.6, 1], [0.95, 1.03]] },
-    her: { b: [[0.64, 1.2], [0.7, 5]], x: [[0.55, 3], [0.76, 0], [0.95, -16]], s: [[0.55, 1.04], [0.76, 1], [0.95, 1.12]], o: [[0.86, 1], [0.95, 0]] },
-    // Once the clouds fill the view they pale to white. The hall is swapped in behind it, and
-    // the white then thins away to show it.
+    hall: { o: [[0.5, 0], [0.51, 1]] },
     white: { o: [[0.42, 0], [0.49, 1], [0.54, 1], [0.68, 0]] },
     scrim: { o: [[0, 0.8], [0.32, 0.8], [0.4, 0], [0.64, 0], [0.7, 0.8]] },
     h1: say(0.02, 0.3),
@@ -364,37 +360,27 @@ const s4: StageSpec = {
   },
 };
 
-const DONE = [
-  [0.18, 0.29, 0.38, 0.5],
-  [0.64],
-  [0.86],
-];
+// Local seconds in the 16.5s hotel and results clip.
+const DONE = [[4.85, 5.5, 6.2, 6.95], [9.5], [12.5]];
 
 const s5: StageSpec = {
   len: STORY_LEN.s5,
+  anchorProgress: 0.15,
   layers: {
-    _: { "wipe@in": [[0, 0], [1, 100]] },
-    room: {
-      s: [[0, 1.08], [0.1, 1], [0.42, 1], [0.5, 2.2], [0.56, 2.2], [0.63, 1]],
-      cx: [[0.42, 0.5], [0.5, 0.42], [0.56, 0.42], [0.63, 0.5]],
-      cy: [[0.42, 0.5], [0.5, 0.3], [0.56, 0.3], [0.63, 0.5]],
-      o: [[0.74, 1], [0.8, 0]],
-    },
-    tint: { o: [[0, 0.85], [0.12, 0.85], [0.42, 0], [0.57, 0], [0.6, 0.75], [0.67, 0]] },
-    beam: { o: [[0.1, 0], [0.3, 0.6], [0.48, 0.6], [0.54, 0]], r: [[0.1, -5], [0.5, 4]] },
-    knock: { o: [[0.13, 0], [0.15, 1], [0.22, 1], [0.24, 0]] },
-    tray: { o: [[0.25, 0], [0.29, 1]] },
-    desk: { o: [[0.72, 0], [0.8, 1]], s: [[0.72, 1.15], [1, 1]] },
-    scrim: { o: [[0, 0.9]] },
-    h: say(0, 0.16, 0.001),
-    today: merge({ x: [[0.07, 40], [0.13, 0]], o: [[0.07, 0], [0.11, 1]] }, fadeOut),
+    _: { "o@in": [[0, 0], [1, 1]] },
+    scrim: { o: [[0, 0.94], [0.21, 0.94], [0.25, 0]] },
+    h: say(0.03, 0.24, 0.025),
+    today: merge({ o: [[0.24, 0], [0.27, 1], [0.45, 1], [0.47, 0], [0.49, 1], [0.64, 1], [0.665, 0], [0.69, 1]] }, fadeOut),
   },
-  hook(p, { q }) {
-    const day = p < 0.57 ? 0 : p < 0.74 ? 1 : 2;
+  hook(p, { stage, q }) {
+    scrubJourney(stage, p);
+    const seconds = p * 16.5;
+    const day = seconds < 7.75 ? 0 : seconds < 11 ? 1 : 2;
     const card = q("today");
     setData(card, "day", String(day));
-    setData(card, "done", String(DONE[day].filter((t) => p >= t).length));
-    setData(q("knock"), "on", p > 0.14 && p < 0.23 ? "1" : "0");
+    setData(card, "done", String(DONE[day].filter((t) => seconds >= t).length));
+    const focus = 69 - 19 * span(seconds, 0.5, 4.5) - 8 * span(seconds, 9.5, 10.5);
+    stage.style.setProperty("--focus-x", focus.toFixed(2) + "%");
   },
 };
 
@@ -420,10 +406,10 @@ const s6: StageSpec = {
 
 const s7: StageSpec = {
   len: STORY_LEN.s7,
+  anchorProgress: 0.45,
+  hook: (p, { stage }) => scrubJourney(stage, p),
   layers: {
     _: { "o@in": [[0, 0], [1, 1]] },
-    room: { s: [[0, 1], [0.6, 1.12]], cx: [[0, 0.5], [0.6, 0.42]], cy: [[0, 0.5], [0.6, 0.62]] },
-    her: { x: [[0, 0], [0.6, -3]], b: [[0, 0], [0.5, 2]] },
     scrim: { o: [[0, 0], [0.12, 1]] },
     h: say(0.08),
   },

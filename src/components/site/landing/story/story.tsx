@@ -1,3 +1,4 @@
+import { Journey } from "./journey";
 import { Check } from "lucide-react";
 import { claim } from "@/content/claims";
 import { HOME } from "@/content/site/home";
@@ -271,17 +272,7 @@ export function Story({ providersChecked }: { providersChecked: boolean }) {
           <div className="fr" data-k="cabin">
             <Plate id="n4-cabin" />
           </div>
-          <div className="fr" data-k="hall">
-            {/* One photograph in three registered takes: the empty hall, the man waiting, her. */}
-            <Plate id="n4-hall" k="hallbg" />
-            <Layer k="man" id="n4-man" at={{ x: 0, y: 0, w: 100 }}>
-              {/* The card in the photograph is blank: her name is written on it here. */}
-              <div className="L s-cardname" style={{ "--l": "58.7%", "--t": "18.3%", "--w": "10.2%", "--h": "10.2%" } as React.CSSProperties} aria-hidden="true">
-                <span>{S.arrival.board}</span>
-              </div>
-            </Layer>
-            <Layer k="her" id="n4-her" at={{ x: 0, y: 0, w: 100 }} />
-          </div>
+          <Journey clip="arrivals" />
           <div className="s-white" data-k="white" aria-hidden="true" />
           <div className="s-scrim s-scrim-l" data-k="scrim" aria-hidden="true" />
           <div className="cp s-say s-say-l" data-k="h1">
@@ -289,6 +280,7 @@ export function Story({ providersChecked }: { providersChecked: boolean }) {
             <Lines lines={S.arrival.title} className="l-display-l" />
           </div>
           <div className="cp s-say s-say-l" data-k="h2">
+            <Mark en="Arrivals" />
             <Lines as="h3" lines={S.arrival.waiting} className="l-display-l" />
           </div>
           <div className="cp s-ui s-notice" data-k="notice" aria-label="A sample message on the trip page">
@@ -303,20 +295,7 @@ export function Story({ providersChecked }: { providersChecked: boolean }) {
 
         {/* 5 · പ്രഭാതം: three mornings, then the day is yours */}
         <div className="st" data-st="s5" id="three-mornings">
-          <div className="fr" data-k="room">
-            <Plate id="n5-room" />
-            <div className="L s-knock" data-k="knock" style={{ "--l": "87%", "--t": "55%", "--w": "6%" } as React.CSSProperties} aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </div>
-            {/* A second take of the same photograph, with breakfast brought in: just the desk. */}
-            <Layer k="tray" id="n5-breakfast" at={{ x: 31.25, y: 45.9, w: 18.23 }} className="s-feather" />
-            <div className="L s-tint" data-k="tint" style={{ "--l": "0%", "--t": "0%", "--w": "100%", "--h": "100%" } as React.CSSProperties} aria-hidden="true" />
-          </div>
-          <div className="fr" data-k="desk">
-            <Plate id="32-desk" />
-          </div>
+          <Journey clip="mornings" />
           <div className="s-scrim s-scrim-l" data-k="scrim" aria-hidden="true" />
           <div className="cp s-say s-say-l" data-k="h">
             <Mark en="Mornings" />
@@ -395,21 +374,7 @@ export function Story({ providersChecked }: { providersChecked: boolean }) {
 
         {/* 7 · വീട്: the same window, a week later */}
         <div className="st" data-st="s7" id="home">
-          <div className="fr" data-k="room">
-            <Plate id="n7-room" />
-            <div className="L s-rain s-rain-soft" style={{ "--l": "34%", "--t": "0%", "--w": "48%", "--h": "56%" } as React.CSSProperties} aria-hidden="true" />
-            <div className="L s-cal" style={{ "--l": "9.6%", "--t": "11.2%", "--w": "14.2%" } as React.CSSProperties} aria-hidden="true">
-              <span className="s-cal-m">{S.nextYear.months[3]}</span>
-            </div>
-            <div className="L s-note s-note-done" style={{ "--l": "15.4%", "--t": "21.5%", "--w": "6.4%", rotate: "-5deg" } as React.CSSProperties} aria-hidden="true">
-              <Note n={1}>
-                <span className="s-note-a">{S.nextYear.note}</span>
-                <span className="s-note-b">{S.home.done}</span>
-              </Note>
-            </div>
-            <Layer k="her" id="n7-her" at={{ x: 5, y: 29, w: 13, px: 36, pw: 12 }} />
-            <Layer id="n7-room" at={{ x: 0, y: 0, w: 100 }} className="s-front s-front-7" />
-          </div>
+          <Journey clip="home" />
           <div className="s-scrim s-scrim-l" data-k="scrim" aria-hidden="true" />
           <div className="cp s-say s-say-l s-close" data-k="h">
             <Mark en="Home" />
