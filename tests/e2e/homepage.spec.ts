@@ -62,6 +62,22 @@ test("the hero island is always there: less motion shows the picture at once, a 
   }).toPass({ timeout: 6000 });
 });
 
+test("a film cut off half way leaves the finished picture, not half an island", async ({ page }) => {
+  await page.route("**/hero-island-build-*", async (route) => {
+    const body = await (await route.fetch()).body();
+    await route.fulfill({ status: 200, contentType: "application/octet-stream", body: body.subarray(0, body.length * 0.6) });
+  });
+  const film = page.waitForResponse(/hero-island-build-/, { timeout: 8000 }).catch(() => null);
+  await page.goto("/");
+  test.skip(!(await film), "no WebGL here, so no film was asked for");
+  // The middle of the canopy, which the first 60 percent of the film does not have.
+  const canopy = () => page.locator(".hp-isle canvas").evaluate((el) => {
+    const c = el as HTMLCanvasElement;
+    return c.getContext("2d")!.getImageData(c.width * 0.5, c.height * 0.2, 1, 1).data[3];
+  });
+  await expect.poll(canopy, { timeout: 8000 }).toBe(255);
+});
+
 test("every homepage link goes somewhere real", async ({ page, request }) => {
   await page.goto("/");
   const links = await page.locator("a[href]").evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute("href")!))]);

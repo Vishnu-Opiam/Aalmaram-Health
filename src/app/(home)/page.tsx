@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 
 /** Runs before the first paint: hides the hero's finished island only where its building can be shown.
  *  home.css brings the picture back after a moment whatever else happens. */
-const ARRIVE = `(function(){var c=navigator.connection||{};if(matchMedia("(prefers-reduced-motion: no-preference)").matches&&!c.saveData&&!/2g|3g/.test(c.effectiveType||""))document.documentElement.dataset.arrive=""})()`;
+const ARRIVE = `(function(){var c=navigator.connection||{};if(matchMedia("(prefers-reduced-motion: no-preference)").matches&&!c.saveData&&!/2g/.test(c.effectiveType||""))document.documentElement.dataset.arrive=""})()`;
 
 /** Only what the page itself says. Price, address, people and ratings join when they are real and visible. */
 function structuredData() {

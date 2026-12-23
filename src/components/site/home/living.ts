@@ -57,7 +57,9 @@ type Isle = {
   still?: WebGLTexture;
   wet?: WebGLTexture;
   film?: WebGLTexture;
+  /** Those of the film's `total` that have arrived. */
   frames?: Blob[];
+  total: number;
   /** The hero has nothing to scroll past yet, so it builds by itself, once, when the page arrives. */
   arrive: boolean;
   /** Waiting for that film, with nothing drawn; ends when it starts, or when home.css gives up and shows the picture. */
@@ -118,7 +120,7 @@ export function startLiving() {
   };
 
   const net = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  const films = !net?.saveData && !/2g|3g/.test(net?.effectiveType ?? "");
+  const films = !net?.saveData && !/2g/.test(net?.effectiveType ?? "");
   let still = false; // the device could not keep up: no more waves
 
   const load = async (isle: Isle) => {
@@ -136,19 +138,33 @@ export function startLiving() {
     const type = img.currentSrc.endsWith(".avif") ? "avif" : "webp"; // <picture> has already found out
     const file = await fetch(`/home/${canvas.dataset.isle}-build-${type === "avif" && innerWidth >= 768 && px > Number(widths[0]) * 1.35 ? widths[1] : widths[0]}-${type}.bin`);
     if (!file.ok) return;
-    const pack = await file.arrayBuffer();
-    const head = new DataView(pack);
-    let from = 4 + 4 * head.getUint32(0, true);
-    isle.frames = Array.from({ length: head.getUint32(0, true) }, (_, i) => {
-      const size = head.getUint32(4 + 4 * i, true);
-      from += size;
-      return new Blob([new Uint8Array(pack, from - size, size)], { type: `image/${type}` });
-    });
-    if (isle.hold) [isle.armed, isle.shown] = [true, 0];
+    // Frames play as they arrive: a third of the film is head start enough for the rest to keep ahead.
+    const reader = file.body!.getReader();
+    const frames: Blob[] = [];
+    let sizes: number[] | undefined;
+    let rest = new Uint8Array(0);
+    for (let part = await reader.read(); !part.done; part = await reader.read()) {
+      const both = new Uint8Array(rest.length + part.value.length);
+      both.set(rest);
+      both.set(part.value, rest.length);
+      rest = both;
+      const head = new DataView(rest.buffer);
+      if (!sizes && rest.length >= 4 && rest.length >= 4 + 4 * head.getUint32(0, true)) {
+        sizes = Array.from({ length: head.getUint32(0, true) }, (_, i) => head.getUint32(4 + 4 * i, true));
+        rest = rest.slice(4 + 4 * sizes.length);
+      }
+      for (; sizes && frames.length < sizes.length && rest.length >= sizes[frames.length]; rest = rest.slice(sizes[frames.length - 1])) {
+        frames.push(new Blob([rest.slice(0, sizes[frames.length])], { type: `image/${type}` }));
+      }
+      if (!sizes || isle.frames || frames.length < sizes.length / 3) continue;
+      [isle.frames, isle.total] = [frames, sizes.length];
+      if (isle.hold) [isle.armed, isle.shown] = [true, 0];
+    }
+    if (!sizes || frames.length < sizes.length) throw new Error("film cut short");
   };
 
   const isles = canvases.map<Isle>((canvas) => ({
-    canvas, ctx: canvas.getContext("2d")!, img: canvas.parentElement!.querySelector("img")!, arrive: canvas.dataset.arrive !== undefined, hold: canvas.dataset.arrive !== undefined && document.documentElement.dataset.arrive !== undefined, armed: false, shown: 1, frame: -1, busy: false, near: false, dirty: true,
+    canvas, ctx: canvas.getContext("2d")!, img: canvas.parentElement!.querySelector("img")!, arrive: canvas.dataset.arrive !== undefined, hold: canvas.dataset.arrive !== undefined && document.documentElement.dataset.arrive !== undefined, armed: false, total: 0, shown: 1, frame: -1, busy: false, near: false, dirty: true,
   }));
 
   const show = (isle: Isle, tex: WebGLTexture, t: number) => {
@@ -203,14 +219,15 @@ export function startLiving() {
         // From the ground coming into view (it lies in the picture's lower third) to the island standing near the top of the screen.
         const [from, to] = [innerHeight * 0.95 - height * 0.72, innerHeight * 0.1];
         const want = Math.min(1, Math.max(0, (from - top) / Math.max(from - to, 240)));
-        if (want <= 0) isle.armed = true;
+        if (want <= 0 && !isle.arrive) isle.armed = true;
         const goal = isle.armed && !isle.arrive ? want : 1;
         if (isle.arrive) isle.shown = Math.min(1, isle.shown + (isle.hold ? 0 : dt / ARRIVAL));
         else isle.shown += (goal - isle.shown) * (1 - Math.exp(-dt / 110));
         if (!on || Math.abs(goal - isle.shown) < 0.004) isle.shown = goal;
-        const frame = Math.round(isle.shown * isle.frames.length);
+        if (isle.armed && isle.frames.length < isle.total) isle.shown = Math.min(isle.shown, (isle.frames.length - 1) / isle.total);
+        const frame = Math.round(isle.shown * isle.total);
         if (frame !== isle.frame && !isle.busy) {
-          if (frame === isle.frames.length) [isle.frame, isle.dirty] = [frame, true];
+          if (frame === isle.total) [isle.frame, isle.dirty] = [frame, true];
           else {
             isle.busy = true;
             decode(isle.frames[frame]).then((pic) => {
@@ -221,7 +238,7 @@ export function startLiving() {
           }
         }
       }
-      if (on && !isle.hold && (isle.dirty || (paint && !still))) show(isle, isle.frames && isle.film && isle.frame < isle.frames.length ? isle.film : isle.still, now / 1000);
+      if (on && !isle.hold && (isle.dirty || (paint && !still))) show(isle, isle.frames && isle.film && isle.frame < isle.total ? isle.film : isle.still, now / 1000);
     }
   };
 
@@ -232,12 +249,12 @@ export function startLiving() {
       isle.near = e.isIntersecting;
       if (e.isIntersecting && !seen.has(isle)) {
         seen.add(isle);
-        load(isle).catch(() => {}); // the picture stays
+        load(isle).catch(() => { [isle.frames, isle.dirty] = [undefined, true]; }); // the picture stays
       }
     }
     cancelAnimationFrame(raf);
     if (isles.some((i) => i.near)) raf = requestAnimationFrame(tick);
-  }, { rootMargin: "90% 0px 90% 0px" });
+  }, { rootMargin: "90% 0px 250% 0px" });
   canvases.forEach((c) => io.observe(c));
 
   return () => {

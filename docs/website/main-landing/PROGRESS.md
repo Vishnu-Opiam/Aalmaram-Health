@@ -72,7 +72,8 @@ Plain `next start` over HTTP/1.1 reads about 1 s slower. The hero image is the m
 - **Water:** `living.ts` bends the picture's own reflections with six waves in one shared WebGL canvas, about 30 times a second, repeating
   every 12 s. No video. It goes still if the device drops frames, and is off for reduced motion or without a graphics chip.
 - **Building:** the five story islands build with the scroll, from the ground coming into view until the island nears the top, and take
-  themselves apart on the way back. Films load only when an island is within a screen of view, and never on Save-Data, 2G or 3G.
+  themselves apart on the way back. Films load only when an island is within two and a half screens of view, and never on Save-Data or 2G. They play
+  while they download, from the first third on. Chrome calls far-away servers "3g", so that label is ignored.
 - **The hero** is on screen before anyone scrolls, so it builds itself once on arrival. On a slow connection the finished picture shows.
 - **Weight:** phones take the small films (0.4 to 0.5 MB an island, 0.75 MB for the hero), wider screens the large ones (1 to 1.8 MB).
 - **Checked 2026-12-23:** 420 unit and integration tests, 24 browser tests. Lighthouse mobile performance 97, LCP 2.1 to 2.4 s, CLS 0. Phone-size
